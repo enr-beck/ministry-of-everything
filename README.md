@@ -8,7 +8,9 @@ This is an early prototype. The game itself is in German, where it is called *Am
 
 ## Playing
 
-Open `index.html` in a browser on both devices. There is no build step, no server and no account.
+**<https://enr-beck.github.io/ministry-of-everything/>**
+
+Open the link on both devices, no account needed. Opening `index.html` from a clone works too, there is no build step and no server.
 
 1. One person takes the counter and reads the four-letter shift code to the other.
 2. The other enters the code in the archive.
@@ -25,7 +27,7 @@ For a first round, turn off the clock and the quirks on the start screen.
 - A fax machine that catches fire
 - New fees, files, paper colours and codes in every shift
 
-More ideas for cards and roles, and an example round, are in `ideas/index.html`.
+More ideas for cards and roles, and an example round, are on the [ideas page](https://enr-beck.github.io/ministry-of-everything/ideas/) (in German).
 
 ## How it works
 
