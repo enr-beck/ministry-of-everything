@@ -1,0 +1,68 @@
+/* All drawings, as SVG text. */
+const D = '#2a1014';
+/* All heads start at y = 78, only the dwarf is moved down */
+const HEADS = {
+  vampire: `<path d="M70 262Q78 178 160 178T250 262Z" fill="#231326"/><path d="M104 196L88 132 142 178ZM216 196L232 132 178 178Z" fill="#b3182b"/><path d="M144 180L160 212 176 180Z" fill="#fff"/><path d="M114 118Q114 78 160 78T206 118Q206 186 160 190T114 118Z" fill="#efe6ee"/><path d="M176 80Q206 88 206 118Q206 180 160 190Q194 160 176 80Z" fill="#d3c4d6"/><path d="M112 124Q108 74 160 74T208 124Q196 100 172 98L160 114 148 98Q124 100 112 124Z" fill="#231326"/><g fill="${D}"><circle cx="142" cy="132" r="5"/><circle cx="178" cy="132" r="5"/></g><path d="M132 122L150 126M188 122L170 126" stroke="${D}" stroke-width="4"/><path d="M138 160Q160 172 182 160" stroke="${D}" stroke-width="3" fill="none"/><path d="M144 163l5 13 5-11ZM166 165l5 11 5-13Z" fill="#fff" stroke="${D}"/>`,
+  ghost: `<path d="M92 262V142Q92 78 160 78T228 142V262L212 248 194 262 177 248 160 262 143 248 126 262 109 248Z" fill="#fff" opacity=".86"/><path d="M190 86Q228 100 228 142V262L212 248 200 258Q214 150 190 86Z" fill="#c9d3f0" opacity=".9"/><ellipse cx="140" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="180" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="160" cy="174" rx="10" ry="13" fill="${D}"/>`,
+  robot: `<path d="M86 262V206Q86 194 98 194H222Q234 194 234 206V262Z" fill="#8a97a8"/><path d="M200 194H222Q234 194 234 206V262H208Z" fill="#69768a"/><rect x="146" y="180" width="28" height="18" fill="#56627a"/><rect x="108" y="78" width="104" height="104" rx="8" fill="#b9c3cf"/><path d="M188 78H204Q212 78 212 86V174Q212 182 204 182H188Z" fill="#8f9bac"/><rect x="96" y="116" width="12" height="28" fill="#56627a"/><rect x="212" y="116" width="12" height="28" fill="#56627a"/><rect x="124" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><rect x="168" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M130 148H190V168H130ZM145 148v20M160 148v20M175 148v20" stroke="${D}" stroke-width="3" fill="#56627a"/><g fill="#56627a"><circle cx="116" cy="87" r="3"/><circle cx="204" cy="87" r="3"/><circle cx="116" cy="174" r="3"/><circle cx="204" cy="174" r="3"/></g>`,
+  witch: `<path d="M104 116Q84 190 96 232H224Q236 190 216 116Z" fill="#c4561d"/><path d="M78 262Q86 192 160 192T242 262Z" fill="#4a2468"/><path d="M116 118Q116 78 160 78T204 118Q204 170 160 194Q116 170 116 118Z" fill="#8fb850"/><path d="M178 81Q204 90 204 118Q204 170 160 194Q196 150 178 81Z" fill="#6f973a"/><path d="M112 126Q112 74 160 74T208 126Q190 92 160 92T112 126Z" fill="#c4561d"/><circle cx="142" cy="126" r="5" fill="${D}"/><circle cx="180" cy="126" r="5" fill="${D}"/><path d="M158 126Q146 146 126 158Q146 164 168 150Z" fill="#a7cf63" stroke="${D}" stroke-width="2"/><circle cx="140" cy="153" r="4" fill="#5b3a1d"/><path d="M150 172Q166 178 180 166" stroke="${D}" stroke-width="3" fill="none"/>`,
+  dwarf: `<path d="M118 120Q118 78 160 78T202 120V150H118Z" fill="#eab08c"/><path d="M182 82Q202 92 202 120V150H186Z" fill="#cf8d69"/><path d="M104 128Q112 146 136 142Q160 132 184 142Q208 146 216 128Q240 210 200 262H120Q80 210 104 128Z" fill="#d9772b"/><path d="M196 144Q214 142 216 128Q240 210 200 262H176Q216 210 196 144Z" fill="#b2581a"/><circle cx="142" cy="116" r="5" fill="${D}"/><circle cx="178" cy="116" r="5" fill="${D}"/><path d="M130 104L150 108M190 104L170 108" stroke="#a04c14" stroke-width="7"/><ellipse cx="160" cy="132" rx="15" ry="11" fill="#e08f73"/><path d="M146 158Q160 166 174 158" stroke="${D}" stroke-width="4" fill="none"/>`,
+  alien: `<path d="M100 262Q106 196 160 196T220 262Z" fill="#d8dde8"/><path d="M148 176h24v26h-24Z" fill="#7a55b8"/><path d="M100 124Q100 78 160 78T220 124Q214 172 160 188Q106 172 100 124Z" fill="#9d78d8"/><path d="M186 82Q220 92 220 124Q214 172 160 188Q208 150 186 82Z" fill="#7a55b8"/><g fill="#fff" stroke="${D}" stroke-width="3"><circle cx="128" cy="132" r="14"/><circle cx="160" cy="120" r="15"/><circle cx="192" cy="132" r="14"/></g><g fill="${D}"><circle cx="129" cy="134" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="191" cy="134" r="6"/></g><path d="M150 164Q160 170 170 164" stroke="${D}" stroke-width="3" fill="none"/>`,
+};
+const HAT_ART = {
+  none: '',
+  topHat: `<path d="M122 88V22H198V88Z" fill="#231a2c"/><path d="M182 22H198V88H182Z" fill="#110b17"/><path d="M122 70H198V86H122Z" fill="#b3182b"/><rect x="98" y="84" width="124" height="11" rx="5" fill="#231a2c"/>`,
+  hardHat: `<path d="M108 92Q108 38 160 38T212 92Z" fill="#ffd22e"/><path d="M186 44Q212 56 212 92H190Z" fill="#dda50f"/><path d="M150 34H170V92H150Z" fill="#ffe67d"/><rect x="96" y="86" width="128" height="11" rx="5" fill="#dda50f"/>`,
+  flowers: [
+    [112, 96, '#fff'],
+    [128, 84, '#e8365d'],
+    [146, 77, '#ffd22e'],
+    [165, 76, '#fff'],
+    [184, 80, '#e8365d'],
+    [202, 91, '#ffd22e'],
+  ]
+    .map(
+      ([x, y, c]) =>
+        `<g fill="${c}" stroke="${D}" stroke-width="1">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x + 8 * Math.cos(a / 57.3)}" cy="${y + 8 * Math.sin(a / 57.3)}" r="7"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="5" fill="#7a3c10"/>`,
+    )
+    .join(''),
+};
+const ITEM_ART = {
+  umbrella: `<path d="M286 128V240Q286 254 298 254T310 242" stroke="#74291f" stroke-width="6" fill="none"/><path d="M286 118L264 218Q286 230 308 218Z" fill="#2134a6"/><path d="M286 118L292 224 308 218Z" fill="#141f70"/><path d="M286 106V122" stroke="#74291f" stroke-width="5"/>`,
+  chicken: `<path d="M330 186Q344 254 290 256Q244 256 250 212L252 176Q256 156 274 160Q290 166 284 194Q306 212 330 186Z" fill="#fff"/><path d="M330 186Q344 254 290 256Q322 238 330 186Z" fill="#dcd2d8"/><path d="M256 164q-2-18 8-10q4-14 10 0q12-4 6 12Z" fill="#d8202f"/><path d="M252 178l-16 7 17 5Z" fill="#f5a11c"/><circle cx="264" cy="176" r="4" fill="${D}"/><path d="M284 218Q300 236 314 216" stroke="#bbaab4" stroke-width="4" fill="none"/>`,
+  suitcase: `<path d="M274 194V180H308V194" stroke="${D}" stroke-width="6" fill="none"/><rect x="244" y="192" width="94" height="64" rx="6" fill="#a5642d"/><path d="M322 192h10q6 0 6 6v52q0 6-6 6h-10Z" fill="#7d4619"/><path d="M262 192v64M316 192v64" stroke="#5a2f10" stroke-width="7"/><rect x="284" y="212" width="14" height="10" fill="#ffd22e"/>`,
+  plant: `<path d="M292 216Q250 206 254 160Q288 170 292 216Q288 152 310 136Q326 170 294 216Q306 180 338 178Q336 212 294 218Z" fill="#3f8f45"/><path d="M294 216Q306 180 338 178Q336 212 294 218Z" fill="#2c6b34"/><path d="M264 210H322L314 256H272Z" fill="#c9562f"/><path d="M306 210h16l-8 46h-12Z" fill="#9c3d1c"/><rect x="259" y="204" width="68" height="12" fill="#dd6d43"/>`,
+};
+const ASHES = `<path d="M84 262Q110 214 160 208T238 262Z" fill="#8d8590"/><path d="M176 210Q214 220 238 262H196Q200 230 176 210Z" fill="#6d6572"/><path d="M92 262L104 226 134 262ZM228 262L216 226 188 262Z" fill="#b3182b"/>`;
+/* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool */
+export const scene = (species, hat, item, label, mode = '') =>
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${HEADS[species]}${HAT_ART[hat]}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}</svg>`;
+export const faxMachine = (lamp, symbol, label) => {
+  const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
+  const drawing = {
+    snail: `<path d="M206 88h42q8 0 8-12" stroke-width="6"/><circle cx="222" cy="70" r="16"/><path d="M222 70a6 6 0 1 1-6 8"/><path d="M256 76l-4-12M256 76l7-10"/>`,
+    pretzel: `<path d="M218 90Q250 74 246 58Q238 46 228 60Q218 46 210 58Q206 74 238 90" stroke-width="7"/>`,
+    anchor: `<circle cx="228" cy="50" r="6"/><path d="M228 56V94M216 64h24M206 78Q210 94 228 94T250 78" stroke-width="6"/>`,
+  }[symbol];
+  return `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><path d="M60 60Q40 30 70 6Q72 26 88 30Q92 8 114 0Q108 26 128 36Q146 60 120 70Z" fill="#e8452c"/><path d="M78 62Q72 42 92 32Q96 48 108 48Q118 60 104 68Z" fill="#fff3b8"/><path d="M30 66H290L306 150H14Z" fill="#dcd3cd"/><path d="M14 150H306V162H14Z" fill="#9b8f8a"/><rect x="186" y="34" width="86" height="68" rx="5" fill="#fffaf2" stroke="${D}" stroke-width="4"/><g fill="none" stroke="${D}" stroke-width="4" stroke-linecap="round">${drawing}</g><circle cx="60" cy="108" r="19" fill="${light}" stroke="${D}" stroke-width="5"/><g fill="#8d807b">${[0, 1, 2].map((i) => [0, 1, 2].map((j) => `<rect x="${100 + i * 20}" y="${84 + j * 18}" width="14" height="12" rx="2"/>`).join('')).join('')}</g><path d="M190 118H270V126H190Z" fill="${D}"/></svg>`;
+};
+export const signatureArt = (kind, label) => {
+  if (kind === 'missing') return '';
+  const drips = kind === 'red' ? 'M60 18v9M100 16v7' : '';
+  return `<svg viewBox="0 0 130 30" role="img" aria-label="${label}"><path d="M4 22Q18-6 22 14T38 18Q46 2 50 16T72 14Q84 4 88 18T126 10${drips}" stroke="${kind === 'red' ? '#c4101f' : '#2134a6'}" stroke-width="3" fill="none"/></svg>`;
+};
+/* The alien's digits. Chosen so that they are easy to mix up when described */
+export const SIGNS = [
+  '<circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="2"/>',
+  '<circle cx="20" cy="20" r="14"/><path d="M10 10L30 30M30 10L10 30"/>',
+  '<path d="M20 5L36 34H4Z"/>',
+  '<path d="M20 5L36 34H4ZM20 5V34"/>',
+  '<path d="M4 14q8-10 16 0t16 0M4 28q8-10 16 0t16 0"/>',
+  '<path d="M4 10q8-9 16 0t16 0M4 21q8-9 16 0t16 0M4 32q8-9 16 0t16 0"/>',
+  '<path d="M20 36V20M6 5V12Q6 20 20 20T34 12V5"/>',
+  '<path d="M20 36V5M6 5V12Q6 20 20 20T34 12V5"/>',
+  '<path d="M12 4V36M28 4V36M12 13H28M12 26H28"/>',
+  '<path d="M21 20a4 4 0 1 0-5 4a9 9 0 1 0-4-12a14 14 0 1 0 22 0"/>',
+];
+export const signArt = (sign, label) =>
+  `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;

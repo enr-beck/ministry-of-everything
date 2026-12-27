@@ -1,0 +1,171 @@
+/* The rules without any text. The wording for each entry is in src/lang, in the same order. */
+export const APPROVED = 0;
+export const REJECTED = 1;
+export const ROOM_404 = 2;
+
+export const FEES = [0, 5, 13, 40];
+export const PINK = 0;
+export const YELLOW = 1;
+export const BLUE = 2;
+
+export const SPECIES = ['vampire', 'ghost', 'robot', 'witch', 'dwarf', 'alien'];
+export const HATS = ['none', 'topHat', 'hardHat', 'flowers'];
+export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'];
+export const AGES = [7, 34, 61, 99, 100, 212, 481];
+export const SIGNATURES = ['blue', 'red', 'missing'];
+export const LAMPS = ['red', 'white', 'blue'];
+export const SYMBOLS = ['snail', 'pretzel', 'anchor'];
+/* Number of buttons on the burning fax machine and of stools for the dwarf */
+export const GRIPS = 4;
+export const STOOLS = 4;
+
+export const CASES = 5;
+export const MAX_COMPLAINTS = 3;
+/* Seconds until the vampire crumbles and until the ghost's form is empty */
+export const VAMPIRE_SECONDS = 90;
+export const GHOST_SECONDS = 20;
+export const ROBOT_QUESTIONS = 3;
+
+const always = () => true;
+const old = (c) => c.age >= 100;
+const unsigned = (c) => c.signature === 'missing';
+const redInk = (c) => c.signature === 'red';
+const evenNumber = (c) => c.number % 2 === 0;
+const byThree = (c) => c.number % 3 === 0;
+const banned = (c) => c.banned;
+const warned = (c) => c.warnings > 0;
+const is = (species) => (c) => c.species === species;
+const wears = (hat) => (c) => c.hat === hat;
+const brings = (item) => (c) => c.item === item;
+
+/* The first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
+   so every story in src/lang may only fit one of the two. */
+export const REQUESTS = [
+  {
+    id: 'coffinParking',
+    lines: [
+      [banned, REJECTED],
+      [is('vampire'), APPROVED],
+      [(c) => !old(c), ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'coffinReturn',
+    lines: [
+      [(c) => c.warnings > 1, REJECTED],
+      [unsigned, ROOM_404],
+      [brings('plant'), ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'hauntingPermit',
+    lines: [
+      [(c) => c.species === 'ghost' && unsigned(c), APPROVED],
+      [unsigned, REJECTED],
+      [wears('topHat'), ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'hauntingComplaint',
+    lines: [
+      [is('ghost'), REJECTED],
+      [old, REJECTED],
+      [wears('hardHat'), APPROVED],
+      [always, ROOM_404],
+    ],
+  },
+  {
+    id: 'dragonUpstairs',
+    lines: [
+      [wears('hardHat'), APPROVED],
+      [brings('chicken'), REJECTED],
+      [warned, REJECTED],
+      [always, ROOM_404],
+    ],
+  },
+  {
+    id: 'dragonGroundFloor',
+    lines: [
+      [brings('chicken'), APPROVED],
+      [wears('flowers'), REJECTED],
+      [evenNumber, ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'curseRenewal',
+    lines: [
+      [(c) => c.species === 'witch' && c.warnings < 2, APPROVED],
+      [redInk, ROOM_404],
+      [banned, REJECTED],
+      [evenNumber, APPROVED],
+      [always, REJECTED],
+    ],
+  },
+  {
+    id: 'curseFirst',
+    lines: [
+      [is('witch'), ROOM_404],
+      [redInk, APPROVED],
+      [warned, REJECTED],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'gravityExemption',
+    lines: [
+      [brings('umbrella'), APPROVED],
+      [(c) => c.species === 'ghost' || c.species === 'alien', REJECTED],
+      [old, ROOM_404],
+      [always, REJECTED],
+    ],
+  },
+  {
+    id: 'gravityReturn',
+    lines: [
+      [brings('suitcase'), APPROVED],
+      [is('robot'), REJECTED],
+      [wears('none'), ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'shadowExchange',
+    lines: [
+      [is('vampire'), REJECTED],
+      [brings('suitcase'), APPROVED],
+      [byThree, ROOM_404],
+      [always, REJECTED],
+    ],
+  },
+  {
+    id: 'shadowLoss',
+    lines: [
+      [is('vampire'), ROOM_404],
+      [wears('topHat'), REJECTED],
+      [(c) => !old(c), APPROVED],
+      [always, REJECTED],
+    ],
+  },
+];
+
+/* Circulars change the result, in the order in which they arrive */
+export const CIRCULARS = [
+  { id: 'stampsSwapped', apply: (r) => ({ ...r, stamp: [REJECTED, APPROVED, ROOM_404][r.stamp] }) },
+  { id: 'coffeePrice', apply: (r) => ({ ...r, fee: Math.min(FEES.length - 1, r.fee + 1) }) },
+  { id: 'noPink', apply: (r) => ({ ...r, paper: r.paper === PINK ? BLUE : r.paper }) },
+  { id: 'no404', apply: (r) => ({ ...r, stamp: r.stamp === ROOM_404 ? REJECTED : r.stamp }) },
+  { id: 'noYellow', apply: (r) => ({ ...r, paper: r.paper === YELLOW ? PINK : r.paper }) },
+];
+
+/* What the robot answers. Three of these are always enough. */
+export const QUESTIONS = [
+  { id: 'old', answer: old },
+  { id: 'signed', answer: (c) => !unsigned(c) },
+  { id: 'signedRed', answer: redInk },
+  { id: 'evenNumber', answer: evenNumber },
+  { id: 'byThree', answer: byThree },
+];

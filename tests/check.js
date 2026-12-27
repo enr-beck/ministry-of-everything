@@ -1,0 +1,148 @@
+/* Checks codes, rules and texts without a browser: npm test */
+import assert from 'node:assert/strict';
+import { SIGNS } from '../src/art.js';
+import { preferredLanguage } from '../src/i18n.js';
+import { LANGUAGES } from '../src/lang/index.js';
+import * as R from '../src/rules.js';
+import { languageOf, makeShift, newCode, solve } from '../src/shift.js';
+
+const SHIFTS = 4000;
+const languages = Object.keys(LANGUAGES);
+
+/* ---------- Codes ---------- */
+for (const k of languages) {
+  for (let i = 0; i < 500; i++) assert.equal(languageOf(newCode(k)), k);
+}
+for (const bad of ['', 'ABC', 'AAAA', 'ABCDE', 'XYZ1', 'abde', '<b>x'])
+  assert.equal(languageOf(bad), undefined, bad);
+
+assert.equal(preferredLanguage(['fr-FR', 'de-AT', 'en']), 'de');
+assert.equal(preferredLanguage(['fr', 'es']), 'en');
+
+/* Changing the order of the random numbers changes every shift. If that is intended, update this. */
+{
+  const [de] = makeShift('FFFA').cases;
+  const [en] = makeShift('FFFM').cases;
+  assert.deepEqual(
+    [de.name, de.species, de.request, de.number],
+    ['Philip Huber', 'vampire', 0, 593],
+  );
+  assert.deepEqual(
+    [en.name, en.species, en.request, en.number],
+    ['Stephen Smith', 'vampire', 8, 797],
+  );
+}
+
+/* ---------- Texts: every language has the same structure ---------- */
+const shape = (x) => {
+  if (Array.isArray(x)) return x.map(shape);
+  if (x && typeof x === 'object')
+    return Object.fromEntries(
+      Object.keys(x)
+        .sort()
+        .map((k) => [k, shape(x[k])]),
+    );
+  return typeof x === 'function' ? `function(${x.length})` : typeof x;
+};
+for (const k of languages) {
+  const t = LANGUAGES[k];
+  assert.deepEqual(shape(t), shape(LANGUAGES.de), `structure of ${k}.js`);
+
+  const allNames = t.names.flat();
+  assert.equal(new Set(allNames).size, allNames.length, `${k}: names are unique`);
+  assert.ok(t.names.length >= R.CASES && t.names.every((g) => g.length === 3));
+  assert.equal(new Set(t.passwords).size, t.passwords.length);
+  for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
+  assert.equal(t.grips.length, R.GRIPS);
+  assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
+  assert.deepEqual(Object.keys(t.species), R.SPECIES);
+  assert.deepEqual(Object.keys(t.hats), R.HATS);
+  assert.deepEqual(Object.keys(t.items), R.ITEMS);
+  assert.deepEqual(
+    Object.keys(t.circulars),
+    R.CIRCULARS.map((x) => x.id),
+  );
+  assert.deepEqual(
+    Object.keys(t.quirks.robot.questions),
+    R.QUESTIONS.map((x) => x.id),
+  );
+  assert.deepEqual(
+    Object.keys(t.requests),
+    R.REQUESTS.map((x) => x.id),
+  );
+
+  const stories = [];
+  for (const { id, lines } of R.REQUESTS) {
+    assert.equal(t.requests[id].lines.length, lines.length, `${k}: lines of ${id}`);
+    assert.equal(t.requests[id].stories.length, 3, `${k}: stories of ${id}`);
+    stories.push(...t.requests[id].stories);
+  }
+  assert.equal(new Set(stories).size, stories.length, `${k}: stories are unique`);
+}
+assert.equal(SIGNS.length, 10);
+
+/* ---------- Shifts ---------- */
+const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
+const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
+const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
+for (let n = 0; n < SHIFTS; n++) {
+  const code = newCode(languages[n % languages.length]);
+  const shift = makeShift(code);
+  if (n < 100) assert.deepEqual(makeShift(code), shift, 'both devices get the same shift');
+  assert.equal(new Set(shift.files.map((f) => f.name)).size, 15);
+  assert.equal(new Set(shift.cases.map((c) => c.species)).size, R.CASES);
+  assert.equal(new Set(shift.quirks.digits).size, 10);
+  shift.cases.forEach((c, i) => {
+    const file = shift.files.find((f) => f.name === c.name);
+    assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);
+    lineHits[c.request][R.REQUESTS[c.request].lines.findIndex(([fits]) => fits(c))]++;
+    storyHits[c.request][c.story]++;
+    const result = solve(shift, i);
+    for (const k of Object.keys(results)) results[k][result[k]]++;
+  });
+}
+R.REQUESTS.forEach((r, i) => {
+  assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
+  assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
+});
+for (const [k, counts] of Object.entries(results))
+  assert.ok(
+    counts.every((x) => x > SHIFTS * R.CASES * 0.05),
+    `${k}: too rare: ${counts}`,
+  );
+
+/* ---------- Robot: three questions are enough for every request ---------- */
+/* Whatever is not covered by three answers must not change the result */
+{
+  const base = makeShift(newCode('en'));
+  base.circulars = [];
+  const pickThree = R.QUESTIONS.flatMap((a, i) =>
+    R.QUESTIONS.slice(i + 1).flatMap((b, j) => R.QUESTIONS.slice(i + j + 2).map((c) => [a, b, c])),
+  );
+  for (let request = 0; request < R.REQUESTS.length; request++)
+    for (const hat of R.HATS)
+      for (const item of R.ITEMS)
+        for (const warnings of [0, 1, 2])
+          for (const banned of [false, true]) {
+            const forms = [34, 212].flatMap((age) =>
+              R.SIGNATURES.flatMap((signature) =>
+                [100, 101, 102, 105].map((number) => ({ age, signature, number })),
+              ),
+            );
+            const enough = pickThree.some((questions) => {
+              const seen = new Map();
+              return forms.every((form) => {
+                const c = { species: 'robot', request, hat, item, warnings, banned, ...form };
+                const key = questions.map((q) => q.answer(c)).join();
+                const result = JSON.stringify(solve({ ...base, cases: [c] }, 0));
+                if (!seen.has(key)) seen.set(key, result);
+                return seen.get(key) === result;
+              });
+            });
+            assert.ok(enough, `${R.REQUESTS[request].id}, ${hat}, ${item}: needs more questions`);
+          }
+}
+
+console.log(
+  `OK: ${SHIFTS} shifts, ${R.REQUESTS.length} requests, languages: ${languages.join(', ')}`,
+);

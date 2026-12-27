@@ -1,0 +1,116 @@
+/* A shift is computed from its code alone. The two devices are not connected, so both have to get
+   exactly the same result: any change to the order of the random numbers changes every shift. */
+import { LANGUAGES } from './lang/index.js';
+import * as R from './rules.js';
+
+const LETTERS = 'ABDEFHKLMNPRSTUW';
+/* The last letter checks the code and also says in which language the shift is played, because names
+   and passwords differ. Only ever add languages at the end, there is room for more. */
+const CODE_LANGUAGES = { de: 0, en: 8 };
+
+const checkLetter = (three, language) => {
+  const [a, b, c] = [...three].map((x) => LETTERS.indexOf(x));
+  return LETTERS[(a * 3 + b * 5 + c * 7 + 4 + CODE_LANGUAGES[language]) % 16];
+};
+
+export function newCode(language, random = Math.random) {
+  const three = [0, 0, 0].map(() => LETTERS[Math.floor(random() * 16)]).join('');
+  return three + checkLetter(three, language);
+}
+
+/* The language of the shift, or undefined if there is no such code */
+export function languageOf(code) {
+  if (code.length !== 4 || [...code].some((x) => !LETTERS.includes(x))) return undefined;
+  return Object.keys(CODE_LANGUAGES).find((k) => checkLetter(code.slice(0, 3), k) === code[3]);
+}
+
+function randomFrom(code) {
+  let a = 2166136261;
+  for (const c of code) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function makeShift(code) {
+  const { names, passwords, locale } = LANGUAGES[languageOf(code)];
+  const random = randomFrom(code);
+  const below = (n) => Math.floor(random() * n);
+  const pick = (list) => list[below(list.length)];
+  const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = below(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const species = shuffle(R.SPECIES);
+  const requests = shuffle([...R.REQUESTS.keys()]);
+  const groups = shuffle(names);
+  const files = [];
+  const cases = [];
+  for (let i = 0; i < R.CASES; i++) {
+    const group = shuffle(groups[i]).map((name) => ({
+      name,
+      warnings: below(4),
+      banned: random() < 0.3,
+    }));
+    files.push(...group);
+    cases.push({
+      ...group[0],
+      species: species[i],
+      request: requests[i],
+      hat: pick(R.HATS),
+      item: pick(R.ITEMS),
+      age: pick(R.AGES),
+      signature: pick(R.SIGNATURES),
+      number: 100 + below(900),
+    });
+  }
+  files.sort((a, b) => a.name.localeCompare(b.name, locale));
+
+  const byKey = (keys, values) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+  const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 2, 2, 3]));
+  const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
+  const circularIds = shuffle([...R.CIRCULARS.keys()]).slice(0, 2);
+  const words = shuffle(passwords);
+  const circulars = circularIds.map((id, i) => ({ id, password: words[i], from: [1, 3][i] }));
+
+  const fax = {};
+  for (const lamp of R.LAMPS)
+    for (const symbol of R.SYMBOLS) fax[lamp + '-' + symbol] = shuffle([0, 1, 2, 3]).slice(0, 2);
+  const fire = () => ({ lamp: pick(R.LAMPS), symbol: pick(R.SYMBOLS) });
+  const fires = { 2: fire(), 4: fire() };
+
+  for (const c of cases) c.story = below(3);
+  const stools = byKey(R.HATS, shuffle([0, 1, 2, 3]));
+  const quirks = {
+    /* For each stamp the cursed word on it, and the order in which the stamps lie there */
+    curse: shuffle([0, 1, 2]),
+    order: shuffle([0, 1, 2]),
+    stools,
+    /* For each digit its sign, and the digit missing in the dictionary */
+    digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    missingDigit: below(10),
+  };
+  return { cases, files, fees, papers, circulars, fax, fires, quirks };
+}
+
+export function solve(shift, i) {
+  const c = shift.cases[i];
+  let fee = shift.fees[c.species];
+  if (c.age >= 100) fee = Math.max(0, fee - 1);
+  if (c.warnings >= 2) fee = Math.min(R.FEES.length - 1, fee + 1);
+  let result = {
+    stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(c))[1],
+    fee,
+    paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
+  };
+  for (const x of shift.circulars) if (i >= x.from) result = R.CIRCULARS[x.id].apply(result);
+  return result;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "ministry-of-everything",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/check.js",
+    "test:browser": "npm run build && playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@fontsource/chivo": "^6.0.1",
+    "@fontsource/courier-prime": "^6.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  }
+}
