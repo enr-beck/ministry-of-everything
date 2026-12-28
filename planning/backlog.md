@@ -4,11 +4,10 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 
 ## Suggested order
 
-1. [Power cut](#faults)
-2. [More requests](#requests)
-3. [Difficulty levels](#difficulty-levels)
-4. [Service certificate](#service-certificate)
-5. [Sounds](#sounds)
+1. [More requests](#requests)
+2. [Difficulty levels](#difficulty-levels)
+3. [Service certificate](#service-certificate)
+4. [Sounds](#sounds)
 
 Everything else has no order yet.
 
@@ -22,10 +21,8 @@ Each one brings a quirk that does not exist in the game yet.
 
 ## Faults
 
-- **Power cut** (*Stromausfall*): the light goes out at the counter, which then only sees outlines or a small part of the picture. Which hat was that again? Only affects the counter.
 - **Blocked tube post** (*Rohrpost verstopft*): the next file is stuck. Two players have to press at the same time, so they count down out loud. Two seconds apart is fine, in case the sound lags.
 - **The intern has tidied up** (*Der Praktikant hat sortiert*): for the rest of the shift all files are sorted by eye colour, so the counter has to look more closely.
-- **Lunch break** (*Mittagspause*): for 30 seconds one player has their mouth full and may only say "mhm" and "mm-mm". The other one has to ask the right questions.
 - **The boss walks by** (*Der Chef geht durch*): for ten seconds both have to look busy. Keep typing, but do not stamp anything.
 
 ## Requests

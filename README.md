@@ -42,7 +42,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen.
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - Files with names that sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
 - Circulars that change the rules in the middle of the shift
-- A fax machine that catches fire
+- Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
 - New fees, files, paper colours and codes in every shift
 
 Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
@@ -77,7 +77,7 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 |---|---|
 | `src/index.html` | The game |
 | `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
-| `src/rules.js` | Requests, circulars and all other rules, without any text |
+| `src/rules.js` | Requests, circulars, faults and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
 | `src/desks.js` | Which desk has which tabs |

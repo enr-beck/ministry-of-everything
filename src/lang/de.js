@@ -127,7 +127,7 @@ export default {
     },
     trouble: {
       title: 'Was euch dazwischenkommt',
-      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, das Faxgerät und die Rundschreiben nicht.',
+      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, die Störungen und die Rundschreiben nicht. Ab dem zweiten Fall bringt jeder eine Störung mit, in jeder Schicht in anderer Reihenfolge.',
       species: {
         vampire:
           'Muss vor Sonnenaufgang weg. Nach 90 Sekunden zerfällt er zu Asche, und ihr habt eine Beschwerde. Ohne Uhr bleiben die Vorhänge zu.',
@@ -148,7 +148,11 @@ export default {
         shapeshifter:
           'Gibt sich als Vampir oder Hexe aus und macht sogar deren Macke nach. Nur ein Detail stimmt nicht. Wer es übersieht, verlangt die falsche Gebühr.',
       },
-      fax: 'Beim dritten und beim fünften Fall. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
+      fax: 'Zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
+      powerCut:
+        'Einmal pro Schicht. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel.',
+      lunchBreak:
+        'Einmal pro Schicht. Der Schalter hat 30 Sekunden lang den Mund voll und sagt nur „mhm“ für Ja und „mm-mm“ für Nein. Die anderen müssen die richtigen Fragen stellen.',
       circulars:
         'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. Beide gelten bis zum Schluss.',
     },
@@ -156,7 +160,7 @@ export default {
       title: 'Für die erste Runde',
       list: [
         'Stellt auf dem Startbildschirm die Uhr und die Macken ab. Beides könnt ihr später dazunehmen.',
-        'Ab drei Leuten sind Faxgerät, Rundschreiben und Macken nicht mehr Sache des Archivs. Wer sich kümmert, steht am Schalter dabei.',
+        'Ab drei Leuten sind Störungen, Rundschreiben und Macken nicht mehr Sache des Archivs. Wer sich kümmert, steht am Schalter dabei.',
         'Auf jedem Platz erklärt der Reiter „Ablauf“, was in welcher Reihenfolge zu tun ist.',
         'Tauscht nach jeder Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
       ],
@@ -229,6 +233,19 @@ export default {
     first: (grip) => `Erster Handgriff: ${grip}.`,
     worse: 'Es brennt mehr als vorher. Nochmal.',
     worseTimed: 'Es brennt mehr als vorher. 15 Sekunden verloren.',
+  },
+  faults: {
+    powerCut: {
+      title: 'Stromausfall',
+      text: 'Nur deine Taschenlampe geht noch. Fahr damit über das Bild und such, wer da steht. Beim nächsten Fall ist das Licht wieder an.',
+    },
+    lunchBreak: {
+      title: 'Mittagspause',
+      text: 'Du hast den Mund voll. Sag nur „mhm“ für Ja und „mm-mm“ für Nein, bis die Zeit um ist. Die anderen müssen dich ausfragen.',
+      label: 'Angebissenes Käsebrot',
+      doneTitle: 'Runtergeschluckt',
+      doneText: 'Du darfst wieder reden. Die Krümel auf dem Formular gehören jetzt zur Akte.',
+    },
   },
   quirks: {
     price: (s) => ` (${s} Sekunden)`,
@@ -362,7 +379,7 @@ export default {
             'Bestimme den Stempel und sag ihn der Kasse.',
           ],
           cashier: [
-            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder das Faxgerät brennt.',
+            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder es eine Störung gibt.',
             'Frag das Archiv nach Wesen und Mahnungen, den Schalter nach Alter, Mitbringsel und Unterschrift.',
             'Bestimme Gebühr und Papier und lass dir vom Archiv den Stempel sagen.',
             'Wende geöffnete Rundschreiben auf alle drei Ergebnisse an.',
@@ -383,7 +400,7 @@ export default {
             'Bestimme Gebühr und Papier und sag beides dem Hausmeister.',
           ],
           caretaker: [
-            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder das Faxgerät brennt.',
+            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder es eine Störung gibt.',
             'Öffne die Rundschreiben. Das Kennwort hat der Schalter.',
             'Lass dir vom Archiv den Stempel sagen, von der Kasse Gebühr und Papier.',
             'Wende die Rundschreiben auf alle drei Ergebnisse an.',
@@ -424,6 +441,12 @@ export default {
       text: 'Frag nach der Farbe der Lampe und dem Symbol auf der Anzeige.',
       head: ['Lampe', 'Symbol', 'Erst, dann'],
       then: ', dann ',
+      powerCut: 'Bei Stromausfall',
+      powerCutText:
+        'Der Schalter sieht nur, was gerade im Licht der Taschenlampe liegt. Frag einzeln nach Gesicht, Hut und Mitbringsel.',
+      lunchBreak: 'Wenn der Schalter nur noch „mhm“ sagt',
+      lunchBreakText:
+        'Dann ist Mittagspause, und er hat 30 Sekunden lang den Mund voll. „Mhm“ heißt Ja, „mm-mm“ heißt Nein. Frag schon einmal ab, was damit geht: Ist es ein Geist? Trägt er einen Hut? Ist die Unterschrift rot?',
     },
     circulars: {
       title: 'Rundschreiben öffnen',

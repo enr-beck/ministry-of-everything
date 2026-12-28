@@ -30,10 +30,14 @@ export const GRIPS = 4;
 export const STOOLS = 4;
 
 export const CASES = 5;
+/* The first case is quiet. After that every case has one of these, in a new order in every shift. */
+export const FAULTS = ['fire', 'fire', 'powerCut', 'lunchBreak'];
 export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
 export const VAMPIRE_SECONDS = 90;
 export const GHOST_SECONDS = 20;
+/* How long the counter has their mouth full */
+export const LUNCH_SECONDS = 30;
 export const ROBOT_QUESTIONS = 3;
 /* Most letters of the name that the dragon burns */
 export const BURNT_LETTERS = 7;

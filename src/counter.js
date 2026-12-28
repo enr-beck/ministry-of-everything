@@ -1,5 +1,5 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
-import { faxMachine, scene, signArt, signatureArt } from './art.js';
+import { faxMachine, sandwich, scene, signArt, signatureArt } from './art.js';
 import { DESKS, helperDesk } from './desks.js';
 import { language, texts } from './i18n.js';
 import * as R from './rules.js';
@@ -7,7 +7,11 @@ import { $, enter, leave, save, shift, state } from './session.js';
 import { newCode, readCode, solve } from './shift.js';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
+/* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
+const TORCH_START = { x: 55, y: 105 };
+const TORCH_STEP = 20;
 let timer = 0;
+let torch = TORCH_START;
 
 const freshQuirk = () => ({
   start: 0,
@@ -31,6 +35,7 @@ export const newCounter = (code, minutes, quirks) => ({
   firesOut: [],
   grips: [],
   fireNote: '',
+  lunchEndsAt: 0,
   quirk: freshQuirk(),
   end: null,
 });
@@ -42,6 +47,7 @@ export function openCounter(newState) {
   drawOptions('fee', R.FEES);
   drawOptions('paper', texts.papers, { style: (i) => `--f:${PAPER_COLOURS[i]}` });
   drawnStamps = '';
+  torch = TORCH_START;
   draw();
   clearInterval(timer);
   timer = setInterval(tick, 500);
@@ -53,6 +59,7 @@ function tick() {
     return;
   }
   tickClock();
+  tickLunch();
   tickQuirk();
 }
 
@@ -66,6 +73,7 @@ const players = () => readCode(state.code).players;
 /* Whoever helps with circulars, fires and quirks, as words for the texts */
 const helper = () => texts.desks[helperDesk(players())];
 const currentCase = () => shift.cases[state.case];
+const currentFault = () => shift.faults[state.case]?.id;
 const inDisguise = () => state.quirks && currentCase().species === 'shapeshifter';
 /* What the counter gets to see. The shapeshifter even copies the quirk of whoever it pretends to be. */
 const apparentSpecies = () => (inDisguise() ? shift.quirks.disguise.as : currentCase().species);
@@ -134,6 +142,7 @@ function draw() {
 
   const c = currentCase();
   const quirk = activeQuirk();
+  const dark = currentFault() === 'powerCut';
   const mode = state.quirk.ashes
     ? 'ashes'
     : quirk === 'dwarf' && !state.quirk.hasStool
@@ -143,17 +152,22 @@ function draw() {
     mode,
     tell: inDisguise() ? shift.quirks.disguise.tell : '',
     marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
+    torch: dark ? torch : undefined,
   });
+  $('window').classList.toggle('dark', dark);
+  $('window').tabIndex = dark ? 0 : -1;
   $('speech').textContent = texts.counter.quote(
     texts.requests[R.REQUESTS[c.request].id].stories[c.story],
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');
   drawCirculars();
+  drawFault();
   const burning = drawFire();
   $('decision').hidden = burning;
   if (!burning && !state.quirk.start) {
-    state.quirk.start = Date.now();
+    /* Sunrise and fading ink wait until the counter can talk again */
+    state.quirk.start = Math.max(Date.now(), state.lunchEndsAt);
     save();
   }
   drawQuirk(c, burning ? '' : quirk);
@@ -209,8 +223,8 @@ function drawCirculars() {
 }
 
 function drawFire() {
-  const fire = shift.fires[state.case];
-  const burning = !!fire && !state.firesOut.includes(state.case);
+  const fire = shift.faults[state.case];
+  const burning = currentFault() === 'fire' && !state.firesOut.includes(state.case);
   $('fire').hidden = !burning;
   if (burning) {
     const t = texts.fax;
@@ -221,6 +235,64 @@ function drawFire() {
   }
   return burning;
 }
+
+/* ---------- Power cut and lunch break ---------- */
+
+const lunchLeft = () => Math.ceil((state.lunchEndsAt - Date.now()) / 1000);
+
+const FAULT_BOXES = {
+  powerCut() {
+    const t = texts.faults.powerCut;
+    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+  },
+  lunchBreak() {
+    const t = texts.faults.lunchBreak;
+    if (!state.lunchEndsAt) {
+      state.lunchEndsAt = Date.now() + R.LUNCH_SECONDS * 1000;
+      save();
+    }
+    if (lunchLeft() <= 0) return `<h2>${t.doneTitle}</h2><p>${t.doneText}</p>`;
+    return `<h2>${t.title} <span id="lunch-left">${minutes(lunchLeft())}</span></h2><p>${t.text}</p>${sandwich(t.label)}`;
+  },
+};
+
+function drawFault() {
+  const box = FAULT_BOXES[currentFault()];
+  $('fault').hidden = !box;
+  $('fault').innerHTML = box ? box() : '';
+}
+
+function tickLunch() {
+  const left = $('lunch-left');
+  if (!left || state.end) return;
+  if (lunchLeft() > 0) left.textContent = minutes(lunchLeft());
+  else drawFault();
+}
+
+function pointTorch(x, y) {
+  const within = (value, max) => Math.min(max, Math.max(0, value));
+  torch = { x: within(x, 360), y: within(y, 290) };
+  $('torch-light').setAttribute('cx', torch.x);
+  $('torch-light').setAttribute('cy', torch.y);
+}
+
+$('window').onpointerdown = $('window').onpointermove = (e) => {
+  if (!$('torch-light')) return;
+  const box = $('window').querySelector('svg').getBoundingClientRect();
+  pointTorch(
+    ((e.clientX - box.left) / box.width) * 360,
+    ((e.clientY - box.top) / box.height) * 290,
+  );
+};
+
+$('window').onkeydown = (e) => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+    e.key
+  ];
+  if (!step || !$('torch-light')) return;
+  e.preventDefault();
+  pointTorch(torch.x + step[0] * TORCH_STEP, torch.y + step[1] * TORCH_STEP);
+};
 
 /* ---------- Quirks ---------- */
 
@@ -284,7 +356,7 @@ function tickQuirk() {
   const seconds = (Date.now() - state.quirk.start) / 1000;
   if (species === 'vampire' && state.minutes && !state.quirk.ashes && !state.quirk.unharmed) {
     if (seconds < R.VAMPIRE_SECONDS) {
-      $('sunrise').textContent = minutes(Math.ceil(R.VAMPIRE_SECONDS - seconds));
+      $('sunrise').textContent = minutes(Math.ceil(R.VAMPIRE_SECONDS - Math.max(0, seconds)));
       return;
     }
     if (inDisguise()) {
@@ -334,7 +406,7 @@ $('fire').onclick = (e) => {
   if (!button) return;
   state.grips.push(Number(button.dataset.grip));
   if (state.grips.length === 2) {
-    const { lamp, symbol } = shift.fires[state.case];
+    const { lamp, symbol } = shift.faults[state.case];
     if (state.grips.join() === shift.fax[`${lamp}-${symbol}`].join()) {
       state.firesOut.push(state.case);
       state.fireNote = '';
