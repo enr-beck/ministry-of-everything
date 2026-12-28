@@ -60,7 +60,7 @@ const PAGES = {
   },
   files() {
     const t = texts.archive.files;
-    return `<p>${t.text}</p>${table(
+    return `<p>${t.text}</p><p>${t.again}</p>${table(
       t.head,
       shift.files.map((f) => [
         `<span class="name">${f.name}</span>`,

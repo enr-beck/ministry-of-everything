@@ -186,6 +186,10 @@ export default {
         'A theme such as full moon or inspection brings one special rule for all cases of the shift. The counter sees which one it is today, the archive knows what it means. There is none in the internship.',
       circulars:
         'Two in every shift. The counter only gets a password, which the archive uses to open the text. As a rule, both apply until the end.',
+      regulars: {
+        title: 'Regulars',
+        text: 'Whoever was rejected sometimes turns up again later in the same shift, with the same request and offended. That comes with one more warning than it says in the file. The item and the queue number are new, so work it out again.',
+      },
     },
     tips: {
       title: 'For your first round',
@@ -261,6 +265,12 @@ export default {
       (who) => `There are two circulars. Only ${who.the} can open them.`,
     ],
     password: 'Password',
+    /* What somebody says first who was rejected earlier in the shift */
+    grumbles: [
+      'Me again. You rejected me earlier, and I won’t forget it!',
+      'Rejected! Me! And then you send me a warning as well. So, once more from the beginning:',
+      'Don’t look at me like that, you know exactly who I am. This time you’d better listen!',
+    ],
   },
   fax: {
     title: 'The fax machine is on fire',
@@ -377,6 +387,8 @@ export default {
     fault: (title) => `Fault: ${title}.`,
     fee: (n) => `${n} crowns`,
     correct: (answer) => `Correct: <b>${answer}</b>`,
+    cameBack: (n) =>
+      `Had already been rejected in case ${n}, so they had one more warning than in the file.`,
     shapeshifter: (as) => `Pretended to be a ${as.toLowerCase()}.`,
     mistakes: {
       answer: (parts) => `Stamped wrong: ${parts}`,
@@ -475,6 +487,8 @@ export default {
     },
     files: {
       text: 'Mind the exact spelling.',
+      again:
+        'Anyone who has already been rejected today and comes back has <b>one more warning</b> than it says here.',
       head: ['Name', 'Warnings', 'Banned'],
       yes: 'yes',
       no: 'no',

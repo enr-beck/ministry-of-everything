@@ -99,7 +99,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'ebabc430aeaa',
+    'e8813d32d665',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -128,6 +128,7 @@ for (const k of languages) {
   assert.equal(new Set(t.passwords).size, t.passwords.length);
   for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
   assert.equal(t.grips.length, R.GRIPS);
+  assert.equal(t.counter.grumbles.length, R.GRUMBLES);
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.start.levels), levels);
@@ -303,6 +304,7 @@ const faultHits = Object.fromEntries(
 const dayHits = new Set();
 /* For each motto the shifts with it, and the cases in which it changes the result */
 const mottoHits = {};
+let returns = 0;
 /* For each circular the shifts it comes in, and the cases whose result it changes */
 const circularHits = R.CIRCULARS.map(() => ({ shifts: 0, cases: 0 }));
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
@@ -315,7 +317,10 @@ for (let n = 0; n < SHIFTS; n++) {
   const shift = makeShift(code);
   if (n < 100) assert.deepEqual(makeShift(code), shift, 'both devices get the same shift');
   assert.equal(new Set(shift.files.map((f) => f.name)).size, count * 3);
-  assert.equal(new Set(shift.cases.map((c) => c.species)).size, count);
+  const regulars = shift.cases.filter((c) => c.firstVisit !== undefined);
+  assert.ok(regulars.length <= 1);
+  returns += regulars.length;
+  assert.equal(new Set(shift.cases.map((c) => c.species)).size, count - regulars.length);
   assert.equal(shift.cases.length, count);
   assert.equal(new Set(shift.quirks.digits).size, 10);
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
@@ -349,10 +354,29 @@ for (let n = 0; n < SHIFTS; n++) {
   faults.forEach((id, i) => faultHits[level][id].add(i));
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
-    assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);
-    lineHits[c.request][R.REQUESTS[c.request].lines.findIndex(([fits]) => fits(c))]++;
     const { id } = R.REQUESTS[c.request];
     const texts = LANGUAGES[languages[n % languages.length]];
+    const comesBack = c.firstVisit !== undefined;
+    assert.deepEqual([file.warnings + comesBack, file.banned], [c.warnings, c.banned]);
+    if (comesBack) {
+      const before = shift.cases[c.firstVisit];
+      assert.ok(i - c.firstVisit >= R.RETURN_AFTER);
+      assert.equal(solve(shift, c.firstVisit).stamp, R.REJECTED, `${code}: was not rejected`);
+      for (const k of ['name', 'species', 'request', 'age', 'hat', 'signature', 'banned'])
+        assert.equal(c[k], before[k], `${code}: ${k} has changed`);
+      assert.notEqual(
+        storyFor(texts, id, c, c.species),
+        storyFor(texts, id, before, c.species),
+        `${code}: the same story again`,
+      );
+      const cases = shift.cases.map((x) => (x === c ? { ...c, warnings: file.warnings } : x));
+      assert.notDeepEqual(
+        solve({ ...shift, cases }, i),
+        solve(shift, i),
+        `${code}: the new warning is harmless`,
+      );
+    }
+    lineHits[c.request][R.REQUESTS[c.request].lines.findIndex(([fits]) => fits(c))]++;
     const story = storyFor(texts, id, c, c.species);
     const own = texts.ownStories[c.species]?.[id];
     if (story === own) storyHits[c.request].own.add(story);
@@ -410,6 +434,7 @@ assert.equal(dayHits.size, R.DAYS.length);
 assert.deepEqual(Object.keys(mottoHits).sort(), Object.keys(R.MOTTOS).sort());
 for (const [id, { shifts, changed }] of Object.entries(mottoHits))
   assert.ok(changed > shifts / 2, `${id}: hardly ever matters, ${changed} times in ${shifts}`);
+assert.ok(returns > SHIFTS / 2, `only ${returns} of ${SHIFTS} shifts have somebody who comes back`);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(

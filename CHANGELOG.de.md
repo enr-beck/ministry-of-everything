@@ -2,11 +2,21 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.18] - 2026-12-28 22:42 UTC - Schichten mit Motto
+## [0.1.19] - 2026-12-28 22:44 UTC - Schichten mit Motto
 
 ### Neu
 
 - Ab der Sachbearbeitung hat jede Schicht ein Motto, zum Beispiel Vollmond, Tag der offenen Tür oder Betriebsprüfung. Jedes der fünf bringt eine Sonderregel für alle Fälle. Der Schalter sieht das Motto, das Archiv kennt die Regel.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
+## [0.1.18] - 2026-12-28 22:42 UTC - Stammgäste
+
+### Neu
+
+- Wen ihr ablehnt, der steht vielleicht später in derselben Schicht noch einmal da, beleidigt und mit einer Mahnung mehr als in der Akte.
 
 ### Geändert
 

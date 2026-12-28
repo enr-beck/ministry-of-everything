@@ -190,6 +190,10 @@ export default {
         'Ein Motto wie Vollmond oder Betriebsprüfung bringt eine Sonderregel für alle Fälle der Schicht. Der Schalter sieht, welches heute gilt, das Archiv weiß, was es bedeutet. Im Praktikum gibt es keins.',
       circulars:
         'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. In der Regel gelten beide bis zum Schluss.',
+      regulars: {
+        title: 'Stammgäste',
+        text: 'Wer abgelehnt wurde, steht manchmal später in derselben Schicht noch einmal da, mit demselben Antrag und beleidigt. Dafür gibt es eine Mahnung mehr, als in der Akte steht. Mitbringsel und Wartenummer sind neu, also rechnet noch einmal nach.',
+      },
     },
     tips: {
       title: 'Für die erste Runde',
@@ -264,6 +268,12 @@ export default {
       (who) => `Es gibt zwei Rundschreiben. Nur ${who.the} kann sie öffnen.`,
     ],
     password: 'Kennwort',
+    /* What somebody says first who was rejected earlier in the shift */
+    grumbles: [
+      'Ich schon wieder. Vorhin haben Sie mich abgelehnt, das merke ich mir!',
+      'Abgelehnt! Mich! Und dann schicken Sie mir auch noch eine Mahnung. Also noch mal von vorn:',
+      'Schauen Sie nicht so, Sie wissen genau, wer ich bin. Diesmal hören Sie mir gefälligst zu!',
+    ],
   },
   fax: {
     title: 'Das Faxgerät brennt',
@@ -382,6 +392,8 @@ export default {
     fault: (title) => `Störung: ${title}.`,
     fee: (n) => `${n} Taler`,
     correct: (answer) => `Richtig: <b>${answer}</b>`,
+    cameBack: (n) =>
+      `Wurde schon bei Fall ${n} abgelehnt und hatte deshalb eine Mahnung mehr als in der Akte.`,
     shapeshifter: (as) => `Hat sich als ${as} ausgegeben.`,
     mistakes: {
       answer: (parts) => `Falsch gestempelt: ${parts}`,
@@ -480,6 +492,8 @@ export default {
     },
     files: {
       text: 'Achte auf die genaue Schreibweise.',
+      again:
+        'Wer heute schon abgelehnt wurde und noch einmal kommt, hat <b>eine Mahnung mehr</b>, als hier steht.',
       head: ['Name', 'Mahnungen', 'Hausverbot'],
       yes: 'ja',
       no: 'nein',
