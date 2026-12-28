@@ -1,12 +1,14 @@
 :root {
   color-scheme: light;
-  --wall: #f4abb8;
+  --wall: #c6d0c3;
   --wood: #74291f;
-  --dark: #541a14;
+  --dark: #2f3f38;
   --ink: #2a1014;
   --blue: #2134a6;
   --sheet: #fffaf2;
-  --line: #d9b9b4;
+  --line: #ccd3c8;
+  --tab: #a3b3a1;
+  --card: #e2e9de;
 }
 * {
   box-sizing: border-box;
@@ -392,7 +394,7 @@ nav {
 }
 nav button {
   border-radius: 8px 8px 0 0;
-  background: #e98a9b;
+  background: var(--tab);
   padding: 6px 12px;
   font-size: 15px;
 }

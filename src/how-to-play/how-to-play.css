@@ -74,8 +74,8 @@ a.to-game {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
 }
 .sheet .card {
-  border-color: #fbd3d8;
-  background: #fbd3d8;
+  border-color: var(--card);
+  background: var(--card);
   box-shadow: none;
 }
 .card > div:last-child {

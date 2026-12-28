@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4abb8",
-  "theme_color": "#541a14",
+  "background_color": "#c6d0c3",
+  "theme_color": "#2f3f38",
   "categories": ["games"],
   "icons": [
     {
