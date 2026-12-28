@@ -182,6 +182,8 @@ export default {
         'Once in every shift, twice for the head of office. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
       lunchBreak:
         'Once in every shift. For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
+      motto:
+        'A theme such as full moon or inspection brings one special rule for all cases of the shift. The counter sees which one it is today, the archive knows what it means. There is none in the internship.',
       circulars:
         'Two in every shift. The counter only gets a password, which the archive uses to open the text. Both apply until the end.',
     },
@@ -249,6 +251,11 @@ export default {
       'Complaint! All three were wrong.',
     ],
     right: (request) => `Stamped correctly: ${request}.`,
+    motto: {
+      title: (motto) => `Theme of this shift: ${motto}`,
+      text: (who) =>
+        `Tell the others. ${who.The} knows the special rule, and it applies to every case.`,
+    },
     circulars: [
       (who) => `A circular has arrived. Only ${who.the} can open it.`,
       (who) => `Two circulars apply. Only ${who.the} can open them.`,
@@ -362,6 +369,7 @@ export default {
     solved: (n, all) => `You finished ${n} of ${all} cases.`,
     used: (time, n) => `Time: ${time} minutes, complaints: ${n}.`,
     wanted: (name, request) => `What ${name} wanted: <b>${request}</b>.`,
+    motto: ({ title, rule }) => `Theme of this shift: <b>${title}</b>. ${rule}`,
     review: 'Case by case',
     case: (n, species) => `Case ${n}: ${species}`,
     took: (time) => `${time} minutes`,
@@ -389,6 +397,7 @@ export default {
     },
     tabs: {
       steps: 'Steps',
+      motto: 'Theme',
       rules: 'Rules',
       files: 'Files',
       fees: 'Fees',
@@ -399,6 +408,8 @@ export default {
     },
     steps: {
       title: 'How to handle a case',
+      motto:
+        'First ask the counter for the theme of this shift, and tell everyone which special rule it brings.',
       lists: {
         2: {
           archive: [
@@ -451,6 +462,12 @@ export default {
       speciesTitle: 'Who is who',
       speciesText: 'What they get up to is listed under Quirks.',
       head: ['Being', 'Looks like'],
+    },
+    motto: {
+      title: 'Theme of this shift',
+      text: 'Only the counter sees which one it is today. The special rule applies to every case of this shift.',
+      head: ['Theme', 'Special rule'],
+      order: 'The theme comes first, then the circulars.',
     },
     rules: {
       text: 'People at the counter don’t say what their request is called. Choose the one that fits their story. Each has a similar one, so mind the details.',
@@ -613,6 +630,28 @@ export default {
     ['Zoe Gardner', 'Zoey Gardner', 'Zoe Gardiner'],
   ],
   passwords: ['OCTOPUS', 'PAPERCLIP', 'STARDUST', 'RUBBERPLANT', 'INKPAD', 'CONFETTI'],
+  mottos: {
+    fullMoon: {
+      title: 'Full moon',
+      rule: 'The night is theirs: vampires, ghosts and witches pay 0 crowns.',
+    },
+    openDay: {
+      title: 'Open day',
+      rule: 'Nobody is sent away today. Where the result is Rejected, stamp Room 404.',
+    },
+    inspection: {
+      title: 'Inspection',
+      rule: 'Every warning counts twice, for the stamp and for the fee.',
+    },
+    savingsWeek: {
+      title: 'Savings week',
+      rule: 'No special paper for red signatures. The paper always depends on what they brought.',
+    },
+    anniversary: {
+      title: '100 years of the Ministry',
+      rule: 'Anyone aged 100 or older pays one more step less at the end, 0 stays 0.',
+    },
+  },
   circulars: {
     stampsSwapped:
       'New ink, old stamps: Approved and Rejected have been swapped. Where the result is Approved, stamp Rejected, and the other way round.',

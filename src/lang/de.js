@@ -186,6 +186,8 @@ export default {
         'Einmal pro Schicht, für die Amtsleitung zweimal. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel. Auch der Kalender hängt im Dunkeln.',
       lunchBreak:
         'Einmal pro Schicht. Der Schalter hat 30 Sekunden lang den Mund voll und sagt nur „mhm“ für Ja und „mm-mm“ für Nein. Die anderen müssen die richtigen Fragen stellen.',
+      motto:
+        'Ein Motto wie Vollmond oder Betriebsprüfung bringt eine Sonderregel für alle Fälle der Schicht. Der Schalter sieht, welches heute gilt, das Archiv weiß, was es bedeutet. Im Praktikum gibt es keins.',
       circulars:
         'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. Beide gelten bis zum Schluss.',
     },
@@ -253,6 +255,10 @@ export default {
       'Beschwerde! Alle drei Angaben waren falsch.',
     ],
     right: (request) => `Richtig gestempelt: ${request}.`,
+    motto: {
+      title: (motto) => `Motto der Schicht: ${motto}`,
+      text: (who) => `Sag es weiter. ${who.The} kennt die Sonderregel, sie gilt für alle Fälle.`,
+    },
     circulars: [
       (who) => `Ein Rundschreiben ist da. Nur ${who.the} kann es öffnen.`,
       (who) => `Zwei Rundschreiben gelten. Nur ${who.the} kann sie öffnen.`,
@@ -368,6 +374,7 @@ export default {
     solved: (n, all) => `Erledigt habt ihr ${n} von ${all} Fällen.`,
     used: (time, n) => `Gebraucht: ${time} Minuten, Beschwerden: ${n}.`,
     wanted: (name, request) => `${name} wollte: <b>${request}</b>.`,
+    motto: ({ title, rule }) => `Motto der Schicht: <b>${title}</b>. ${rule}`,
     review: 'Fall für Fall',
     case: (n, species) => `Fall ${n}: ${species}`,
     took: (time) => `${time} Minuten`,
@@ -395,6 +402,7 @@ export default {
     },
     tabs: {
       steps: 'Ablauf',
+      motto: 'Motto',
       rules: 'Vorschriften',
       files: 'Akten',
       fees: 'Gebühr',
@@ -405,6 +413,8 @@ export default {
     },
     steps: {
       title: 'So wird ein Fall bearbeitet',
+      motto:
+        'Frag den Schalter zuerst nach dem Motto der Schicht und sag allen, welche Sonderregel damit gilt.',
       lists: {
         2: {
           archive: [
@@ -457,6 +467,12 @@ export default {
       speciesTitle: 'Wesen erkennen',
       speciesText: 'Was die Wesen anstellen, steht unter Macken.',
       head: ['Wesen', 'Merkmale'],
+    },
+    motto: {
+      title: 'Motto der Schicht',
+      text: 'Welches heute gilt, sieht nur der Schalter. Die Sonderregel gilt für alle Fälle dieser Schicht.',
+      head: ['Motto', 'Sonderregel'],
+      order: 'Erst kommt das Motto, danach kommen die Rundschreiben.',
     },
     rules: {
       text: 'Die Leute sagen am Schalter nicht, wie ihr Antrag heißt. Wähl den, der zu ihrer Geschichte passt. Zu jedem gibt es einen ähnlichen, also achtet auf die Einzelheiten.',
@@ -629,6 +645,28 @@ export default {
     'STEMPELKISSEN',
     'LOCHERKONFETTI',
   ],
+  mottos: {
+    fullMoon: {
+      title: 'Vollmond',
+      rule: 'Die Nacht gehört ihnen: Vampire, Geister und Hexen zahlen 0 Taler.',
+    },
+    openDay: {
+      title: 'Tag der offenen Tür',
+      rule: 'Heute wird niemand weggeschickt. Wo Abgelehnt herauskommt, wird Zimmer 404 gestempelt.',
+    },
+    inspection: {
+      title: 'Betriebsprüfung',
+      rule: 'Jede Mahnung zählt doppelt, beim Stempel und bei der Gebühr.',
+    },
+    savingsWeek: {
+      title: 'Sparwoche',
+      rule: 'Kein Extrapapier für rote Unterschriften. Beim Papier zählt immer das Mitbringsel.',
+    },
+    anniversary: {
+      title: '100 Jahre Amt',
+      rule: 'Wer 100 Jahre oder älter ist, zahlt am Ende noch eine Stufe weniger, 0 bleibt 0.',
+    },
+  },
   circulars: {
     stampsSwapped:
       'Neue Stempelfarbe, alte Stempel: Genehmigt und Abgelehnt sind vertauscht. Wo Genehmigt herauskommt, wird Abgelehnt gestempelt, und umgekehrt.',

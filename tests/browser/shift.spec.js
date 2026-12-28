@@ -41,8 +41,16 @@ for (const language of Object.keys(LANGUAGES)) {
         const papers = Object.fromEntries((await readTables(pageWith.papers, 'papers'))[0]);
         const [fax] = await readTables(pageWith.fax, 'fax');
 
+        /* The counter sees the motto, the archive has its rule */
+        const motto = R.MOTTOS[shift.motto];
+        await openTab(pageWith.motto, 'motto');
+        await expect(
+          pageWith.motto.getByRole('row').filter({ hasText: t.mottos[shift.motto].title }),
+        ).toContainText(t.mottos[shift.motto].rule);
+
         for (let i = 0; i < shift.cases.length; i++) {
-          const c = shift.cases[i];
+          const c = motto.applicant?.(shift.cases[i]) ?? shift.cases[i];
+          await expect(page.locator('#motto')).toContainText(t.mottos[shift.motto].title);
           await expect(page.locator('#case-number')).toHaveText(
             t.bar.caseOf(i + 1, shift.cases.length),
           );
@@ -62,15 +70,17 @@ for (const language of Object.keys(LANGUAGES)) {
           await expectToFit(page);
 
           /* Work it out like a player: from the visible tables and the rule list */
-          const [, warnings] = files.find((f) => f[0] === c.name);
+          const [, inFile] = files.find((f) => f[0] === c.name);
+          const warnings = Number(inFile) * (shift.motto === 'inspection' ? 2 : 1);
           let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
           if (c.age >= 100) fee = Math.max(0, fee - 1);
-          if (Number(warnings) >= 2) fee = Math.min(3, fee + 1);
+          if (warnings >= 2) fee = Math.min(3, fee + 1);
           let result = {
             stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(c))[1],
             fee,
             paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
           };
+          if (motto.result) result = motto.result(result, c, shift);
           for (const x of shift.circulars.filter((x) => i >= x.from)) {
             await expect(page.locator('#circulars')).toContainText(x.password);
             await expect(page.locator('#circulars')).toContainText(
@@ -95,7 +105,7 @@ for (const language of Object.keys(LANGUAGES)) {
         await expectToFit(page);
       });
 
-    test('an internship has no faults', async ({ page, context }) => {
+    test('an internship has neither faults nor a motto', async ({ page, context }) => {
       const t = LANGUAGES[language];
       const code = await openCounter(page, { level: 'internship', quirks: false });
       const shift = makeShift(code);
@@ -103,6 +113,8 @@ for (const language of Object.keys(LANGUAGES)) {
       await openArchive(archive, code);
       await expect(archive.locator('[data-tab=circulars]')).toBeVisible();
       await expect(archive.locator('[data-tab=fax]')).toHaveCount(0);
+      await expect(archive.locator('[data-tab=motto]')).toHaveCount(0);
+      await expect(page.locator('#motto')).toBeHidden();
       for (let i = 0; i < shift.cases.length; i++) {
         await expect(page.locator('#case-number')).toHaveText(t.bar.caseOf(i + 1, 5));
         await expect(page.locator('#fire')).toBeHidden();

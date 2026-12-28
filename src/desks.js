@@ -4,14 +4,14 @@ export const PLAYERS = [2, 3, 4];
 
 export const DESKS = {
   2: {
-    archive: ['steps', 'rules', 'files', 'fees', 'papers', 'fax', 'circulars', 'quirks'],
+    archive: ['steps', 'motto', 'rules', 'files', 'fees', 'papers', 'fax', 'circulars', 'quirks'],
   },
   3: {
-    archive: ['steps', 'rules', 'files'],
+    archive: ['steps', 'motto', 'rules', 'files'],
     cashier: ['steps', 'fees', 'papers', 'fax', 'circulars', 'quirks'],
   },
   4: {
-    archive: ['steps', 'rules', 'files'],
+    archive: ['steps', 'motto', 'rules', 'files'],
     cashier: ['steps', 'fees', 'papers'],
     caretaker: ['steps', 'fax', 'circulars', 'quirks'],
   },

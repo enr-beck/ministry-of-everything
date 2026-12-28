@@ -169,6 +169,7 @@ function draw() {
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');
+  drawMotto();
   drawCirculars();
   drawFault();
   const burning = drawFire();
@@ -214,6 +215,14 @@ function drawFields(c, quirk) {
   $('fields').innerHTML = Object.entries(values)
     .map(([k, v]) => `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${v}</dd></div>`)
     .join('');
+}
+
+function drawMotto() {
+  $('motto').hidden = !shift.motto;
+  if (!shift.motto) return;
+  const t = texts.counter.motto;
+  $('motto').innerHTML =
+    `<h3>${t.title(texts.mottos[shift.motto].title)}</h3><p>${t.text(texts.desks.archive)}</p>`;
 }
 
 function drawCirculars() {
@@ -562,7 +571,7 @@ function drawEnd() {
     `<p>${how === 'done' ? '' : t.solved(state.case, shift.cases.length) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
     `<p>${t.swap}</p>` +
     `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>` +
-    `<h2>${t.review}</h2><ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
+    `<h2>${t.review}</h2>${shift.motto ? `<p>${t.motto(texts.mottos[shift.motto])}</p>` : ''}<ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
   $('again').onclick = () => {
     const { level } = readCode(state.code);
     openCounter(newCounter(newCode(language, players(), level), !!state.minutes, state.quirks));

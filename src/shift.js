@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 2;
+export const SHIFT_VERSION = 3;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -69,7 +69,7 @@ function randomFrom(code) {
 
 export function makeShift(code) {
   const { language, players, level } = readCode(code);
-  const { cases: count, faults } = R.LEVELS[level];
+  const { cases: count, faults, motto: withMotto } = R.LEVELS[level];
   const { names, passwords, locale } = LANGUAGES[language];
   /* Without the version, so that a new one does not change the shifts by itself */
   const random = randomFrom(code.slice(1));
@@ -138,7 +138,9 @@ export function makeShift(code) {
     digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
     missingDigit: below(10),
   };
-  const shift = { cases, files, fees, papers, circulars, fax, faults: {}, quirks };
+  /* Before the quirks, because the shapeshifter needs the right fees */
+  const motto = withMotto ? pick(Object.keys(R.MOTTOS)) : undefined;
+  const shift = { motto, cases, files, fees, papers, circulars, fax, faults: {}, quirks };
 
   /* The other quirks depend on the case. Every species comes at most once in a shift. */
   const indexOf = (kind) => cases.findIndex((c) => c.species === kind);
@@ -206,7 +208,8 @@ export const fallFor = (shift) => ({
 });
 
 export function solve(shift, i) {
-  const c = shift.cases[i];
+  const motto = R.MOTTOS[shift.motto];
+  const c = motto?.applicant?.(shift.cases[i]) ?? shift.cases[i];
   let fee = shift.fees[c.species];
   if (c.age >= 100) fee = Math.max(0, fee - 1);
   if (c.warnings >= 2) fee = Math.min(R.FEES.length - 1, fee + 1);
@@ -215,6 +218,7 @@ export function solve(shift, i) {
     fee,
     paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
   };
+  if (motto?.result) result = motto.result(result, c, shift);
   for (const x of shift.circulars) if (i >= x.from) result = R.CIRCULARS[x.id].apply(result);
   return result;
 }

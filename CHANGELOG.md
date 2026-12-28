@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.16] - 2026-12-28 22:33 UTC - Every shift has a theme
+
+### Added
+
+- From clerk upwards, every shift has a theme, such as full moon, open day or inspection. Each of the five brings one special rule for all cases. The counter sees the theme, the archive knows the rule. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+
+### Changed
+
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+
 ## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
 
 ### Added

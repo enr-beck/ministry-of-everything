@@ -20,11 +20,11 @@ Open the link on every device, no account needed.
 
 The page [How to play](https://enr-beck.github.io/ministry-of-everything/how-to-play/) explains all of this with a complete example case.
 
-| Difficulty | Cases | Time | Faults |
-|---|---|---|---|
-| Internship | 5 | 10 minutes | none |
-| Clerk | 5 | 10 minutes | from the second case on |
-| Head of office | 6 | 8 minutes | from the second case on, two power cuts |
+| Difficulty | Cases | Time | Theme | Faults |
+|---|---|---|---|---|
+| Internship | 5 | 10 minutes | none | none |
+| Clerk | 5 | 10 minutes | yes | from the second case on |
+| Head of office | 6 | 8 minutes | yes | from the second case on, two power cuts |
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -38,7 +38,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 | Desk | Two players | Three players | Four players |
 |---|---|---|---|
 | Counter | Applicant, form, stamps | same | same |
-| Archive | Everything else | Rules, files | Rules, files |
+| Archive | Everything else | Theme, rules, files | Theme, rules, files |
 | Cashier | | Fees, paper, faults, circulars, quirks | Fees, paper |
 | Caretaker | | | Faults, circulars, quirks |
 
@@ -48,6 +48,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - A calendar at the counter, because some rules only apply on a Monday or a Friday
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - 48 applicants per language, two for every first letter except Q and X, each with three files whose names sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
+- Five themes for a shift, each with one special rule for all of its cases: full moon, open day, inspection, savings week and 100 years of the Ministry. The counter sees the theme, the archive knows the rule
 - Circulars that change the rules in the middle of the shift
 - Three levels of difficulty, from an internship to head of office
 - Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
@@ -88,7 +89,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 |---|---|
 | `src/index.html` | The game |
 | `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
-| `src/rules.js` | Requests, circulars, faults, levels of difficulty and all other rules, without any text |
+| `src/rules.js` | Requests, themes (`MOTTOS`), circulars, faults, levels of difficulty and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
 | `src/desks.js` | Which desk has which tabs |
