@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 5;
+export const SHIFT_VERSION = 6;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -132,6 +132,8 @@ export function makeShift(code) {
   /* The same for the whole shift. It is part of each case because the rules only get to see that. */
   const day = pick(R.DAYS);
   for (const c of cases) c.day = day;
+  /* For each request the version of its rules, also for those that nobody makes in this shift */
+  const versions = R.REQUESTS.map((r) => below(r.versions.length));
   const stools = byKey(R.HATS, shuffle([0, 1, 2, 3]));
   const quirks = {
     /* For each stamp the cursed word on it, and the order in which the stamps lie there */
@@ -144,7 +146,7 @@ export function makeShift(code) {
   };
   /* Before the quirks, because the shapeshifter needs the right fees */
   const motto = withMotto ? pick(Object.keys(R.MOTTOS)) : undefined;
-  const shift = { motto, cases, files, fees, papers, circulars, fax, faults: {}, quirks };
+  const shift = { motto, cases, files, versions, fees, papers, circulars, fax, faults: {}, quirks };
 
   /* The other quirks depend on the case. So far every species comes at most once, and whoever comes back
      at the end of this function keeps everything that the quirks depend on. */
@@ -259,6 +261,9 @@ export const fallFor = (shift) => ({
   ),
 });
 
+/* The lines that apply to a request in this shift */
+export const linesOf = (shift, request) => R.REQUESTS[request].versions[shift.versions[request]];
+
 /* The circulars that apply to a case, in the order in which they arrived */
 function circularsFor(shift, i) {
   const rules = [];
@@ -280,7 +285,7 @@ export function solve(shift, i) {
   if (c.age >= 100) fee = R.stepDown(fee);
   if (c.warnings >= 2) fee = R.stepUp(fee);
   let result = {
-    stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(c))[1],
+    stamp: linesOf(shift, c.request).find(([fits]) => fits(c))[1],
     fee,
     paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
   };

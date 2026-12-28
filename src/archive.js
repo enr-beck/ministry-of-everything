@@ -6,7 +6,7 @@ import { bold, list, table } from './html.js';
 import { texts } from './i18n.js';
 import * as R from './rules.js';
 import { $, enter, save, shift, state } from './session.js';
-import { readCode } from './shift.js';
+import { linesOf, readCode } from './shift.js';
 
 const players = () => readCode(state.code).players;
 /* Without faults or a motto nobody needs the tab about them */
@@ -51,9 +51,12 @@ const PAGES = {
   },
   rules() {
     const t = texts.archive.rules;
-    const requests = R.REQUESTS.map(({ id, lines }) => {
+    const requests = R.REQUESTS.map(({ id }, request) => {
       const words = texts.requests[id];
-      const items = lines.map(([, stamp], i) => `${words.lines[i]}: ${bold(texts.stamps[stamp])}`);
+      const lines = words.versions[shift.versions[request]];
+      const items = linesOf(shift, request).map(
+        ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp])}`,
+      );
       return `<details name="request"><summary>${words.title}</summary>${list(items)}</details>`;
     });
     return `<p>${t.text}</p><p>${t.order}</p><div class="rules">${requests.join('')}</div>`;

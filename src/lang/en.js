@@ -198,7 +198,7 @@ export default {
         'With three or more players, faults, circulars and quirks are no longer the archive’s job. The counter’s screen says who can help.',
         'At every desk, the “Steps” tab explains what to do and in which order.',
         'After the shift, the counter shows how long each case took, your mistakes and the correct answer. Look at it together to see where you got stuck.',
-        'Swap roles after every shift. The fees, files and faults will be new.',
+        'Swap roles after every shift. The rules, fees, files and faults will be new.',
       ],
     },
   },
@@ -397,7 +397,7 @@ export default {
       ashes: 'Crumbled to ashes',
     },
     noMistakes: 'No mistakes.',
-    swap: 'Swap roles for the next shift. The fees and files will be new.',
+    swap: 'Swap roles for the next shift. The rules, fees and files will be new.',
     again: 'Counter again',
     home: 'Choose a role',
   },
@@ -483,7 +483,8 @@ export default {
     },
     rules: {
       text: 'People at the counter don’t say what their request is called. Choose the one that fits their story. Each has a similar one, so mind the details.',
-      order: 'Go through the list from top to bottom. The first line that fits applies.',
+      order:
+        'Go through the list from top to bottom. The first line that fits applies. The next shift may have different rules, so don’t rely on your memory.',
     },
     files: {
       text: 'Mind the exact spelling.',
@@ -696,7 +697,22 @@ export default {
         'My bed stands between two vans at night. I just want it to be allowed to stay there.',
         'It’s oak, two metres long, and I don’t need the space during the day.',
       ],
-      lines: ['Banned according to the file', 'Vampire', 'Younger than 100 years', 'Everyone else'],
+      versions: [
+        ['Banned according to the file', 'Vampire', 'Younger than 100 years', 'Everyone else'],
+        [
+          'Has a suitcase with them (looks like a longer stay)',
+          'Vampire (has a space in the crypt)',
+          'Red signature',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          '100 years or older (regular customer)',
+          'At least two warnings in the file (double-parks)',
+          'Wears a hard hat (will put up the sign themselves)',
+          'Everyone else',
+        ],
+      ],
     },
     coffinReturn: {
       title: 'Return of a towed coffin',
@@ -705,11 +721,26 @@ export default {
         'Your people took it away. I was in it! I had to walk back.',
         'Oak, two metres long, with a pillow. I have to be back in it before sunrise, so where is it?',
       ],
-      lines: [
-        'At least two warnings in the file',
-        'Signature is missing',
-        'Has a potted plant with them (grave decoration)',
-        'Everyone else',
+      versions: [
+        [
+          'At least two warnings in the file',
+          'Signature is missing',
+          'Has a potted plant with them (grave decoration)',
+          'Everyone else',
+        ],
+        [
+          'Vampire (has to identify it first)',
+          'Banned according to the file',
+          'Signature is missing (the pen is still in the coffin)',
+          'Wears a top hat (that’s the undertaker)',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (has lived out of it long enough)',
+          'At least one warning in the file (has to pay first)',
+          '100 years or older (slept through the deadline)',
+          'Everyone else',
+        ],
       ],
     },
     hauntingPermit: {
@@ -719,11 +750,26 @@ export default {
         'I only rattle my chains, and never before 10 pm. Third floor, old building.',
         'I want to walk through other people’s walls at night, but legally, please.',
       ],
-      lines: [
-        'Ghost without a signature (can’t hold a pen)',
-        'Signature is missing',
-        'Wears a top hat',
-        'Everyone else',
+      versions: [
+        [
+          'Ghost without a signature (can’t hold a pen)',
+          'Signature is missing',
+          'Wears a top hat',
+          'Everyone else',
+        ],
+        [
+          'Ghost (should pay some rent first)',
+          'Wears a flower crown (doesn’t scare anyone)',
+          '100 years or older (was haunting before there were tenants)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Doesn’t wear a hat (no haunting without headgear)',
+          'Red signature (scary enough)',
+          'Banned according to the file (would still get in through the wall)',
+          'Everyone else',
+        ],
       ],
     },
     hauntingComplaint: {
@@ -733,11 +779,25 @@ export default {
         'Chains rattle above me from 10 pm. Nobody has lived up there since 1890.',
         'My plates are flying. I didn’t throw them, and I want it to stop.',
       ],
-      lines: [
-        'Ghost (biased)',
-        '100 years or older (hard of hearing anyway)',
-        'Wears a hard hat (because of the plates)',
-        'Everyone else',
+      versions: [
+        [
+          'Ghost (biased)',
+          '100 years or older (hard of hearing anyway)',
+          'Wears a hard hat (because of the plates)',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (that was the noise)',
+          'Ghost (is turning themselves in)',
+          'Signature is missing (still shaking)',
+          'Everyone else',
+        ],
+        [
+          'Banned according to the file',
+          '100 years or older (knew the ghost in person)',
+          'Queue number is even',
+          'Everyone else',
+        ],
       ],
     },
     dragonUpstairs: {
@@ -747,11 +807,25 @@ export default {
         'Pets are allowed, nobody mentioned wings. He takes off from the balcony and startles the people below.',
         'All he needs is a balcony to take off from, as high up as possible. And a fire extinguisher.',
       ],
-      lines: [
-        'Wears a hard hat (exemplary)',
-        'Has a chicken with them (live food)',
-        'At least one warning in the file',
-        'Everyone else',
+      versions: [
+        [
+          'Wears a hard hat (exemplary)',
+          'Has a chicken with them (live food)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Dragon (is moving in themselves)',
+          'Wears a hard hat (belongs to the building site on the fourth floor)',
+          'Has a potted plant with them (catches fire right away)',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (the two get along)',
+          'Red signature (looks like a bite)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
       ],
     },
     dragonGroundFloor: {
@@ -761,11 +835,26 @@ export default {
         'He doesn’t like stairs, his wings get stuck. That’s why we live right at the bottom.',
         'The post has stopped coming. He lies right behind the front door and smokes through the letter box.',
       ],
-      lines: [
-        'Has a chicken with them (food is taken care of)',
-        'Wears a flower crown (fire hazard)',
-        'Queue number is even',
-        'Everyone else',
+      versions: [
+        [
+          'Has a chicken with them (food is taken care of)',
+          'Wears a flower crown (fire hazard)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Dragon (may be talking about themselves)',
+          'Has a chicken with them (too dangerous for the chicken)',
+          'Has an umbrella with them (helps against sparks)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Wears a flower crown (so there is a garden)',
+          'Doesn’t wear a hat (must have burnt already)',
+          'Signature is missing (charred)',
+          'Everyone else',
+        ],
       ],
     },
     curseRenewal: {
@@ -775,12 +864,27 @@ export default {
         'His warts are already going away. I need another twelve months.',
         'The one next door stopped croaking yesterday. It has to go on.',
       ],
-      lines: [
-        'Witch with one warning at most',
-        'Red signature',
-        'Banned according to the file',
-        'Queue number is even',
-        'Everyone else',
+      versions: [
+        [
+          'Witch with one warning at most',
+          'Red signature',
+          'Banned according to the file',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Witch (can renew it without us)',
+          'At least two warnings in the file',
+          'Has a chicken with them (used to be the neighbour)',
+          'Red signature',
+          'Everyone else',
+        ],
+        [
+          '100 years or older (wants to live to see the end)',
+          'Signature is missing',
+          'Wears a top hat (curses in style)',
+          'Everyone else',
+        ],
       ],
     },
     curseFirst: {
@@ -790,11 +894,25 @@ export default {
         'He mows on Sundays. I was thinking of warts, but I’ve never done anything like this before.',
         'I’d like the one next door to croak. Like a frog, I mean. Could you do it by Friday?',
       ],
-      lines: [
-        'Witch (doesn’t need a request)',
-        'Red signature (they mean it)',
-        'At least one warning in the file',
-        'Everyone else',
+      versions: [
+        [
+          'Witch (doesn’t need a request)',
+          'Red signature (they mean it)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Witch (an expert at last)',
+          'Wears a flower crown (far too nice)',
+          'Banned according to the file',
+          'Everyone else',
+        ],
+        [
+          'Red signature (no blood, please)',
+          'Has a potted plant with them (was that a neighbour?)',
+          'Queue number is even',
+          'Everyone else',
+        ],
       ],
     },
     gravityExemption: {
@@ -804,11 +922,26 @@ export default {
         'I’d like to sleep on the ceiling, but I always end up back at the bottom.',
         'Ever since Newton they force you into everything. I want out.',
       ],
-      lines: [
-        'Has an umbrella with them',
-        'Ghost or alien (floats already)',
-        '100 years or older',
-        'Everyone else',
+      versions: [
+        [
+          'Has an umbrella with them',
+          'Ghost or alien (floats already)',
+          '100 years or older',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (pulls them down again)',
+          'Alien (is used to it)',
+          'Doesn’t wear a hat (so none can fall off)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Dragon (has wings already)',
+          'Has an umbrella with them (got that from a film)',
+          'Signature is missing (dropped the pen)',
+          'Everyone else',
+        ],
       ],
     },
     gravityReturn: {
@@ -818,11 +951,25 @@ export default {
         'My soup won’t stay in the bowl any more. It used to.',
         'When I jump up, I don’t come down again. Please undo it.',
       ],
-      lines: [
-        'Has a suitcase with them (heavy enough)',
-        'Robot (too expensive for the floor)',
-        'Doesn’t wear a hat',
-        'Everyone else',
+      versions: [
+        [
+          'Has a suitcase with them (heavy enough)',
+          'Robot (too expensive for the floor)',
+          'Doesn’t wear a hat',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (has to be weighed first)',
+          'Ghost or alien (was never really down here)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
+        [
+          'Wears a hard hat (is ready for the landing)',
+          'Has a chicken with them (it wants to stay up there)',
+          '100 years or older (needs a doctor’s note for the landing)',
+          'Everyone else',
+        ],
       ],
     },
     shadowExchange: {
@@ -832,11 +979,26 @@ export default {
         'It’s too long for me, especially in the evening. I’ve lost the receipt.',
         'It copies everything I do, even the embarrassing things. I want one with more tact.',
       ],
-      lines: [
-        'Vampire (doesn’t have one)',
-        'Has a suitcase with them (shadow enclosed)',
-        'Queue number can be divided by 3',
-        'Everyone else',
+      versions: [
+        [
+          'Vampire (doesn’t have one)',
+          'Has a suitcase with them (shadow enclosed)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
+        [
+          'Vampire (gets one to practise with)',
+          'Wears a top hat (makes it that long themselves)',
+          'Younger than 100 years (still under warranty)',
+          'Everyone else',
+        ],
+        [
+          'Ghost (was always see-through)',
+          'Red signature',
+          'Has an umbrella with them (makes their own shade)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
       ],
     },
     shadowLoss: {
@@ -846,11 +1008,26 @@ export default {
         'I stand in the sun, and nothing happens next to me.',
         'Maybe it left with somebody else. It’s dark and about my size, mostly.',
       ],
-      lines: [
-        'Vampire (never had one)',
-        'Wears a top hat (check whether it is underneath)',
-        'Younger than 100 years',
-        'Everyone else',
+      versions: [
+        [
+          'Vampire (never had one)',
+          'Wears a top hat (check whether it is underneath)',
+          'Younger than 100 years',
+          'Everyone else',
+        ],
+        [
+          'Vampire (nice try)',
+          'Has an umbrella with them (should try closing it first)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Shapeshifter (what shape was it?)',
+          'Has a potted plant with them (saw everything)',
+          'At least two warnings in the file (keeps losing things)',
+          'Signature is missing',
+          'Everyone else',
+        ],
       ],
     },
     mondayAbolition: {
@@ -860,11 +1037,25 @@ export default {
         'Six days a week are plenty. I don’t need the one when everybody looks the way you do right now.',
         'Sunday could just be followed by Tuesday. Nobody would notice, and everyone would be nicer.',
       ],
-      lines: [
-        'Today is Monday (see the calendar at the counter)',
-        'Wears a flower crown',
-        'Robot (doesn’t notice the difference)',
-        'Everyone else (valid from Tuesday)',
+      versions: [
+        [
+          'Today is Monday (see the calendar at the counter)',
+          'Wears a flower crown',
+          'Robot (doesn’t notice the difference)',
+          'Everyone else (valid from Tuesday)',
+        ],
+        [
+          'Today is Monday (see the calendar at the counter)',
+          'Has a suitcase with them (just wants a longer holiday)',
+          '100 years or older (has survived thousands of them)',
+          'Everyone else',
+        ],
+        [
+          'Today is Friday (see the calendar at the counter)',
+          'Robot (has already deleted them)',
+          'Wears a hard hat (demolition needs a survey)',
+          'Everyone else',
+        ],
       ],
     },
     weekendExtension: {
@@ -874,11 +1065,26 @@ export default {
         'Sunday was going so well. Couldn’t you add a bit more at the end?',
         'I don’t want to take a day away from anyone. I just want one more when I don’t have to do anything.',
       ],
-      lines: [
-        'Today is Friday (see the calendar at the counter)',
-        'Banned according to the file',
-        'Has a suitcase with them (halfway out already)',
-        'Everyone else',
+      versions: [
+        [
+          'Today is Friday (see the calendar at the counter)',
+          'Banned according to the file',
+          'Has a suitcase with them (halfway out already)',
+          'Everyone else',
+        ],
+        [
+          'Today is Friday (see the calendar at the counter)',
+          'Vampire (too much sun in Sunday)',
+          'Wears a flower crown (looks like Sunday already)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Today is Monday (see the calendar at the counter)',
+          'Has an umbrella with them (it always rains at weekends)',
+          'Younger than 100 years (has plenty of weekends left)',
+          'Everyone else',
+        ],
       ],
     },
     timeTravelPast: {
@@ -888,12 +1094,27 @@ export default {
         'My great-grandmother never wrote down her cake recipe. I’ll just ask her, she was still in good shape in 1912.',
         'I said something stupid yesterday. I’d like to get there first and cover my mouth.',
       ],
-      lines: [
-        'Troll (the heads want to go to different years)',
-        '100 years or older (has been there already)',
-        'Wears a top hat (won’t stand out there)',
-        'Signature is missing',
-        'Everyone else',
+      versions: [
+        [
+          'Troll (the heads want to go to different years)',
+          '100 years or older (has been there already)',
+          'Wears a top hat (won’t stand out there)',
+          'Signature is missing',
+          'Everyone else',
+        ],
+        [
+          'Robot (no sockets there)',
+          '100 years or older (knows their way around)',
+          'Has a chicken with them (was still a dinosaur there)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Wears a top hat (has clearly just come from there)',
+          'Has a potted plant with them (was still a seed there)',
+          'Red signature',
+          'Everyone else',
+        ],
       ],
     },
     timeTravelFuture: {
@@ -903,12 +1124,26 @@ export default {
         'My other request will take another nine years. I’d like to go straight to when it’s done.',
         'I planted a tree today and want to sit in its shade. Before dinner, if possible.',
       ],
-      lines: [
-        'Shapeshifter (nobody would recognise them there)',
-        '100 years or older (has practice with time)',
-        'Has a potted plant with them (who will water it for so long?)',
-        'Queue number can be divided by 3',
-        'Everyone else',
+      versions: [
+        [
+          'Shapeshifter (nobody would recognise them there)',
+          '100 years or older (has practice with time)',
+          'Has a potted plant with them (who will water it for so long?)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
+        [
+          'Robot (comes from there)',
+          '100 years or older (has been through enough future already)',
+          'Has a suitcase with them (seems to be moving there)',
+          'Everyone else',
+        ],
+        [
+          'Has a potted plant with them (is a tree by then)',
+          'At least two warnings in the file (there will be even more by then)',
+          'Doesn’t wear a hat (hats are compulsory there)',
+          'Everyone else',
+        ],
       ],
     },
     treasureBurial: {
@@ -918,11 +1153,26 @@ export default {
         'I need a deep hole in the park, and somebody who doesn’t ask what goes into it.',
         'I’ve already drawn the map with the cross. Now the chest just has to go where it says.',
       ],
-      lines: [
-        'Dragon (would rather lie on top of it)',
-        'Has a chicken with them (scratches it all up again)',
-        'At least one warning in the file',
-        'Everyone else',
+      versions: [
+        [
+          'Dragon (would rather lie on top of it)',
+          'Has a chicken with them (scratches it all up again)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Dwarf (would dig it up right away)',
+          'Has a chicken with them (covers the tracks)',
+          'Signature is missing',
+          'Everyone else',
+        ],
+        [
+          'Dragon (will guard it themselves)',
+          'Has a suitcase with them (that’s the loot)',
+          'Wears a hard hat',
+          'Queue number is even',
+          'Everyone else',
+        ],
       ],
     },
     treasureDig: {
@@ -932,11 +1182,25 @@ export default {
         'My great-grandfather left a chest in the park. I have his map and a spade.',
         'It’s been under the old oak for years, one metre down. Now I’d like it back.',
       ],
-      lines: [
-        'Dwarf (is digging anyway)',
-        'At least two warnings in the file',
-        'Wears a hard hat (as required)',
-        'Everyone else',
+      versions: [
+        [
+          'Dwarf (is digging anyway)',
+          'At least two warnings in the file',
+          'Wears a hard hat (as required)',
+          'Everyone else',
+        ],
+        [
+          'Dwarf (would never find the way out)',
+          'Has a chicken with them (scratches for free)',
+          '100 years or older (probably buried it themselves)',
+          'Everyone else',
+        ],
+        [
+          'Wears a hard hat (is after the whole car park)',
+          'Wears a flower crown (the flower bed is next door)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
       ],
     },
   },
