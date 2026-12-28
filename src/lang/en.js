@@ -9,6 +9,7 @@ export default {
     howToPlay: 'How to play, with an example',
     players: 'How many of you are playing?',
     language: 'Language',
+    colours: 'Colours',
     update: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
     reload: 'Reload',
     version: (v) => `Version ${v}. It has to be the same on every device.`,
@@ -150,6 +151,7 @@ export default {
       ],
     },
   },
+  colours: { greyGreen: 'Grey-green', cream: 'Cream', pink: 'Pink' },
   bar: {
     code: 'Code',
     caseOf: (n, all) => `Case ${n} of ${all}`,

@@ -1,12 +1,29 @@
 :root {
   color-scheme: light;
-  --wall: #f4abb8;
+  --wall: #c6d0c3;
   --wood: #74291f;
-  --dark: #541a14;
+  --dark: #2f3f38;
   --ink: #2a1014;
   --blue: #2134a6;
   --sheet: #fffaf2;
+  --line: #ccd3c8;
+  --tab: #a3b3a1;
+  --card: #e2e9de;
+}
+/* Other colours to choose from, see src/colours.js */
+:root[data-colours='cream'] {
+  --wall: #ede3cf;
+  --dark: #43322a;
+  --line: #d8ccb8;
+  --tab: #d3c3a4;
+  --card: #f3ead9;
+}
+:root[data-colours='pink'] {
+  --wall: #f4abb8;
+  --dark: #541a14;
   --line: #d9b9b4;
+  --tab: #e98a9b;
+  --card: #fbd3d8;
 }
 * {
   box-sizing: border-box;
@@ -392,7 +409,7 @@ nav {
 }
 nav button {
   border-radius: 8px 8px 0 0;
-  background: #e98a9b;
+  background: var(--tab);
   padding: 6px 12px;
   font-size: 15px;
 }

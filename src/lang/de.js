@@ -9,6 +9,7 @@ export default {
     howToPlay: 'So wird gespielt, mit Beispiel',
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',
+    colours: 'Farben',
     update:
       'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
     reload: 'Neu laden',
@@ -155,6 +156,7 @@ export default {
       ],
     },
   },
+  colours: { greyGreen: 'Graugrün', cream: 'Creme', pink: 'Rosa' },
   bar: {
     code: 'Code',
     caseOf: (n, all) => `Fall ${n} von ${all}`,
