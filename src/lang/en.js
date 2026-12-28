@@ -1151,4 +1151,352 @@ export default {
       ],
     },
   },
+  /* One story per species and request, told in the voice of that species. A species may be missing here,
+     then it tells the stories above. The same rule applies: every story fits only one of two similar
+     requests. No story names the species, because in a power cut the counter has to find that out. */
+  ownStories: {
+    vampire: {
+      coffinParking:
+        'While I’m out for dinner at night, my bed has to stand somewhere. Right outside the blood bank would be lovely.',
+      coffinReturn:
+        'I come back from a good dinner, and my bed is gone. There’s only your notice where it was. And it’ll be light soon!',
+      hauntingPermit:
+        'I’d like to creak doors in other people’s hallways at night. Only creak, nobody will be bitten.',
+      hauntingComplaint:
+        'Something has been howling in my flat at night for weeks, and it isn’t me. That’s when I eat, and I’d like some peace.',
+      dragonUpstairs:
+        'My bats have let him have the balcony on the third floor. He takes off from there in the evening and lights the street lamps on his way.',
+      dragonGroundFloor:
+        'He lives with me right at the bottom, next to the cellar stairs. Nobody else lights my candles so nicely from a distance.',
+      curseRenewal:
+        'For a year my neighbour has sneezed whenever he touches garlic. It’s about to run out, and he’s cooking Italian again already.',
+      curseFirst:
+        'There’s garlic hanging on the fence next door now. I’ve never quarrelled with a neighbour before, but I feel hair loss would be fitting.',
+      gravityExemption:
+        'As a bat I’m fine. But as soon as I’m myself again, I drop into the roses. I’d like to stay up.',
+      gravityReturn:
+        'I’m hanging upside down from the ceiling and can’t get off. It used to be voluntary. I want to come down again.',
+      shadowExchange:
+        'Mine crept up the stairs without me the other day, with terribly long fingers. Too theatrical. Do you have a plainer one?',
+      shadowLoss:
+        'I’ve never been able to see myself in a mirror. But now something is missing on the wall too, even by candlelight.',
+      mondayAbolition:
+        'I have eternity ahead of me, and every seventh night of it is the one after Sunday. Kindly strike it out.',
+      weekendExtension:
+        'I sleep through Saturday and Sunday until dusk, so there’s hardly anything left. Please add another free night at the end.',
+      timeTravelPast:
+        'They say a ball in 1756 had the best buffet of all time. I’d like to go while the guests are still warm.',
+      timeTravelFuture:
+        'My flat has windows facing east. I’d like to go straight to the century when somebody has finally bricked them up.',
+      treasureBurial:
+        'The family silver gives me a rash. I want it in the ground, very deep. Put a cross on the map, but a small one, please.',
+      treasureDig:
+        'My family’s gold is under the old oak. I’ll fetch it up myself, but only at night, and not with a wooden spade.',
+    },
+    ghost: {
+      coffinParking:
+        'I moved out long ago, but I’m attached to it. I’d like it to be allowed at the roadside at night: two metres long, oak, with handles.',
+      coffinReturn:
+        'My final resting place was in a no-parking zone, and your people took it away. They looked right through me.',
+      hauntingPermit:
+        'I can say boo, and I can walk through walls. I’m only missing the paper, in case the landlord asks.',
+      hauntingComplaint:
+        'Somebody else is rattling around my flat at night, and off-key too. I was there first. Please make it stop.',
+      dragonUpstairs:
+        'He’s the only one on the third floor who isn’t scared of me. And when he takes off from the balcony, I float along for a bit.',
+      dragonGroundFloor:
+        'I fit through everything, he doesn’t even fit up the stairs. So we live right at the bottom, and he smokes into the front garden.',
+      curseRenewal:
+        'My neighbour has had a cold neck for a year, even in August. It’ll be over next week. Another year, please.',
+      curseFirst:
+        'My neighbour tried to hoover me up. Until now I’ve only ever sighed, but this time I want him to get warts.',
+      gravityExemption:
+        'I can float, but my chains keep pulling me down again. I’d like that weight officially crossed out.',
+      gravityReturn:
+        'I drifted through the ceiling in my sleep and woke up above the clouds. I’d like to stay down again, like I used to.',
+      shadowExchange:
+        'Mine is so much darker than me, it looks pushy next to me. Do you have one in light grey?',
+      shadowLoss:
+        'The sun shines straight through me. At least there used to be something grey on the ground beside me. Where has it gone?',
+      mondayAbolition:
+        'On Sundays everyone is at home and shrieks so nicely. The day after, they’re at the office and I wail at empty chairs. That day can go.',
+      weekendExtension:
+        'On Saturdays and Sundays people are at home, so I have an audience. Two days aren’t enough for me, please add one.',
+      timeTravelPast:
+        'I’d like to be there once more, just before I fell down the stairs. Only to switch the light on.',
+      timeTravelFuture:
+        'One day somebody who believes in me will move in. I’m tired of waiting, I’d like to go straight to that year.',
+      treasureBurial:
+        'I can’t spend my gold any more, the coins fall right through me. Put it in the ground, then at least it can’t fall any further.',
+      treasureDig:
+        'I’ve been guarding a chest under the oak for a long time. Now I want it up here, but my hands go through the spade.',
+    },
+    robot: {
+      coffinParking:
+        'Object: wood, two metres, with lid and pillow. Parked: 10 pm to 6 am. Engine: not found. Permission: not found.',
+      coffinReturn:
+        'Object: wood, two metres, with lid and pillow. Yesterday: present. Today: towed. Please undo.',
+      hauntingPermit:
+        'Feature ‘Boo’ has been installed. Location: other people’s flats, at night. Missing: permission.',
+      hauntingComplaint:
+        'Plates fly through my flat at night without an engine. Sound: chains. Culprit: transparent. Please switch off.',
+      dragonUpstairs:
+        'Pet: flies, 900 degrees. Floor: 3. Launch pad: balcony. Smoke detector: has resigned.',
+      dragonGroundFloor:
+        'Pet: 900 degrees, wings wider than staircase. Floor: 0. Front door: ashes. Garden: likewise.',
+      curseRenewal:
+        'Neighbour has been croaking for 364 days as ordered. Subscription ends tomorrow. Requested: another 365 days.',
+      curseFirst:
+        'Neighbour said ‘tin can’. Experience with revenge: 0. Desired result: neighbour croaks like a frog.',
+      gravityExemption:
+        'Drop height: edge of table. Falls today: 14. Please switch off the feature ‘falling down’ for me.',
+      gravityReturn:
+        'The feature ‘falling down’ has been switched off. That was an error. Location: ceiling. Please switch on again.',
+      shadowExchange:
+        'Dark accessory on the ground follows me 0.2 seconds late. Under warranty. Please send replacement.',
+      shadowLoss:
+        'Dark accessory on the ground: not found. Lamp: on. Search under the sofa: no results.',
+      mondayAbolition:
+        'The error occurs every seven days, always right after Sunday. Solution: delete day.',
+      weekendExtension:
+        'A full charge takes three days. Only Saturday and Sunday are free of work. Please append one day.',
+      timeTravelPast:
+        'Yesterday ‘Delete all’ was pressed by accident. Please send me to the day before. I will hold on to the finger.',
+      timeTravelFuture:
+        'My next update will be released in 40 years. Waiting: inefficient. Please send me there directly.',
+      treasureBurial:
+        'Gold coins: 4096. Safest storage: one metre below the park. Please provide a hole. Coordinates: secret.',
+      treasureDig:
+        'Coordinates: park, old oak, minus one metre. Contents: gold coins. Status: down. Desired status: up.',
+    },
+    witch: {
+      coffinParking:
+        'My broom fits in the umbrella stand, but my bed doesn’t. Oak, with a lid, sleeps one. May it stand at the roadside at night?',
+      coffinReturn:
+        'Your tow truck was faster than my broom. My bed was on the back of it, the one with the lid. Hand it over!',
+      hauntingPermit:
+        'I’d like to rattle other people’s pots at night, and my cat will do the howling. We’ve rehearsed it all, only the paperwork is missing.',
+      hauntingComplaint:
+        'Somebody stirs my cauldron at night, and I can see the wallpaper through him. I want him out.',
+      dragonUpstairs:
+        'He heats my cauldron, three flights up. And from the balcony we race each other, me on my broom.',
+      dragonGroundFloor:
+        'He heats my cauldron, right at the bottom, because his wings won’t go round the stairs. We no longer have a front door.',
+      curseRenewal:
+        'The one next door has been a very decent frog for twelve months. It’ll wear off next week, and the pond suits him so well.',
+      curseFirst:
+        'Until now I’ve always tried cake. But the one next door sprayed my cat with water, so I thought I’d give warts a go.',
+      gravityExemption:
+        'My broom is being repaired, and without it I fall like everybody else. How embarrassing. I’d like to stay up without it.',
+      gravityReturn:
+        'One spoonful too many in the potion, and now my breakfast is stuck to the ceiling. So am I. Please get us down again.',
+      shadowExchange:
+        'Mine has a hunchback, and I stand perfectly straight. I can’t be seen with it. I’d take a used one, too.',
+      shadowLoss:
+        'My cat still has hers, and so does my broom. Only my bit of the wall stays empty in the evening.',
+      mondayAbolition:
+        'I’ve drowned the day after Sunday in toad slime, and it still comes back every week. Now it’s your turn.',
+      weekendExtension:
+        'I put the potion on early on Saturday, and by Sunday evening it’s half done. It needs another day off, and so do I.',
+      timeTravelPast:
+        'Somebody ate the roof of the gingerbread house in 1812. I’d like to go there, sit down next to it and see who it was.',
+      timeTravelFuture:
+        'My crystal ball only shows the weather in a hundred years. It’ll be glorious. I’d like to go.',
+      treasureBurial:
+        'I can turn lead into gold now. I just can’t stop. The chests have to go underground before anybody notices.',
+      treasureDig:
+        'My grandmother hid her gold under three toadstools. I have the map, and I have a spade. It’s time it saw the light.',
+    },
+    dwarf: {
+      coffinParking:
+        'Built it myself, solid oak, with a lid. I want to sleep in it at the roadside at night. I only need half a parking space.',
+      coffinReturn:
+        'Three weeks I spent building it, oak, with a lid and a pillow. I leave it in a no-parking zone once, and it’s gone. I want it back.',
+      hauntingPermit:
+        'I fit into any kitchen cupboard. I’d like to sit in other people’s at night and rattle chains. But properly, with a permit.',
+      hauntingComplaint:
+        'Somebody walks through my wall at night. I built that wall myself, you don’t just walk through it!',
+      dragonUpstairs:
+        'He melts my ore, right next to the sofa. Third floor, because he needs a balcony to take off from. I’ve already carried the anvil up.',
+      dragonGroundFloor:
+        'He melts my ore, right next to the sofa. He can’t do stairs, and the steps are too high for me. So we live right at the bottom.',
+      curseRenewal:
+        'My neighbour hasn’t grown a beard since last year. It’s wearing off now, I’ve seen stubble. Another year, please.',
+      curseFirst:
+        'My neighbour put me in his flower bed, next to the plastic deer. I’ve been peaceful until now, but I want his beard to fall out.',
+      gravityExemption:
+        'The top shelf is my enemy. If I can’t fall down any more, I won’t need a ladder either.',
+      gravityReturn:
+        'I work underground, so what am I doing on the ceiling? The floating was a mistake. Get me down again.',
+      shadowExchange:
+        'Mine is shorter than me. That takes some doing! I’m giving it back, and I want a big one.',
+      shadowLoss:
+        'I didn’t notice in the mine, it’s dark down there. But up here in the sun there’s nothing next to me. It must still be below.',
+      mondayAbolition:
+        'Six days of digging, gladly. But not the one when my head is still buzzing from Sunday. We don’t need that day.',
+      weekendExtension:
+        'The barrel is big, and two days off are short. I only get through half of it by Sunday evening. Give me one more.',
+      timeTravelPast:
+        'My great-grandfather took a wrong turn in 1820, and the mine has been crooked ever since. I want to pop over and show him the way.',
+      timeTravelFuture:
+        'Our tunnel will be finished in a hundred and twenty years. I’d just like to walk through it now.',
+      treasureBurial:
+        'Anybody can bring gold up. For once I want to take a full chest down, nice and deep, and there it stays.',
+      treasureDig:
+        'I can smell gold, right under your car park. That’s where the cross on my map is, too. It has to come up, and the car park has to go.',
+    },
+    alien: {
+      coffinParking:
+        'On my planet we sleep in wooden boxes with a lid. Mine would like to stand with your cars at night. It comes in peace.',
+      coffinReturn:
+        'Your people have abducted my sleeping box! Oak, with a lid, it was standing quietly between two cars. Usually we do the abducting.',
+      hauntingPermit:
+        'I wish to scare Earthlings at night, but the traditional way: sheet, chains, through the wall. Does one need a permit?',
+      hauntingComplaint:
+        'Something transparent lives in my rented flat. It rattles at night and never says hello. It isn’t one of ours. Please remove.',
+      dragonUpstairs:
+        'I was told that Earthlings keep pets. Mine breathes fire and lands on the balcony on the third floor. Am I doing it right?',
+      dragonGroundFloor:
+        'My pet has wings and got stuck in the staircase with them. Now we live right at the bottom. The garden has turned black, is that normal?',
+      curseRenewal:
+        'My neighbour has been glowing green for one Earth year. Now he’s fading, and I can’t find my way home at night. Another year, please.',
+      curseFirst:
+        'The Earthling next door sawed off my antenna. At home I would vaporise him. Here one starts with warts, I believe?',
+      gravityExemption:
+        'On my planet you only fall if you want to. Here nobody even asks. I don’t want to any more.',
+      gravityReturn:
+        'I wanted it to be like home, with everything floating. But Earth soup isn’t made for that. Please put everything back down.',
+      shadowExchange:
+        'When I landed, I was assigned a flat, dark Earthling. It never says a word. I’d like a more talkative one.',
+      shadowLoss:
+        'Ever since I landed, a flat, dark Earthling had been stuck to my feet. It came along everywhere. Now it’s gone, and I’m worried.',
+      mondayAbolition:
+        'We have examined your week. Six days are harmless. The one after Sunday makes Earthlings ill and should be removed.',
+      weekendExtension:
+        'For two days Earthlings do nothing, and I wish to study that. I’ve barely started when Sunday is over. I need a third one.',
+      timeTravelPast:
+        'In 1969 there was finally an Earthling on the Moon, and we were out shopping. I’d like to go there and wave.',
+      timeTravelFuture:
+        'I’ve radioed home. The answer will arrive in 800 years. I’d like to go straight to when it’s here.',
+      treasureBurial:
+        'The yellow metal makes Earthlings so restless. I’d like to put mine deep in the ground and draw a cross on a map. Is that how it’s done?',
+      treasureDig:
+        'There’s a cross on this map. We measured it from above: a chest full of gold, one metre down. I’d like to bring it up.',
+    },
+    dragon: {
+      coffinParking:
+        'My bed is oak, with a lid, and hardly singed at all. I’d like to leave it at the roadside at night.',
+      coffinReturn:
+        'I only sneezed, and the no-parking sign was gone. Now my bed is gone as well, the one with the lid. Where have you towed it?',
+      hauntingPermit:
+        'Smoke under the door, hissing in the chimney, I can do it all. I’d like to do it to other people’s tenants at night, but with a stamp.',
+      hauntingComplaint:
+        'Something moans in my wall at night. When I blow at it, only the wallpaper goes, and the see-through fellow laughs. I want it to stop.',
+      dragonUpstairs:
+        'My nephew is moving in with me on the third floor. He’s learning to fly and needs the balcony. Just put ‘pet’, it’s quicker.',
+      dragonGroundFloor:
+        'My nephew is moving in with me, right at the bottom. His wings got stuck in the staircase. Just put ‘pet’, it’s quicker.',
+      curseRenewal:
+        'My neighbour’s barbecue hasn’t lit for a year. Such a quiet summer! It’s ending now, and I’d like another one.',
+      curseFirst:
+        'My neighbour has a barbecue every evening and asks me to give it a quick puff. I’ve never wished anyone ill before. Could he be a frog?',
+      gravityExemption:
+        'I’ve become too heavy to fly. It was the biscuits. Instead of a diet, I’d prefer nothing to pull me down any more.',
+      gravityReturn:
+        'Lately I just hang in the air without flapping my wings, and I can’t get down. I want to be able to land properly again.',
+      shadowExchange:
+        'When mine falls on the village, everybody runs. I’m only out for a little fly. Do you have one shaped like a butterfly?',
+      shadowLoss:
+        'The meadow used to go dark when I flew over it. Now the sheep just keep lying in the sun. Something is missing there.',
+      mondayAbolition:
+        'I sleep so well on Sundays, and the morning after, the alarm goes off. I’ve burnt eleven of them. Better take the day away.',
+      weekendExtension:
+        'A proper nap takes me three days. Saturday and Sunday are only two. There has to be another one.',
+      timeTravelPast:
+        'In 1234 there were still knights around here, fresh in the tin. I’d like to go there for lunch.',
+      timeTravelFuture:
+        'I have an egg in the oven that will hatch in three hundred years. I’d like to pop over and say hello.',
+      treasureBurial:
+        'Gold is hard to lie on, and my back won’t take it any more. I want it underground, with a map, so that I can visit it.',
+      treasureDig:
+        'I slept so well in the park, there has to be gold under it. The map has a cross in that very spot. I want to bring it up.',
+    },
+    troll: {
+      coffinParking:
+        'Nobody makes beds for two heads, so we sleep in oak with a lid. May it stand at the roadside at night? One of us will keep watch.',
+      coffinReturn:
+        'I said it’s a no-parking zone. He said nobody will notice. Now our bed with the lid has been towed, and we want it back.',
+      hauntingPermit:
+        'He says hoo, I say boo, at night, in other people’s flats. It sounds really good with two. All we need now is permission.',
+      hauntingComplaint:
+        'Something whispers in our flat at night. I thought it was him, and he thought it was me. Then it went through the wall. Make it stop.',
+      dragonUpstairs:
+        'He wanted a bird, I wanted a fireplace. Now we have both in one. It lives with us on the third floor and takes off from the balcony.',
+      dragonGroundFloor:
+        'He wanted a cat, I wanted a stove. Now we have both in one, with wings. The stairs didn’t survive, so we live right at the bottom.',
+      curseRenewal:
+        'Our neighbour has only talked backwards for a year. We both laugh about it, and that doesn’t happen often. Another year, please.',
+      curseFirst:
+        'Our neighbour only ever says hello to one of us. We’ve always put up with it. Now we’ve taken a vote, and he’s getting warts.',
+      gravityExemption:
+        'Two heads weigh twice as much, and we share the shoulders. From now on, nothing is to pull us down any more.',
+      gravityReturn:
+        'He likes it on the ceiling, but I keep bumping my head. And his. We’d like to be back on the floor.',
+      shadowExchange:
+        'Ours only has one head, and every evening we argue about whose it is. We’re giving it back and would like one with two.',
+      shadowLoss:
+        'There’s nothing dark on the ground next to us any more, not even in the sun. I think it’s still under the bridge. He thinks it’s my fault.',
+      mondayAbolition:
+        'We never agree, except on this: whatever it is that comes after Sunday every week has to go. Straight to Tuesday, please.',
+      weekendExtension:
+        'He gets to decide on Saturdays, I do on Sundays. We never get round to what we both want. For that we need another day off.',
+      timeTravelPast:
+        'He says our bridge was made of wood in 1650. I say it was stone. We’d like to go there and check, so that there’s finally some peace.',
+      timeTravelFuture:
+        'We’ve made a bet on which of us goes bald first. We’d like to go thirty years ahead and check.',
+      treasureBurial:
+        'He always spends our gold on nonsense. I want it deep in the ground, and he has to close his eyes while we fill in the hole.',
+      treasureDig:
+        'He buried our gold in the park and forgot where. I peeked: the old oak, one metre down. We want it back up.',
+    },
+    /* Only without quirks, when it comes undisguised */
+    shapeshifter: {
+      coffinParking:
+        'Last night I slept at the roadside as a van, tonight I’d rather be an oak box with a lid. May I stay there like that?',
+      coffinReturn:
+        'I only pretended to be a parking meter for a moment. When I was done, your people already had my bed with the lid on the hook.',
+      hauntingPermit:
+        'I can be a sheet that drifts through other people’s flats at night. Or an armchair that sighs. I’d just like it to be allowed.',
+      hauntingComplaint:
+        'I was being a floor lamp at night, minding my own business, when somebody came through the wall and switched me off. Make it stop.',
+      dragonUpstairs:
+        'It isn’t me this time. He’s real, breathes fire and takes off from the balcony on the third floor.',
+      dragonGroundFloor:
+        'I copied a door for him that’s wide enough for his wings. We live right at the bottom. The soot in the garden isn’t a copy, that’s real.',
+      curseRenewal:
+        'The one next door has been a frog for a year, and at last I’m not the only one who changes. It’s nearly over. Another twelve months, please.',
+      curseFirst:
+        'The one next door told me to pick a face and stick to it. I’ve never done anything like this, but his could do with some warts now.',
+      gravityExemption:
+        'I already make quite a good cloud. I just keep falling down. That would have to stop.',
+      gravityReturn:
+        'I was a balloon for an afternoon. Now I’m myself again, and I’m still stuck to the ceiling. Please let me down.',
+      shadowExchange:
+        'I change, but it doesn’t. It has looked like a watering can since March. Do you have one that joins in?',
+      shadowLoss:
+        'It always kept up when I changed shape. Not last time, it seems. The ground next to me is empty, even in the midday sun.',
+      mondayAbolition:
+        'I can be anything, even well rested. It just never works on the day after Sunday. Please get rid of it.',
+      weekendExtension:
+        'On Saturday I’m a sofa, on Sunday a cushion. There’s never time for the blanket. I need another day off.',
+      timeTravelPast:
+        'I’ve forgotten what I looked like in the beginning. I’d like to go to my first day at school and check.',
+      timeTravelFuture:
+        'I’d like to know what people will be wearing in two hundred years. Then I’ll put it on today.',
+      treasureBurial:
+        'As a piggy bank I’m full. Now the gold has to go into a deep hole, and there’ll be a cross on the map.',
+      treasureDig:
+        'I stood next to it as a tree for years, so I wouldn’t forget the spot. Now I want the chest of gold out again.',
+    },
+  },
 };
