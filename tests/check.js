@@ -1,5 +1,6 @@
 /* Checks codes, rules and texts without a browser: npm test */
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { SIGNS } from '../src/art.js';
 import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
 import { preferredLanguage } from '../src/i18n.js';
@@ -106,6 +107,18 @@ for (const k of languages) {
   assert.equal(new Set(stories).size, stories.length, `${k}: stories are unique`);
 }
 assert.equal(SIGNS.length, 10);
+
+/* ---------- Installed app: one manifest per language, the same except for the texts ---------- */
+const manifests = languages.map((k) => {
+  const file = new URL(`../public/manifest.${k}.webmanifest`, import.meta.url);
+  const { name, short_name, description, lang, ...rest } = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual([name, lang], [LANGUAGES[k].title, k]);
+  assert.ok(short_name && description);
+  return rest;
+});
+for (const m of manifests) assert.deepEqual(m, manifests[0]);
+for (const { src } of manifests[0].icons)
+  assert.ok(existsSync(new URL('../public/' + src, import.meta.url)), src);
 
 /* ---------- Shifts ---------- */
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));

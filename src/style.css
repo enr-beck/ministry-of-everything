@@ -552,3 +552,15 @@ select {
 #start fieldset {
   margin: 0;
 }
+
+#update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffdf5c;
+}
+#version {
+  font-size: 14px;
+}

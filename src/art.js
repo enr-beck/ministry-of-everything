@@ -66,3 +66,6 @@ export const SIGNS = [
 ];
 export const signArt = (sign, label) =>
   `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;
+
+/* Only for the app icons, see scripts/icons.js */
+export const portrait = (species, hat) => HEADS[species] + HAT_ART[hat];

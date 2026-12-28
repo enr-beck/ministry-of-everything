@@ -3,12 +3,14 @@ import { scene } from './art.js';
 import { newCounter, openCounter } from './counter.js';
 import { chosenLanguage, language, rememberLanguage, texts, useLanguage } from './i18n.js';
 import { LANGUAGES } from './lang/index.js';
+import { startServiceWorker, version } from './pwa.js';
 import { $, leave, savedState, state } from './session.js';
 import { newCode, readCode } from './shift.js';
 
 function drawStart() {
   $('language').value = language;
   $('code-error').textContent = '';
+  $('version').textContent = version && texts.start.version(version.slice(0, 4));
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
 }
 
@@ -66,3 +68,4 @@ drawStart();
 const saved = savedState();
 if (saved?.role === 'counter') openCounter(saved);
 if (saved?.role === 'archive') openArchive(saved);
+startServiceWorker();

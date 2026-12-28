@@ -8,6 +8,10 @@ export default {
       'Ein Spiel für zwei bis vier Leute, jeder an einem eigenen Gerät. Einer sieht, wer vor dem Schalter steht. Die anderen kennen die Vorschriften. Redet miteinander, am selben Tisch oder per Sprachchat. Zeigt euch nicht die Bildschirme.',
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',
+    update:
+      'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
+    reload: 'Neu laden',
+    version: (v) => `Version ${v}. Sie muss auf allen Geräten gleich sein.`,
     counter: 'Schalter',
     counterIntro:
       'Du beschreibst, wer da steht, liest vor, was die Person erzählt, und gibst das Formular durch. Dann stempelst du. Fünf Fälle, bei drei Beschwerden ist Schluss.',

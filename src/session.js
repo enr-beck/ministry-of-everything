@@ -10,17 +10,24 @@ export const $ = (id) => document.getElementById(id);
 export let state = null;
 export let shift = null;
 
+/* In the browser every tab has its own shift. The installed app has only one window, and phones like to
+   close it while the voice chat is open in another app, which would also delete sessionStorage. */
+const storage = () =>
+  matchMedia('(display-mode: standalone)').matches ? localStorage : sessionStorage;
+/* Nobody comes back to a shift after more than an hour */
+const KEEP = 60 * 60 * 1000;
+
 export function save() {
   try {
-    if (state) sessionStorage.setItem(KEY, JSON.stringify(state));
-    else sessionStorage.removeItem(KEY);
+    if (state) storage().setItem(KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
+    else storage().removeItem(KEY);
   } catch {}
 }
 
 export function savedState() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(KEY));
-    return saved && readCode(saved.code) ? saved : null;
+    const saved = JSON.parse(storage().getItem(KEY));
+    return saved && readCode(saved.code) && Date.now() - saved.savedAt < KEEP ? saved : null;
   } catch {
     return null;
   }

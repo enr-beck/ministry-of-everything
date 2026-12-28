@@ -36,6 +36,8 @@ export function useLanguage(k) {
   texts = LANGUAGES[k];
   document.documentElement.lang = k;
   document.title = texts.title;
+  /* The installed app takes its name from here */
+  document.getElementById('manifest').href = `./manifest.${k}.webmanifest`;
   for (const el of document.querySelectorAll('[data-t]'))
     el.textContent = el.dataset.t.split('.').reduce((o, key) => o[key], texts);
 }

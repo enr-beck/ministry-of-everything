@@ -20,6 +20,13 @@ Open the link on every device, no account needed.
 
 For a first round, turn off the clock and the quirks on the start screen.
 
+The game can be installed as an app and then also runs without a network, except for your voice chat:
+
+- **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
+- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen"
+
+Everyone needs the same version. It is shown at the bottom of the start screen.
+
 | Desk | Two players | Three players | Four players |
 |---|---|---|---|
 | Counter | Applicant, form, stamps | same | same |
@@ -70,5 +77,7 @@ Every push is checked. On `main`, the checked build is then published.
 | `src/desks.js` | Which desk has which tabs |
 | `src/counter.js`, `src/archive.js` | The counter, and all other desks |
 | `src/art.js` | All drawings |
+| `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
+| `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |
 
-**Adding a language:** copy `src/lang/en.js`, translate it, add it in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.
+**Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.

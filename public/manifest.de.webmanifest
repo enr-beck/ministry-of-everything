@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Amt für Alles",
+  "short_name": "Amt für Alles",
+  "description": "Kooperatives Partyspiel für zwei bis vier Leute, jeder an einem eigenen Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4abb8",
+  "theme_color": "#541a14",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

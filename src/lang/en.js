@@ -8,6 +8,9 @@ export default {
       'A game for two to four people, each on their own device. One of you sees who is standing at the counter. The others know the rules. Talk to each other, at the same table or in a voice chat. Don’t show each other your screens.',
     players: 'How many of you are playing?',
     language: 'Language',
+    update: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
+    reload: 'Reload',
+    version: (v) => `Version ${v}. It has to be the same on every device.`,
     counter: 'Counter',
     counterIntro:
       'You describe who is standing there, read out what they tell you and pass on the form. Then you stamp. Five cases, and three complaints end the shift.',
