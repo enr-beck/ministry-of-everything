@@ -41,8 +41,16 @@ for (const language of Object.keys(LANGUAGES)) {
         const papers = Object.fromEntries((await readTables(pageWith.papers, 'papers'))[0]);
         const [fax] = await readTables(pageWith.fax, 'fax');
 
+        /* The counter sees the motto, the archive has its rule */
+        const motto = R.MOTTOS[shift.motto];
+        await openTab(pageWith.motto, 'motto');
+        await expect(
+          pageWith.motto.getByRole('row').filter({ hasText: t.mottos[shift.motto].title }),
+        ).toContainText(t.mottos[shift.motto].rule);
+
         for (let i = 0; i < shift.cases.length; i++) {
           const c = shift.cases[i];
+          await expect(page.locator('#motto')).toContainText(t.mottos[shift.motto].title);
           await expect(page.locator('#case-number')).toHaveText(
             t.bar.caseOf(i + 1, shift.cases.length),
           );
@@ -83,6 +91,7 @@ for (const language of Object.keys(LANGUAGES)) {
           if (comesBack)
             await expect(page.locator('#speech')).toContainText(t.counter.grumbles[c.grumble]);
           let seen = { ...c, warnings: Number(warnings) + comesBack };
+          if (motto.applicant) seen = motto.applicant(seen);
           for (const x of circulars) if (x.changes === 'case') seen = x.apply(seen);
           let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
           if (c.age >= 100) fee = Math.max(0, fee - 1);
@@ -92,6 +101,7 @@ for (const language of Object.keys(LANGUAGES)) {
             fee,
             paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
           };
+          if (motto.result) result = motto.result(result, seen, shift);
           for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, seen);
           expect(result).toEqual(solve(shift, i));
           await stamp(page, result);
@@ -104,7 +114,7 @@ for (const language of Object.keys(LANGUAGES)) {
         await expectToFit(page);
       });
 
-    test('an internship has no faults', async ({ page, context }) => {
+    test('an internship has neither faults nor a motto', async ({ page, context }) => {
       const t = LANGUAGES[language];
       const code = await openCounter(page, { level: 'internship', quirks: false });
       const shift = makeShift(code);
@@ -112,6 +122,8 @@ for (const language of Object.keys(LANGUAGES)) {
       await openArchive(archive, code);
       await expect(archive.locator('[data-tab=circulars]')).toBeVisible();
       await expect(archive.locator('[data-tab=fax]')).toHaveCount(0);
+      await expect(archive.locator('[data-tab=motto]')).toHaveCount(0);
+      await expect(page.locator('#motto')).toBeHidden();
       for (let i = 0; i < shift.cases.length; i++) {
         await expect(page.locator('#case-number')).toHaveText(t.bar.caseOf(i + 1, 5));
         await expect(page.locator('#fire')).toBeHidden();

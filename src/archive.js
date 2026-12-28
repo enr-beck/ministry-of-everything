@@ -9,12 +9,15 @@ import { $, enter, save, shift, state } from './session.js';
 import { linesOf, readCode } from './shift.js';
 
 const players = () => readCode(state.code).players;
-/* Without faults nobody needs the tab about them */
+/* Without faults or a motto nobody needs the tab about them */
 const desks = () =>
   Object.fromEntries(
     Object.entries(DESKS[players()]).map(([desk, tabs]) => [
       desk,
-      tabs.filter((tab) => tab !== 'fax' || Object.keys(shift.faults).length),
+      tabs.filter(
+        (tab) =>
+          (tab !== 'fax' || Object.keys(shift.faults).length) && (tab !== 'motto' || shift.motto),
+      ),
     ]),
   );
 
@@ -28,13 +31,23 @@ export function openArchive(newState) {
 const PAGES = {
   steps() {
     const t = texts.archive.steps;
-    const steps = `<h2>${t.title}</h2>${list(t.lists[players()][state.desk])}`;
+    const motto = desks()[state.desk].includes('motto') ? `<p>${t.motto}</p>` : '';
+    const steps = `<h2>${t.title}</h2>${motto}${list(t.lists[players()][state.desk])}`;
     if (state.desk !== 'archive') return steps;
     const hint = players() === 2 ? `<p>${t.speciesText}</p>` : '';
     return `${steps}<h2>${t.speciesTitle}</h2>${hint}${table(
       t.head,
       R.SPECIES.map((k) => [bold(texts.species[k][0]), texts.species[k][1]]),
     )}`;
+  },
+  /* All of them, because only the counter sees which one it is */
+  motto() {
+    const t = texts.archive.motto;
+    const rows = Object.keys(R.MOTTOS).map((k) => [
+      bold(texts.mottos[k].title),
+      texts.mottos[k].rule,
+    ]);
+    return `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}<p>${t.order}</p>`;
   },
   rules() {
     const t = texts.archive.rules;

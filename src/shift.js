@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 6;
+export const SHIFT_VERSION = 7;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -69,7 +69,7 @@ function randomFrom(code) {
 
 export function makeShift(code) {
   const { language, players, level } = readCode(code);
-  const { cases: count, faults } = R.LEVELS[level];
+  const { cases: count, faults, motto: withMotto } = R.LEVELS[level];
   const { names, passwords, locale } = LANGUAGES[language];
   /* Without the version, so that a new one does not change the shifts by itself */
   const random = randomFrom(code.slice(1));
@@ -144,7 +144,9 @@ export function makeShift(code) {
     digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
     missingDigit: below(10),
   };
-  const shift = { cases, files, versions, fees, papers, circulars, fax, faults: {}, quirks };
+  /* Before the quirks, because the shapeshifter needs the right fees */
+  const motto = withMotto ? pick(Object.keys(R.MOTTOS)) : undefined;
+  const shift = { motto, cases, files, versions, fees, papers, circulars, fax, faults: {}, quirks };
 
   /* The other quirks depend on the case. So far every species comes at most once, and whoever comes back
      at the end of this function keeps everything that the quirks depend on. */
@@ -182,8 +184,9 @@ export function makeShift(code) {
   const shapeshifter = indexOf('shapeshifter');
   if (shapeshifter >= 0) {
     /* Whoever falls for the disguise has to get the wrong fee. If both would pay the same in the end,
-       the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works. */
-    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as)]) {
+       the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works.
+       At full moon the disguise is free, so there it can also take the fee of whoever it pretends to be. */
+    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as), as]) {
       shift.fees = { ...fees, [other]: fees.shapeshifter, shapeshifter: fees[other] };
       if (solve(shift, shapeshifter).fee !== solve(fallFor(shift), shapeshifter).fee) break;
     }
@@ -197,8 +200,8 @@ export function makeShift(code) {
   /* What floats in the mermaid's bathtub, and which water belongs to it */
   quirks.float = pick(R.FLOATS);
   quirks.waters = byKey(R.FLOATS, shuffle([0, 1, 2, 3]));
-  /* What calms the werewolf in each phase of the moon */
-  shift.moon = pick(R.MOONS);
+  /* The moon above the door never contradicts the motto. The treats calm the werewolf in each phase. */
+  shift.moon = pick(R.MOONS.filter((k) => !motto || (k === 'full') === (motto === 'fullMoon')));
   quirks.treats = byKey(R.MOONS, shuffle([0, 1, 2, below(3)]));
   return bringBack(shift, { below, pick, shuffle });
 }
@@ -222,8 +225,9 @@ function bringBack(shift, { below, pick, shuffle }) {
       grumble: below(R.GRUMBLES),
       firstVisit: first,
     };
-    /* With one warning in the file, the second one raises the fee */
-    for (const warnings of [c.warnings, 1]) {
+    /* With one warning in the file, the second one raises the fee. If every warning counts twice,
+       the first one already does. */
+    for (const warnings of [c.warnings, 1, 0]) {
       const withBack = (warningsNow) => ({
         ...shift,
         cases: cases.map((x, i) => {
@@ -280,8 +284,9 @@ function circularsFor(shift, i) {
 }
 
 export function solve(shift, i) {
+  const motto = R.MOTTOS[shift.motto];
   const circulars = circularsFor(shift, i);
-  let c = shift.cases[i];
+  let c = motto?.applicant?.(shift.cases[i]) ?? shift.cases[i];
   for (const x of circulars) if (x.changes === 'case') c = x.apply(c);
   let fee = shift.fees[c.species];
   if (c.age >= 100) fee = R.stepDown(fee);
@@ -291,6 +296,7 @@ export function solve(shift, i) {
     fee,
     paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
   };
+  if (motto?.result) result = motto.result(result, c, shift);
   for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, c);
   return result;
 }

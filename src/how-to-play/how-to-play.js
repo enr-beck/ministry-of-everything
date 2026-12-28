@@ -166,6 +166,7 @@ function drawTrouble() {
     ) +
     card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`) +
     card(inBox(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`) +
+    card('', texts.archive.tabs.motto, `<p>${t.motto}</p>`) +
     card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`) +
     card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`);
 }

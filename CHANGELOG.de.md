@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.21] - 2026-12-28 22:52 UTC - Schichten mit Motto
+
+### Neu
+
+- Ab der Sachbearbeitung hat jede Schicht ein Motto, zum Beispiel Vollmond, Tag der offenen Tür oder Betriebsprüfung. Jedes der fünf bringt eine Sonderregel für alle Fälle. Der Schalter sieht das Motto, das Archiv kennt die Regel.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.20] - 2026-12-28 22:46 UTC - Medusa, Nixe und Werwolf
 
 ### Neu

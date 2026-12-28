@@ -110,7 +110,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'ab76a7f4eb24',
+    'a89e23b34db3',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -152,6 +152,7 @@ for (const k of languages) {
   assert.deepEqual(Object.keys(t.hats), R.HATS);
   assert.deepEqual(Object.keys(t.items), R.ITEMS);
   assert.deepEqual(Object.keys(t.days), R.DAYS);
+  assert.deepEqual(Object.keys(t.mottos), Object.keys(R.MOTTOS));
   assert.deepEqual(
     Object.keys(t.circulars),
     R.CIRCULARS.map((x) => x.id),
@@ -322,6 +323,8 @@ const faultHits = Object.fromEntries(
   levels.map((k) => [k, Object.fromEntries(R.LEVELS[k].faults.map((id) => [id, new Set()]))]),
 );
 const dayHits = new Set();
+/* For each motto the shifts with it, and the cases in which it changes the result */
+const mottoHits = {};
 const moonHits = new Set();
 const floatHits = new Set();
 let returns = 0;
@@ -332,7 +335,7 @@ for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
   /* Changes more slowly than the other two, so that every combination comes up */
   const level = levels[Math.floor(n / 6) % levels.length];
-  const { cases: count, faults: expected } = R.LEVELS[level];
+  const { cases: count, faults: expected, motto: withMotto } = R.LEVELS[level];
   const code = newCode(languages[n % languages.length], players, level);
   const shift = makeShift(code);
   if (n < 100) assert.deepEqual(makeShift(code), shift, 'both devices get the same shift');
@@ -345,7 +348,16 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.quirks.digits).size, 10);
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
+  assert.equal(shift.motto in R.MOTTOS, withMotto);
+  if (withMotto) {
+    const hits = (mottoHits[shift.motto] ??= { shifts: 0, changed: 0 });
+    const without = { ...shift, motto: undefined };
+    hits.shifts++;
+    for (let i = 0; i < count; i++)
+      if (JSON.stringify(solve(shift, i)) !== JSON.stringify(solve(without, i))) hits.changed++;
+  }
   moonHits.add(shift.moon);
+  if (withMotto) assert.equal(shift.moon === 'full', shift.motto === 'fullMoon', code);
   floatHits.add(shift.quirks.float);
   /* Every kind of water belongs to one float, and each treat is right in at least one phase of the moon */
   assert.equal(new Set(R.FLOATS.map((k) => shift.quirks.waters[k])).size, R.WATERS);
@@ -468,9 +480,16 @@ R.CIRCULARS.forEach(({ id }, i) => {
   assert.ok(circularHits[i].cases, `circular ${id} never changes anything`);
 });
 assert.equal(dayHits.size, R.DAYS.length);
+assert.deepEqual(Object.keys(mottoHits).sort(), Object.keys(R.MOTTOS).sort());
+for (const [id, { shifts, changed }] of Object.entries(mottoHits))
+  assert.ok(changed > shifts / 2, `${id}: hardly ever matters, ${changed} times in ${shifts}`);
 assert.equal(moonHits.size, R.MOONS.length);
 assert.equal(floatHits.size, R.FLOATS.length);
-assert.ok(returns > SHIFTS / 2, `only ${returns} of ${SHIFTS} shifts have somebody who comes back`);
+/* A little more than half of them do, except on an open day, when hardly anybody is rejected */
+assert.ok(
+  returns > SHIFTS * 0.45,
+  `only ${returns} of ${SHIFTS} shifts have somebody who comes back`,
+);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
@@ -556,43 +575,44 @@ for (const [k, counts] of Object.entries(results))
   const all = R.REQUESTS.flatMap((r, request) =>
     r.versions.map((_, version) => [request, version]),
   );
-  for (const [request, version] of all) {
-    base.versions[request] = version;
-    for (const hat of R.HATS)
-      for (const item of R.ITEMS)
-        for (const warnings of [0, 1, 2])
-          for (const banned of [false, true])
-            for (const day of R.DAYS) {
-              const forms = [34, 212].flatMap((age) =>
-                R.SIGNATURES.flatMap((signature) =>
-                  [100, 101, 102, 105].map((number) => ({ age, signature, number })),
-                ),
-              );
-              const enough = pickThree.some((questions) => {
-                const seen = new Map();
-                return forms.every((form) => {
-                  const c = {
-                    species: 'robot',
-                    request,
-                    hat,
-                    item,
-                    warnings,
-                    banned,
-                    day,
-                    ...form,
-                  };
-                  const key = questions.map((q) => q.answer(c)).join();
-                  const result = JSON.stringify(solve({ ...base, cases: [c] }, 0));
-                  if (!seen.has(key)) seen.set(key, result);
-                  return seen.get(key) === result;
+  for (const motto of [undefined, ...Object.keys(R.MOTTOS)])
+    for (const [request, version] of all) {
+      base.versions[request] = version;
+      for (const hat of R.HATS)
+        for (const item of R.ITEMS)
+          for (const warnings of [0, 1, 2])
+            for (const banned of [false, true])
+              for (const day of R.DAYS) {
+                const forms = [34, 212].flatMap((age) =>
+                  R.SIGNATURES.flatMap((signature) =>
+                    [100, 101, 102, 105].map((number) => ({ age, signature, number })),
+                  ),
+                );
+                const enough = pickThree.some((questions) => {
+                  const seen = new Map();
+                  return forms.every((form) => {
+                    const c = {
+                      species: 'robot',
+                      request,
+                      hat,
+                      item,
+                      warnings,
+                      banned,
+                      day,
+                      ...form,
+                    };
+                    const key = questions.map((q) => q.answer(c)).join();
+                    const result = JSON.stringify(solve({ ...base, motto, cases: [c] }, 0));
+                    if (!seen.has(key)) seen.set(key, result);
+                    return seen.get(key) === result;
+                  });
                 });
-              });
-              assert.ok(
-                enough,
-                `${R.REQUESTS[request].id}, version ${version}, ${hat}, ${item}, ${day}: needs more questions`,
-              );
-            }
-  }
+                assert.ok(
+                  enough,
+                  `${motto}, ${R.REQUESTS[request].id}, version ${version}, ${hat}, ${item}, ${day}: needs more questions`,
+                );
+              }
+    }
 }
 
 console.log(

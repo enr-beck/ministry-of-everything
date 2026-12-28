@@ -45,13 +45,15 @@ export const WATERS = 4;
 export const TREATS = 3;
 
 /* How difficult a shift is. The first case is always quiet. After that every case has one of the faults,
-   in a new order in every shift. At most two of them can be a fire and one a lunch break. */
+   in a new order in every shift. At most two of them can be a fire and one a lunch break.
+   With "motto", the whole shift has one of the MOTTOS. */
 export const LEVELS = {
-  internship: { cases: 5, minutes: 10, faults: [] },
-  clerk: { cases: 5, minutes: 10, faults: ['fire', 'fire', 'powerCut', 'lunchBreak'] },
+  internship: { cases: 5, minutes: 10, motto: false, faults: [] },
+  clerk: { cases: 5, minutes: 10, motto: true, faults: ['fire', 'fire', 'powerCut', 'lunchBreak'] },
   headOfOffice: {
     cases: 6,
     minutes: 8,
+    motto: true,
     faults: ['fire', 'fire', 'powerCut', 'powerCut', 'lunchBreak'],
   },
 };
@@ -527,6 +529,19 @@ export const REQUESTS = [
     ],
   },
 ];
+
+/* Who pays nothing at full moon */
+export const NIGHT_SPECIES = ['vampire', 'ghost', 'witch', 'werewolf'];
+
+/* The motto of a shift is one special rule for all of its cases. "applicant" changes what the rules get
+   to see, "result" changes the result, before any circulars. */
+export const MOTTOS = {
+  fullMoon: { result: (r, c) => (NIGHT_SPECIES.includes(c.species) ? { ...r, fee: 0 } : r) },
+  openDay: { result: (r) => ({ ...r, stamp: r.stamp === REJECTED ? ROOM_404 : r.stamp }) },
+  inspection: { applicant: (c) => ({ ...c, warnings: c.warnings * 2 }) },
+  savingsWeek: { result: (r, c, shift) => ({ ...r, paper: shift.papers[c.item] }) },
+  anniversary: { result: (r, c) => (old(c) ? r : { ...r, fee: stepDown(r.fee) }) },
+};
 
 /* What a circular "changes" says how it works. Those for the stamp, the fee or the paper get the finished
    result and the case. Those for the case change what the rules get to see. "previous" cancels the circular
