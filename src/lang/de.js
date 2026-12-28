@@ -495,6 +495,8 @@ export default {
   },
   hats: { none: 'ohne', topHat: 'Zylinder', hardHat: 'Bauhelm', flowers: 'Blumenkranz' },
   items: { umbrella: 'Regenschirm', chicken: 'Huhn', suitcase: 'Koffer', plant: 'Topfpflanze' },
+  /* As short as on the calendar at the counter */
+  days: { monday: 'Mo', tuesday: 'Di', wednesday: 'Mi', thursday: 'Do', friday: 'Fr' },
   lamps: { red: 'rot', white: 'weiß', blue: 'blau' },
   symbols: { snail: 'Schnecke', pretzel: 'Brezel', anchor: 'Anker' },
   grips: ['Stecker ziehen', 'Gut zureden', 'Papier füttern', 'Dagegen treten'],
@@ -687,6 +689,92 @@ export default {
         'Vampir (hatte nie einen)',
         'Trägt Zylinder (nachsehen, ob er darunter ist)',
         'Jünger als 100 Jahre',
+        'Alle anderen',
+      ],
+    },
+    mondayAbolition: {
+      title: 'Abschaffung des Montags',
+      stories: [
+        'Kaum habe ich mich vom Sonntag erholt, geht es schon wieder los. Der Tag danach muss weg.',
+        'Sechs Tage pro Woche reichen völlig. Den einen, an dem alle so gucken wie Sie gerade, brauche ich nicht.',
+        'Auf Sonntag könnte doch gleich Dienstag folgen. Das merkt keiner, und alle wären netter.',
+      ],
+      lines: [
+        'Heute ist Montag (steht auf dem Kalender am Schalter)',
+        'Trägt Blumenkranz',
+        'Roboter (merkt keinen Unterschied)',
+        'Alle anderen (gilt ab Dienstag)',
+      ],
+    },
+    weekendExtension: {
+      title: 'Verlängerung des Wochenendes',
+      stories: [
+        'Bis ich ausgeschlafen habe, ist es Sonntagabend. Zwei Tage sind zu kurz, ich brauche drei.',
+        'Der Sonntag war gerade so schön. Kann man da hinten nicht noch etwas dranhängen?',
+        'Ich will niemandem einen Tag wegnehmen. Ich will nur einen mehr, an dem ich nichts muss.',
+      ],
+      lines: [
+        'Heute ist Freitag (steht auf dem Kalender am Schalter)',
+        'Hausverbot in der Akte',
+        'Hat einen Koffer dabei (ist schon halb weg)',
+        'Alle anderen',
+      ],
+    },
+    timeTravelPast: {
+      title: 'Zeitreise in die Vergangenheit',
+      stories: [
+        'Ich habe 1987 den Herd angelassen. Ich müsste nur kurz hin und nachsehen.',
+        'Meine Uroma hat das Kuchenrezept nie aufgeschrieben. Ich frage sie schnell, 1912 war sie noch gut zu Fuß.',
+        'Gestern habe ich etwas Dummes gesagt. Ich möchte vorher da sein und mir den Mund zuhalten.',
+      ],
+      lines: [
+        'Troll (die Köpfe wollen in verschiedene Jahre)',
+        '100 Jahre oder älter (war schon dort)',
+        'Trägt Zylinder (fällt dort nicht auf)',
+        'Unterschrift fehlt',
+        'Alle anderen',
+      ],
+    },
+    timeTravelFuture: {
+      title: 'Zeitreise in die Zukunft',
+      stories: [
+        'Auf meinem Joghurt steht ein Datum. Ich will nachsehen, was an dem Tag passiert.',
+        'Mein anderer Antrag dauert noch neun Jahre. Ich würde gern gleich dorthin, wo er fertig ist.',
+        'Ich habe heute einen Baum gepflanzt und will in seinem Schatten sitzen. Am liebsten noch vor dem Abendessen.',
+      ],
+      lines: [
+        'Gestaltwandler (dort erkennt ihn keiner wieder)',
+        '100 Jahre oder älter (hat Übung mit der Zeit)',
+        'Hat eine Topfpflanze dabei (wer gießt sie so lange?)',
+        'Wartenummer durch 3 teilbar',
+        'Alle anderen',
+      ],
+    },
+    treasureBurial: {
+      title: 'Vergraben eines Schatzes',
+      stories: [
+        'Zu Hause liegt zu viel Gold herum. Es soll unter die Erde, aber so, dass ich es wiederfinde.',
+        'Ich brauche ein tiefes Loch im Stadtpark und jemanden, der nicht fragt, was hineinkommt.',
+        'Die Karte mit dem Kreuz habe ich schon gezeichnet. Jetzt muss nur noch die Truhe an die Stelle.',
+      ],
+      lines: [
+        'Drache (legt sich lieber obendrauf)',
+        'Hat ein Huhn dabei (scharrt alles wieder frei)',
+        'Mindestens eine Mahnung in der Akte',
+        'Alle anderen',
+      ],
+    },
+    treasureDig: {
+      title: 'Ausgraben eines Schatzes',
+      stories: [
+        'Auf meiner Karte ist ein Kreuz, und genau da steht jetzt Ihr Parkhaus. Das müsste kurz weg.',
+        'Mein Urgroßvater hat im Stadtpark eine Truhe gelassen. Ich habe seine Karte und einen Spaten.',
+        'Es liegt seit Jahren unter der alten Eiche, einen Meter tief. Jetzt hätte ich es gern wieder.',
+      ],
+      lines: [
+        'Zwerg (gräbt ohnehin schon)',
+        'Mindestens zwei Mahnungen in der Akte',
+        'Trägt Bauhelm (vorschriftsmäßig)',
         'Alle anderen',
       ],
     },

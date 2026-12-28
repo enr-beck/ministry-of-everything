@@ -54,12 +54,9 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const [en] = makeShift('FFFER').cases;
   assert.deepEqual(
     [de.name, de.species, de.request, de.number],
-    ['Ottokar Meyer', 'robot', 3, 697],
+    ['Kunibert Rabe', 'robot', 10, 773],
   );
-  assert.deepEqual(
-    [en.name, en.species, en.request, en.number],
-    ['Catherine Clarke', 'robot', 7, 915],
-  );
+  assert.deepEqual([en.name, en.species, en.request, en.number], ['Anne Grey', 'robot', 9, 497]);
 }
 
 /* ---------- Texts: every language has the same structure ---------- */
@@ -89,6 +86,7 @@ for (const k of languages) {
   assert.deepEqual(Object.keys(t.quirks.troll.marks), R.TROLL_MARKS);
   assert.deepEqual(Object.keys(t.hats), R.HATS);
   assert.deepEqual(Object.keys(t.items), R.ITEMS);
+  assert.deepEqual(Object.keys(t.days), R.DAYS);
   assert.deepEqual(
     Object.keys(t.circulars),
     R.CIRCULARS.map((x) => x.id),
@@ -156,6 +154,7 @@ for (const { src } of manifests[0].icons)
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
 const tellHits = {};
+const dayHits = new Set();
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
@@ -165,6 +164,8 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.files.map((f) => f.name)).size, 15);
   assert.equal(new Set(shift.cases.map((c) => c.species)).size, R.CASES);
   assert.equal(new Set(shift.quirks.digits).size, 10);
+  assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
+  dayHits.add(shift.cases[0].day);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
@@ -203,6 +204,7 @@ R.REQUESTS.forEach((r, i) => {
   assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
   assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
 });
+assert.equal(dayHits.size, R.DAYS.length);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
@@ -222,24 +224,37 @@ for (const [k, counts] of Object.entries(results))
     for (const hat of R.HATS)
       for (const item of R.ITEMS)
         for (const warnings of [0, 1, 2])
-          for (const banned of [false, true]) {
-            const forms = [34, 212].flatMap((age) =>
-              R.SIGNATURES.flatMap((signature) =>
-                [100, 101, 102, 105].map((number) => ({ age, signature, number })),
-              ),
-            );
-            const enough = pickThree.some((questions) => {
-              const seen = new Map();
-              return forms.every((form) => {
-                const c = { species: 'robot', request, hat, item, warnings, banned, ...form };
-                const key = questions.map((q) => q.answer(c)).join();
-                const result = JSON.stringify(solve({ ...base, cases: [c] }, 0));
-                if (!seen.has(key)) seen.set(key, result);
-                return seen.get(key) === result;
+          for (const banned of [false, true])
+            for (const day of R.DAYS) {
+              const forms = [34, 212].flatMap((age) =>
+                R.SIGNATURES.flatMap((signature) =>
+                  [100, 101, 102, 105].map((number) => ({ age, signature, number })),
+                ),
+              );
+              const enough = pickThree.some((questions) => {
+                const seen = new Map();
+                return forms.every((form) => {
+                  const c = {
+                    species: 'robot',
+                    request,
+                    hat,
+                    item,
+                    warnings,
+                    banned,
+                    day,
+                    ...form,
+                  };
+                  const key = questions.map((q) => q.answer(c)).join();
+                  const result = JSON.stringify(solve({ ...base, cases: [c] }, 0));
+                  if (!seen.has(key)) seen.set(key, result);
+                  return seen.get(key) === result;
+                });
               });
-            });
-            assert.ok(enough, `${R.REQUESTS[request].id}, ${hat}, ${item}: needs more questions`);
-          }
+              assert.ok(
+                enough,
+                `${R.REQUESTS[request].id}, ${hat}, ${item}, ${day}: needs more questions`,
+              );
+            }
 }
 
 console.log(

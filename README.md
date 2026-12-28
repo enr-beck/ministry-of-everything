@@ -38,7 +38,8 @@ Everyone needs the same version. It is shown at the bottom of the start screen.
 
 ## What is in it
 
-- Twelve requests in six pairs that are easy to mix up, with 36 stories. Applicants never name their request, you have to work it out
+- Eighteen requests in nine pairs that are easy to mix up, with 54 stories. Applicants never name their request, you have to work it out
+- A calendar at the counter, because some rules only apply on a Monday or a Friday
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - Files with names that sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
 - Circulars that change the rules in the middle of the shift

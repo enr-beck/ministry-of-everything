@@ -487,6 +487,8 @@ export default {
   },
   hats: { none: 'none', topHat: 'Top hat', hardHat: 'Hard hat', flowers: 'Flower crown' },
   items: { umbrella: 'Umbrella', chicken: 'Chicken', suitcase: 'Suitcase', plant: 'Potted plant' },
+  /* As short as on the calendar at the counter */
+  days: { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri' },
   lamps: { red: 'red', white: 'white', blue: 'blue' },
   symbols: { snail: 'Snail', pretzel: 'Pretzel', anchor: 'Anchor' },
   grips: ['Pull the plug', 'Talk nicely to it', 'Feed it paper', 'Kick it'],
@@ -669,6 +671,92 @@ export default {
         'Vampire (never had one)',
         'Wears a top hat (check whether it is underneath)',
         'Younger than 100 years',
+        'Everyone else',
+      ],
+    },
+    mondayAbolition: {
+      title: 'Abolition of Mondays',
+      stories: [
+        'I’ve barely recovered from Sunday, and it all starts again. The day after it has to go.',
+        'Six days a week are plenty. I don’t need the one when everybody looks the way you do right now.',
+        'Sunday could just be followed by Tuesday. Nobody would notice, and everyone would be nicer.',
+      ],
+      lines: [
+        'Today is Monday (see the calendar at the counter)',
+        'Wears a flower crown',
+        'Robot (doesn’t notice the difference)',
+        'Everyone else (valid from Tuesday)',
+      ],
+    },
+    weekendExtension: {
+      title: 'Extension of the weekend',
+      stories: [
+        'By the time I’ve slept in, it’s Sunday evening. Two days are too short, I need three.',
+        'Sunday was going so well. Couldn’t you add a bit more at the end?',
+        'I don’t want to take a day away from anyone. I just want one more when I don’t have to do anything.',
+      ],
+      lines: [
+        'Today is Friday (see the calendar at the counter)',
+        'Banned according to the file',
+        'Has a suitcase with them (halfway out already)',
+        'Everyone else',
+      ],
+    },
+    timeTravelPast: {
+      title: 'Time travel to the past',
+      stories: [
+        'I left the oven on in 1987. I just need to pop over and check.',
+        'My great-grandmother never wrote down her cake recipe. I’ll just ask her, she was still in good shape in 1912.',
+        'I said something stupid yesterday. I’d like to get there first and cover my mouth.',
+      ],
+      lines: [
+        'Troll (the heads want to go to different years)',
+        '100 years or older (has been there already)',
+        'Wears a top hat (won’t stand out there)',
+        'Signature is missing',
+        'Everyone else',
+      ],
+    },
+    timeTravelFuture: {
+      title: 'Time travel to the future',
+      stories: [
+        'There’s a date on my yoghurt. I want to see what happens on that day.',
+        'My other request will take another nine years. I’d like to go straight to when it’s done.',
+        'I planted a tree today and want to sit in its shade. Before dinner, if possible.',
+      ],
+      lines: [
+        'Shapeshifter (nobody would recognise them there)',
+        '100 years or older (has practice with time)',
+        'Has a potted plant with them (who will water it for so long?)',
+        'Queue number can be divided by 3',
+        'Everyone else',
+      ],
+    },
+    treasureBurial: {
+      title: 'Burying a treasure',
+      stories: [
+        'There’s too much gold lying around at home. I want it underground, but where I can find it again.',
+        'I need a deep hole in the park, and somebody who doesn’t ask what goes into it.',
+        'I’ve already drawn the map with the cross. Now the chest just has to go where it says.',
+      ],
+      lines: [
+        'Dragon (would rather lie on top of it)',
+        'Has a chicken with them (scratches it all up again)',
+        'At least one warning in the file',
+        'Everyone else',
+      ],
+    },
+    treasureDig: {
+      title: 'Digging up a treasure',
+      stories: [
+        'There’s a cross on my map, and that’s exactly where your car park is now. It would have to go for a bit.',
+        'My great-grandfather left a chest in the park. I have his map and a spade.',
+        'It’s been under the old oak for years, one metre down. Now I’d like it back.',
+      ],
+      lines: [
+        'Dwarf (is digging anyway)',
+        'At least two warnings in the file',
+        'Wears a hard hat (as required)',
         'Everyone else',
       ],
     },
