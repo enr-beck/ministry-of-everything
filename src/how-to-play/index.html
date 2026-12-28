@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>How to play Ministry of Everything</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="How to play Ministry of Everything, a cooperative party game for two to four people, with one complete example case. In English and German."
+    />
+    <meta name="theme-color" content="#541a14" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+    <link rel="stylesheet" href="../fonts.css" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./how-to-play.css" />
+  </head>
+  <body>
+    <div class="bar">
+      <div>
+        <b data-t="title"></b>
+        <a class="to-game" href="../" data-t="howToPlay.toGame"></a>
+      </div>
+    </div>
+
+    <header class="band intro">
+      <div>
+        <h1 data-t="howToPlay.title"></h1>
+        <p data-t="howToPlay.intro"></p>
+        <div class="language">
+          <label for="language" data-t="start.language"></label>
+          <select id="language"></select>
+        </div>
+      </div>
+      <div class="window" id="picture"></div>
+    </header>
+
+    <section class="band sheet">
+      <h2 data-t="howToPlay.start.title"></h2>
+      <ol class="steps" id="start-steps"></ol>
+      <h3 data-t="howToPlay.desks.title"></h3>
+      <p data-t="howToPlay.desks.text"></p>
+      <div class="cards" id="desks"></div>
+    </section>
+
+    <section class="band">
+      <h2 data-t="howToPlay.example.title"></h2>
+      <p data-t="howToPlay.example.text"></p>
+      <h3 data-t="howToPlay.example.counterSees"></h3>
+      <div class="screen">
+        <div>
+          <p class="speech" id="speech"></p>
+          <div class="window" id="window"></div>
+        </div>
+        <div class="notes">
+          <div class="paper form">
+            <h4 data-t="counter.form"></h4>
+            <dl id="fields"></dl>
+          </div>
+          <div class="paper" id="circular"></div>
+          <div class="paper warning" id="curse"></div>
+        </div>
+      </div>
+      <h3 data-t="howToPlay.example.talk"></h3>
+      <ol class="talk" id="talk"></ol>
+      <div class="result">
+        <div class="verdict" id="verdict"></div>
+        <p data-t="howToPlay.example.result"></p>
+      </div>
+    </section>
+
+    <section class="band dark">
+      <h2 data-t="howToPlay.trouble.title"></h2>
+      <p data-t="howToPlay.trouble.text"></p>
+      <div class="cards" id="trouble"></div>
+    </section>
+
+    <section class="band sheet">
+      <h2 data-t="howToPlay.tips.title"></h2>
+      <ul class="steps" id="tips"></ul>
+      <a class="to-game" href="../" data-t="howToPlay.toGame"></a>
+    </section>
+    <script type="module" src="./how-to-play.js"></script>
+  </body>
+</html>

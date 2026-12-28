@@ -68,8 +68,8 @@ test('starts and plays without a network', async ({ page, server }) => {
   expect(
     await page.evaluate(() => document.fonts.load('900 20px Chivo').then((f) => f.length)),
   ).toBe(1);
-  await page.goto(server.url + 'ideas/');
-  await expect(page.locator('article')).toHaveCount(31);
+  await page.goto(server.url + 'how-to-play/');
+  await expect(page.locator('#talk > li')).toHaveCount(6);
 });
 
 test('points out a new version, but not during a shift', async ({ page, server }, testInfo) => {

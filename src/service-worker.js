@@ -18,7 +18,7 @@ async function page(request) {
     const response = await Promise.race([fresh, late]);
     if (response.ok) return response;
   } catch {}
-  /* Folders such as ./ and ./ideas/ stand for the page in them */
+  /* Folders such as ./ and ./how-to-play/ stand for the page in them */
   const file = request.url.replace(/[?#].*/, '').replace(/\/$/, '/index.html');
   return (await cached(file)) || fresh;
 }

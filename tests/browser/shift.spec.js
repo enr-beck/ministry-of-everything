@@ -88,8 +88,8 @@ for (const language of Object.keys(LANGUAGES)) {
         await openTab(archive, tab);
         await expectToFit(archive);
       }
-      await page.goto('ideas/');
-      await expect(page.locator('article')).toHaveCount(31);
+      await page.goto('how-to-play/');
+      await expect(page.locator('#talk > li')).toHaveCount(6);
       await expectToFit(page);
     });
   });

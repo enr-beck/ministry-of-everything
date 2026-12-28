@@ -1,0 +1,212 @@
+/* Only what the page has in addition to the game (../style.css) */
+.band {
+  display: grid;
+  gap: 16px;
+  padding: clamp(28px, 5vw, 56px) max(16px, calc((100% - 1080px) / 2));
+}
+.sheet {
+  background: var(--sheet);
+}
+.dark {
+  background: var(--dark);
+  color: #fff;
+}
+.band > p {
+  max-width: 66ch;
+  font-size: 17px;
+}
+h2 {
+  font-size: clamp(28px, 5vw, 38px);
+}
+h3 {
+  font-size: 20px;
+}
+.band > h3 {
+  margin-top: 12px;
+}
+h4 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+ol,
+ul {
+  padding-left: 24px;
+}
+a.to-game {
+  justify-self: start;
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bar .to-game {
+  margin-left: auto;
+}
+.steps {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+  font-size: 17px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+}
+.card {
+  overflow: hidden;
+  border: 6px solid var(--sheet);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 4px 0 #0003;
+}
+#desks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.sheet .card {
+  border-color: #fbd3d8;
+  background: #fbd3d8;
+  box-shadow: none;
+}
+.card > div:last-child {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.card dt {
+  font-weight: 700;
+}
+.card dd + dt {
+  margin-top: 6px;
+}
+.fax {
+  padding: 8px;
+  background: #ffdf5c;
+}
+/* Example */
+.screen,
+.notes {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.warning {
+  background: #ffdf5c;
+}
+#circular b {
+  color: var(--blue);
+  font:
+    700 19px 'Courier Prime',
+    monospace;
+}
+.talk {
+  display: grid;
+  gap: 32px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.talk > li {
+  counter-increment: step;
+  display: grid;
+  gap: 14px 24px;
+  align-items: start;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.talk > li > h4 {
+  font-size: 20px;
+}
+.talk > li > h4::before {
+  content: counter(step) '. ';
+}
+.lines,
+.excerpts {
+  display: grid;
+  gap: 10px;
+}
+.line {
+  justify-self: start;
+  max-width: 88%;
+  padding: 8px 14px;
+  border-radius: 12px 12px 12px 2px;
+  background: #fff;
+}
+.line.archive {
+  justify-self: end;
+  border-radius: 12px 12px 2px 12px;
+  background: var(--blue);
+  color: #fff;
+}
+.line b {
+  display: block;
+  font-size: 14px;
+}
+.excerpt .tab {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px 8px 0 0;
+  background: var(--dark);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.excerpt .paper {
+  display: grid;
+  gap: 8px;
+  border-top: 3px solid var(--dark);
+}
+.talk .note {
+  max-width: 68ch;
+  padding: 0 0 0 12px;
+  border: 0;
+  border-left: 4px solid var(--wood);
+  border-radius: 0;
+}
+.result {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  padding: 20px 16px;
+  background: var(--sheet);
+}
+.verdict {
+  justify-self: start;
+  padding: 8px 18px;
+  border: 5px solid;
+  border-radius: 8px;
+  color: var(--blue);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.15;
+  transform: rotate(-3deg);
+}
+@media (min-width: 760px) {
+  .band.intro,
+  .screen,
+  .talk > li {
+    grid-template-columns: 1fr 1fr;
+  }
+  .band.intro {
+    gap: 32px;
+    align-items: center;
+  }
+  .talk > li > h4,
+  .talk .note {
+    grid-column: 1/-1;
+  }
+  .result {
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+  }
+}

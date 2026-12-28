@@ -1,8 +1,7 @@
 import { openArchive } from './archive.js';
 import { scene } from './art.js';
 import { newCounter, openCounter } from './counter.js';
-import { chosenLanguage, language, rememberLanguage, texts, useLanguage } from './i18n.js';
-import { LANGUAGES } from './lang/index.js';
+import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.js';
 import { startServiceWorker, version } from './pwa.js';
 import { $, leave, savedState, state } from './session.js';
 import { newCode, readCode } from './shift.js';
@@ -14,14 +13,7 @@ function drawStart() {
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
 }
 
-$('language').innerHTML = Object.entries(LANGUAGES)
-  .map(([k, t]) => `<option value="${k}" lang="${k}">${t.name}</option>`)
-  .join('');
-$('language').onchange = (e) => {
-  rememberLanguage(e.target.value);
-  useLanguage(e.target.value);
-  drawStart();
-};
+fillLanguageMenu($('language'), drawStart);
 
 $('counter-form').onsubmit = (e) => {
   e.preventDefault();

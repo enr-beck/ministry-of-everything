@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { SIGNS } from '../src/art.js';
 import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
+import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.js';
 import { preferredLanguage } from '../src/i18n.js';
 import { LANGUAGES } from '../src/lang/index.js';
 import * as R from '../src/rules.js';
@@ -107,6 +108,34 @@ for (const k of languages) {
   assert.equal(new Set(stories).size, stories.length, `${k}: stories are unique`);
 }
 assert.equal(SIGNS.length, 10);
+
+/* ---------- Example on the page "How to play": the conversation matches the rules ---------- */
+for (const k of languages) {
+  const t = LANGUAGES[k];
+  const example = makeExample(t);
+  const { file, stamp, feeAndPaper, circular, curse } = t.howToPlay.example.steps;
+  const says = (step, ...words) => {
+    const said = step.lines.map(([, line]) => line).join(' ') + ' ' + step.note;
+    for (const word of words)
+      assert.ok(
+        said.toLowerCase().includes(String(word).toLowerCase()),
+        `${k}: the example does not mention ${word}`,
+      );
+  };
+  const before = solve({ ...example, circulars: [] }, 0);
+  const after = solve(example, 0);
+  const wrongFile = { ...example.cases[0], ...example.files[WRONG_FILE] };
+  const mistake = solve({ ...example, cases: [wrongFile] }, 0);
+  assert.deepEqual(before, { stamp: R.APPROVED, fee: 1, paper: R.YELLOW });
+  assert.deepEqual(after, { stamp: R.REJECTED, fee: 1, paper: R.YELLOW });
+  says(file, example.files[RIGHT_FILE].name, t.stamps[mistake.stamp], R.FEES[mistake.fee]);
+  says(stamp, t.stamps[before.stamp]);
+  says(feeAndPaper, example.cases[0].age, R.FEES[before.fee], t.papers[before.paper]);
+  says(circular, example.circulars[0].password, t.stamps[after.stamp]);
+  says(curse, ...t.quirks.witch.words, R.FEES[after.fee], t.papers[after.paper]);
+  const word = t.quirks.witch.words[example.quirks.curse[after.stamp]];
+  assert.ok(curse.lines.at(-1)[1].startsWith(word), `${k}: the example uses the wrong stamp`);
+}
 
 /* ---------- Installed app: one manifest per language, the same except for the texts ---------- */
 const manifests = languages.map((k) => {

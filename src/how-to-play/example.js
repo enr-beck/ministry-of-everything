@@ -1,0 +1,46 @@
+/* The example case. Fixed on purpose instead of taken from a code, because the conversation in src/lang
+   is written for it. tests/check.js solves it with the real rules and compares. */
+import * as R from '../rules.js';
+
+/* Places in "names" and "passwords" of a language */
+const NAMES = 1;
+const PASSWORD = 0;
+
+const FILES = [
+  { warnings: 3, banned: true },
+  { warnings: 1, banned: false },
+  { warnings: 0, banned: false },
+];
+/* The applicant's file, and the one that sounds the same */
+export const RIGHT_FILE = 1;
+export const WRONG_FILE = 0;
+
+export function makeExample(texts) {
+  const files = FILES.map((file, i) => ({ name: texts.names[NAMES][i], ...file }));
+  const applicant = {
+    ...files[RIGHT_FILE],
+    species: 'witch',
+    request: R.REQUESTS.findIndex((r) => r.id === 'curseRenewal'),
+    story: 0,
+    hat: 'flowers',
+    item: 'chicken',
+    age: 212,
+    signature: 'red',
+    number: 460,
+  };
+  return {
+    files,
+    cases: [applicant],
+    fees: { witch: R.FEES.indexOf(13) },
+    papers: { chicken: R.BLUE },
+    circulars: [
+      {
+        id: R.CIRCULARS.findIndex((x) => x.id === 'stampsSwapped'),
+        password: texts.passwords[PASSWORD],
+        from: 0,
+      },
+    ],
+    /* For each stamp the cursed word on it, as in src/shift.js */
+    quirks: { curse: [2, 1, 0] },
+  };
+}

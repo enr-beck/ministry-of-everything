@@ -18,11 +18,10 @@ Never commit directly to `main`: every push there is published once the checks p
 
 - Names of files, classes, functions and variables are English. So are comments, commit messages and documentation.
 - Texts that players see belong in `src/lang/`, never in the code, and always in every language.
-- The ideas page (`src/ideas/`) is in German.
 
 ## Structure
 
-- `src/` is the root for Vite. `src/index.html` is the game, `src/ideas/index.html` the ideas page. Their folders become the public addresses `/` and `/ideas/`, so do not move them within `src`.
+- `src/` is the root for Vite. `src/index.html` is the game, `src/how-to-play/index.html` explains it. Their folders become the public addresses `/` and `/how-to-play/`, so do not move them within `src`.
 - `public/` is copied into the build unchanged, `dist/` is generated.
 - All paths in the build must stay relative, because the game is published in a subfolder.
 - All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.js` changes every shift.

@@ -6,6 +6,7 @@ export default {
   start: {
     intro:
       'A game for two to four people, each on their own device. One of you sees who is standing at the counter. The others know the rules. Talk to each other, at the same table or in a voice chat. Don’t show each other your screens.',
+    howToPlay: 'How to play, with an example',
     players: 'How many of you are playing?',
     language: 'Language',
     update: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
@@ -24,6 +25,130 @@ export default {
     code: 'Shift code',
     enterOffice: 'Take a seat',
     badCode: 'There is no such code. Ask the counter to spell it again.',
+  },
+  howToPlay: {
+    title: 'How to play',
+    toGame: 'To the game',
+    intro:
+      'Together you are an overworked public office. One of you sits at the counter and sees who is standing there. The others know the rules. You only get the stamp right if you talk to each other. This page shows how, with one complete case as an example.',
+    start: {
+      title: 'Getting started',
+      steps: [
+        'Everyone opens the game on their own device. Sit at the same table or join a voice chat, and don’t show each other your screens.',
+        'One of you opens the counter, sets the number of players and reads out the shift code.',
+        'The others enter the code. With three or more players, everyone then chooses a desk.',
+        'When everyone is ready, the counter calls in the first applicant. Only then does the clock start.',
+        'Each case needs three things: a stamp, a fee and a paper colour. The others work them out, the counter does the stamping.',
+        'Finish five cases in ten minutes. Every wrong attempt is a complaint, and the third one ends the shift.',
+      ],
+    },
+    desks: {
+      title: 'Who knows what',
+      text: 'The more of you there are, the less each of you knows.',
+      players: (n) => `${{ 2: 'Two', 3: 'Three', 4: 'Four' }[n]} players`,
+      counter: 'Applicant, form, stamps',
+    },
+    example: {
+      title: 'An example case',
+      text: 'There are two of you, and this is the second case of your shift. Steven is at the counter and wants something. They won’t say what exactly.',
+      counterSees: 'Only the counter sees this',
+      talk: 'How you talk it through',
+      steps: {
+        request: {
+          title: 'Who is it, and what do they want?',
+          lines: [
+            [
+              'counter',
+              'Green skin, long nose, wart. A flower crown, and a chicken on the counter. They say he still mows on Sundays, and the one from last year is running out.',
+            ],
+            [
+              'archive',
+              'So it’s a witch. And what is running out, a contract? Oh, a curse! First-time or renewal? It’s running out, so it’s a renewal.',
+            ],
+          ],
+          note: 'Nobody tells you what their request is called. Each has a similar one with different rules, so the exact words matter.',
+        },
+        file: {
+          title: 'Which file is the right one?',
+          lines: [
+            ['counter', 'The name is Steven Smith.'],
+            ['archive', 'Oh dear. Three warnings, and banned. Wait, is that with a V or with PH?'],
+            ['counter', 'With a V! And Smith with an I.'],
+            ['archive', 'Different file. Only one warning, not banned.'],
+          ],
+          note: 'Always have names spelled out. The wrong file would have led to Room 404 and 13 crowns here, and that is a complaint.',
+        },
+        stamp: {
+          title: 'Which stamp?',
+          lines: [
+            ['archive', 'Witch with one warning at most, that’s the very first line. Approved.'],
+          ],
+          note: 'The first line that fits always applies. That is why the red signature in the second line no longer matters.',
+        },
+        feeAndPaper: {
+          title: 'Which fee, which paper?',
+          lines: [
+            ['archive', 'Witches pay 13 crowns. How old are they?'],
+            ['counter', '212.'],
+            ['archive', 'One step down, so 5. And the signature?'],
+            ['counter', 'Red. It’s still dripping.'],
+            ['archive', 'Then it’s yellow paper. Never mind the chicken.'],
+          ],
+          note: 'Without the red signature, the chicken would have decided, and the paper would be blue.',
+        },
+        circular: {
+          title: 'Does a circular apply?',
+          lines: [
+            ['counter', 'Stop, there’s a circular here as well. The password is Octopus.'],
+            [
+              'archive',
+              'Hang on … Approved and Rejected have been swapped. So it’s Rejected after all.',
+            ],
+          ],
+          note: 'A circular changes the finished result. It applies from now on until the end, to all the cases that follow as well.',
+        },
+        curse: {
+          title: 'And which stamp is that now?',
+          lines: [
+            ['counter', 'They’ve cursed the stamps. These say Toadstool, Toadstone and Toadspool.'],
+            ['archive', 'Rejected is Toadstone.'],
+            ['counter', 'Toadstone, 5 crowns, yellow. They’re glaring at me. So is the chicken.'],
+          ],
+          note: 'That is the witch’s quirk. Nearly every being has its own.',
+        },
+      },
+      feeAndPaper: (fee, paper) => `${fee} crowns, ${paper}`,
+      result: 'Stamped correctly, even if Steven sees it differently. Next, please.',
+    },
+    trouble: {
+      title: 'What gets in your way',
+      text: 'You can turn off the applicants’ quirks before the game, but not the fax machine and the circulars.',
+      species: {
+        vampire:
+          'Has to leave before sunrise. After 90 seconds they crumble to ashes, and you have a complaint. Without a clock the curtains stay drawn.',
+        ghost: 'The form fades and is empty after 20 seconds. Read it out quickly and take notes.',
+        robot:
+          'Half of the form is missing, and it only answers yes or no. After three questions it overheats. Agree first on what you need to know.',
+        witch:
+          'Curses the stamps. They then have different words on them, and only the archive can look up which is which.',
+        dwarf:
+          'Hardly reaches the counter. Describe what is sticking out, and the archive knows which stool fits.',
+        alien:
+          'Writes numbers in signs of its own. The archive has a dictionary, but one digit has been torn out.',
+      },
+      fax: 'In the third and the fifth case. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
+      circulars:
+        'Two in every shift. The counter only gets a password, which the archive uses to open the text. Both apply until the end.',
+    },
+    tips: {
+      title: 'For your first round',
+      list: [
+        'Turn off the clock and the quirks on the start screen. You can add both later.',
+        'With three or more players, the fax machine, circulars and quirks are no longer the archive’s job. The counter’s screen says who can help.',
+        'At every desk, the “Steps” tab explains what to do and in which order.',
+        'Swap roles after every shift. The fees, files and faults will be new.',
+      ],
+    },
   },
   bar: {
     code: 'Code',

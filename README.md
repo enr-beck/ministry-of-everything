@@ -18,6 +18,8 @@ Open the link on every device, no account needed.
 2. The others enter the code. With three or four players, everyone then chooses a desk.
 3. For each applicant, find the right stamp, fee and paper colour. Five cases in ten minutes, and three complaints end the shift.
 
+The page [How to play](https://enr-beck.github.io/ministry-of-everything/how-to-play/) explains all of this with a complete example case.
+
 For a first round, turn off the clock and the quirks on the start screen.
 
 The game can be installed as an app and then also runs without a network, except for your voice chat:
@@ -43,7 +45,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen.
 - A fax machine that catches fire
 - New fees, files, paper colours and codes in every shift
 
-More ideas for cards and roles, and an example round, are on the [ideas page](https://enr-beck.github.io/ministry-of-everything/ideas/) (in German).
+Ideas that are not in the game yet are collected in [docs/ideas.md](docs/ideas.md).
 
 ## How it works
 
@@ -62,7 +64,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the game and the ideas page into `dist` |
+| `npm run build` | Builds the game and the page "How to play" into `dist` |
 | `npm test` | Checks codes, rules and texts, for example that every rule can apply and all languages are complete |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run format` | Formats the code |
@@ -73,14 +75,18 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
-| `src/index.html`, `src/ideas/index.html` | The game and the ideas page |
+| `src/index.html` | The game |
+| `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
 | `src/rules.js` | Requests, circulars and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
 | `src/desks.js` | Which desk has which tabs |
 | `src/counter.js`, `src/archive.js` | The counter, and all other desks |
 | `src/art.js` | All drawings |
+| `src/html.js` | Small pieces of HTML that several pages need |
 | `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
+| `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
+| `docs/ideas.md` | Ideas that are not in the game yet |
 | `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |
 
 **Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.
