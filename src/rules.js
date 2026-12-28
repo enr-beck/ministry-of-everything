@@ -23,6 +23,8 @@ export const HATS = ['none', 'topHat', 'hardHat', 'flowers'];
 export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'];
 export const AGES = [7, 34, 61, 99, 100, 212, 481];
 export const SIGNATURES = ['blue', 'red', 'missing'];
+/* The office is closed at weekends. Every shift takes place on one of these days. */
+export const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 export const LAMPS = ['red', 'white', 'blue'];
 export const SYMBOLS = ['snail', 'pretzel', 'anchor'];
 /* Number of buttons on the burning fax machine and of stools for the dwarf */
@@ -61,6 +63,7 @@ const warned = (c) => c.warnings > 0;
 const is = (species) => (c) => c.species === species;
 const wears = (hat) => (c) => c.hat === hat;
 const brings = (item) => (c) => c.item === item;
+const on = (day) => (c) => c.day === day;
 
 /* The first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
    so every story in src/lang may only fit one of the two. */
@@ -172,6 +175,62 @@ export const REQUESTS = [
       [wears('topHat'), REJECTED],
       [(c) => !old(c), APPROVED],
       [always, REJECTED],
+    ],
+  },
+  {
+    id: 'mondayAbolition',
+    lines: [
+      [on('monday'), ROOM_404],
+      [wears('flowers'), APPROVED],
+      [is('robot'), REJECTED],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'weekendExtension',
+    lines: [
+      [on('friday'), APPROVED],
+      [banned, REJECTED],
+      [brings('suitcase'), ROOM_404],
+      [always, REJECTED],
+    ],
+  },
+  {
+    id: 'timeTravelPast',
+    lines: [
+      [is('troll'), ROOM_404],
+      [old, REJECTED],
+      [wears('topHat'), APPROVED],
+      [unsigned, ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'timeTravelFuture',
+    lines: [
+      [is('shapeshifter'), ROOM_404],
+      [old, APPROVED],
+      [brings('plant'), REJECTED],
+      [byThree, ROOM_404],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'treasureBurial',
+    lines: [
+      [is('dragon'), REJECTED],
+      [brings('chicken'), ROOM_404],
+      [warned, REJECTED],
+      [always, APPROVED],
+    ],
+  },
+  {
+    id: 'treasureDig',
+    lines: [
+      [is('dwarf'), APPROVED],
+      [(c) => c.warnings > 1, REJECTED],
+      [wears('hardHat'), APPROVED],
+      [always, ROOM_404],
     ],
   },
 ];

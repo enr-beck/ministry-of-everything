@@ -98,6 +98,9 @@ export function makeShift(code) {
   const fires = [fire(), fire()];
 
   for (const c of cases) c.story = below(3);
+  /* The same for the whole shift. It is part of each case because the rules only get to see that. */
+  const day = pick(R.DAYS);
+  for (const c of cases) c.day = day;
   const stools = byKey(R.HATS, shuffle([0, 1, 2, 3]));
   const quirks = {
     /* For each stamp the cursed word on it, and the order in which the stamps lie there */

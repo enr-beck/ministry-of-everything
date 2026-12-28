@@ -27,6 +27,7 @@ export function makeExample(texts) {
     age: 212,
     signature: 'red',
     number: 460,
+    day: 'tuesday',
   };
   return {
     files,

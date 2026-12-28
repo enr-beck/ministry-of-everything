@@ -36,6 +36,16 @@ test('in a power cut the torch follows the pointer and the arrow keys', async ({
   await page.locator('#window').press('ArrowUp');
   expect(await torch(page)).toEqual([x - 20, y - 20]);
 
+  /* The calendar can be read with it, because some rules need the day */
+  const calendar = await page
+    .locator('#window svg')
+    .getByText(t.days[makeShift(code).cases[1].day], { exact: true })
+    .boundingBox();
+  await page.mouse.move(calendar.x + calendar.width / 2, calendar.y + calendar.height / 2);
+  const light = await page.locator('#torch-light').boundingBox();
+  expect(light.x).toBeLessThan(calendar.x);
+  expect(light.x + light.width).toBeGreaterThan(calendar.x + calendar.width);
+
   /* A complaint does not move the torch, the next case has light again */
   const right = solve(makeShift(code), 1);
   await stamp(page, { ...right, stamp: (right.stamp + 1) % 3 });

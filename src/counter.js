@@ -150,6 +150,7 @@ function draw() {
       : '';
   $('window').innerHTML = scene(apparentSpecies(), c.hat, c.item, texts.counter.scene, {
     mode,
+    day: texts.days[c.day],
     tell: inDisguise() ? shift.quirks.disguise.tell : '',
     marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
     torch: dark ? torch : undefined,
