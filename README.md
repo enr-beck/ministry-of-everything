@@ -44,7 +44,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 
 ## What is in it
 
-- Eighteen requests in nine pairs that are easy to mix up, with 54 stories. Applicants never name their request, you have to work it out
+- Eighteen requests in nine pairs that are easy to mix up, with 54 stories that fit anyone and one more for each kind of applicant, so a robot explains itself differently from a witch. Applicants never name their request, you have to work it out
 - A calendar at the counter, because some rules only apply on a Monday or a Friday
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - 48 applicants per language, two for every first letter except Q and X, each with three files whose names sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
@@ -91,6 +91,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
 | `src/rules.js` | Requests, themes (`MOTTOS`), circulars, faults, levels of difficulty and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
+| `src/stories.js` | Which story an applicant tells at the counter |
 | `src/lang/` | All texts, one file per language |
 | `src/desks.js` | Which desk has which tabs |
 | `src/counter.js`, `src/archive.js` | The counter, and all other desks |
