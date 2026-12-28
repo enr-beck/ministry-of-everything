@@ -3,7 +3,15 @@ import { DESKS, helperDesk, PLAYERS } from '../../src/desks.js';
 import { LANGUAGES } from '../../src/lang/index.js';
 import * as R from '../../src/rules.js';
 import { makeShift, solve } from '../../src/shift.js';
-import { expectToFit, openArchive, openCounter, openTab, readTables, stamp } from './helpers.js';
+import {
+  codeWith,
+  expectToFit,
+  openArchive,
+  openCounter,
+  openTab,
+  readTables,
+  stamp,
+} from './helpers.js';
 
 for (const language of Object.keys(LANGUAGES)) {
   test.describe(language, () => {
@@ -94,6 +102,13 @@ for (const language of Object.keys(LANGUAGES)) {
     });
   });
 }
+
+test('the calendar at the counter shows the day that the rules need', async ({ page }) => {
+  const request = R.REQUESTS.findIndex((r) => r.id === 'mondayAbolition');
+  const code = codeWith('de', (c) => c.request === request && c.day === 'monday');
+  await openCounter(page, { code });
+  await expect(page.locator('#window')).toContainText(LANGUAGES.de.days.monday);
+});
 
 test('three complaints end the shift and show the solution', async ({ page }) => {
   const code = await openCounter(page, { quirks: false });

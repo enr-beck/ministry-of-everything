@@ -5,10 +5,9 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 ## Suggested order
 
 1. [Power cut](#faults)
-2. [More requests](#requests)
-3. [Difficulty levels](#difficulty-levels)
-4. [Service certificate](#service-certificate)
-5. [Sounds](#sounds)
+2. [Difficulty levels](#difficulty-levels)
+3. [Service certificate](#service-certificate)
+4. [Sounds](#sounds)
 
 Everything else has no order yet.
 
@@ -27,17 +26,6 @@ Each one brings a quirk that does not exist in the game yet.
 - **The intern has tidied up** (*Der Praktikant hat sortiert*): for the rest of the shift all files are sorted by eye colour, so the counter has to look more closely.
 - **Lunch break** (*Mittagspause*): for 30 seconds one player has their mouth full and may only say "mhm" and "mm-mm". The other one has to ask the right questions.
 - **The boss walks by** (*Der Chef geht durch*): for ten seconds both have to look busy. Keep typing, but do not stamp anything.
-
-## Requests
-
-There are twelve so far, and after a few rounds players know them. More are needed, for example:
-
-**Abolition of Mondays** (*Antrag auf Abschaffung des Montags*)
-
-1. It is Monday: Room 404
-2. Wears a flower crown: Approved
-3. Robot (does not notice the difference): Rejected
-4. Everyone else: Approved, valid from Tuesday
 
 ## Circulars
 

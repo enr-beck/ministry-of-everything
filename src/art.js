@@ -83,10 +83,14 @@ const figure = (species, hat, details) => {
   const hats = species === 'troll' ? besideEachOther([HAT_ART[hat], HAT_ART[hat]]) : HAT_ART[hat];
   return (typeof head === 'function' ? head(details) : head) + hats;
 };
+/* A calendar on the wall. Some rules depend on the day. */
+const calendar = (day) =>
+  `<rect x="318" y="46" width="36" height="46" rx="3" fill="#fffaf2" stroke="#74291f" stroke-width="3"/><path d="M318 46H354V58H318Z" fill="#b3182b"/><path d="M327 41V51M345 41V51" stroke="${D}" stroke-width="3"/><text x="336" y="80" font-size="14" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">${day}</text>`;
 /* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool
+   day: the word on the calendar, without it there is none
    tell: the wrong detail of a disguised shapeshifter, marks: one for each head of the troll */
-export const scene = (species, hat, item, label, { mode = '', ...details } = {}) =>
-  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}</svg>`;
+export const scene = (species, hat, item, label, { mode = '', day = '', ...details } = {}) =>
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}</svg>`;
 export const faxMachine = (lamp, symbol, label) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {

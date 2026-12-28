@@ -38,7 +38,7 @@ function drawCounter(example) {
   const t = texts.counter;
   const helper = texts.desks.archive;
   $('speech').textContent = t.quote(texts.requests[R.REQUESTS[c.request].id].stories[c.story]);
-  $('window').innerHTML = scene(c.species, c.hat, c.item, t.scene);
+  $('window').innerHTML = scene(c.species, c.hat, c.item, t.scene, { day: texts.days[c.day] });
   const values = {
     request: t.requestAnswer,
     name: c.name,
