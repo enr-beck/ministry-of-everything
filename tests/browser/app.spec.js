@@ -4,8 +4,8 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { expect, test as base } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.js';
-import { newCode } from '../../src/shift.js';
-import { expectToFit, openArchive, openTab } from './helpers.js';
+import { newCode, SHIFT_VERSION } from '../../src/shift.js';
+import { codeFromVersion, expectToFit, openArchive, openTab } from './helpers.js';
 
 const DIST = path.join(import.meta.dirname, '../../dist');
 const TYPES = {
@@ -135,6 +135,28 @@ test('points out a new version, but reloads only after the shift', async ({
   await expect(page.locator('#start')).toBeVisible();
   await expect(page.locator('#version')).toContainText('Version newe.');
   await expect(notice).toBeHidden();
+});
+
+test('notices a code from another version and offers to reload', async ({ page, server }) => {
+  await page.goto(server.url);
+  await waitForWorker(page);
+  const { olderCode, newerCode } = LANGUAGES.de.start;
+  const error = page.locator('#code-error');
+  const enter = async (code) => {
+    await page.locator('#code').fill(code);
+    await page.locator('#archive-form button').click();
+  };
+  await enter(codeFromVersion(SHIFT_VERSION - 1));
+  await expect(error).toHaveText(olderCode);
+  await expect(page.locator('#update')).toBeHidden();
+  await enter(codeFromVersion(SHIFT_VERSION + 1));
+  await expect(error).toHaveText(newerCode);
+  await expectToFit(page);
+  await page.locator('#reload').click();
+  await expect(error).toHaveText('');
+  await expect(page.locator('#update')).toBeHidden();
+  await enter(newCode('de'));
+  await expect(page.locator('#folder')).toBeVisible();
 });
 
 test('has a manifest in the chosen language', async ({ page, server }) => {

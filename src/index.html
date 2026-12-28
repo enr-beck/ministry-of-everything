@@ -66,19 +66,16 @@
                 <label><input type="radio" name="players" id="players4" value="4" />4</label>
               </div>
             </fieldset>
+            <fieldset>
+              <legend data-t="start.level"></legend>
+              <div class="choice levels" id="levels"></div>
+            </fieldset>
             <div class="choice">
               <label
-                ><input type="radio" name="minutes" id="minutes10" value="10" checked /><span
+                ><input type="checkbox" id="with-clock" checked /><span
                   data-t="start.withClock"
                 ></span
               ></label>
-              <label
-                ><input type="radio" name="minutes" id="minutes0" value="0" /><span
-                  data-t="start.noClock"
-                ></span
-              ></label>
-            </div>
-            <div class="choice">
               <label
                 ><input type="checkbox" id="with-quirks" checked /><span
                   data-t="start.quirks"
@@ -94,7 +91,7 @@
             <input
               type="text"
               id="code"
-              maxlength="5"
+              maxlength="6"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"

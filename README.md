@@ -14,20 +14,26 @@ This is an early prototype. It is available in English and German and starts in 
 
 Open the link on every device, no account needed.
 
-1. One person takes the counter, sets the number of players and reads out the five-letter shift code.
+1. One person takes the counter, sets the number of players and the difficulty and reads out the six-letter shift code.
 2. The others enter the code. With three or four players, everyone then chooses a desk.
-3. For each applicant, find the right stamp, fee and paper colour. Five cases in ten minutes, and three complaints end the shift.
+3. For each applicant, find the right stamp, fee and paper colour. Three complaints end the shift.
 
 The page [How to play](https://enr-beck.github.io/ministry-of-everything/how-to-play/) explains all of this with a complete example case.
 
-For a first round, turn off the clock and the quirks on the start screen.
+| Difficulty | Cases | Time | Faults |
+|---|---|---|---|
+| Internship | 5 | 10 minutes | none |
+| Clerk | 5 | 10 minutes | from the second case on |
+| Head of office | 6 | 8 minutes | from the second case on, two power cuts |
+
+For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
 The game can be installed as an app and then also runs without a network, except for your voice chat:
 
 - **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
 - **iPhone and iPad:** in Safari "Share", then "Add to Home Screen"
 
-Everyone needs the same version. It is shown at the bottom of the start screen. When a new version is published, a yellow notice appears on every open device within a few minutes. During a shift it only asks you to finish first, on the start screen and after a shift it has a button to reload.
+Everyone needs the same version. It is shown at the bottom of the start screen. If the cases of two devices would not match, the game says so when the code is entered, and which of the two has to reload. When a new version is published, a yellow notice appears on every open device within a few minutes. During a shift it only asks you to finish first, on the start screen and after a shift it has a button to reload.
 
 | Desk | Two players | Three players | Four players |
 |---|---|---|---|
@@ -43,6 +49,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - Files with names that sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
 - Circulars that change the rules in the middle of the shift
+- Three levels of difficulty, from an internship to head of office
 - Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
 - New fees, files, paper colours and codes in every shift
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
@@ -53,7 +60,9 @@ Possible changes that are not in the game yet are collected in the [backlog](pla
 
 The devices are not connected. All of them compute the same shift from the code. That means all need the same version of the page.
 
-A code consists of three random letters, one for the language and the number of players, and a check letter. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
+A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
+
+The version in the code is `SHIFT_VERSION` in `src/shift.js`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build.
 
 ## Development
 
@@ -79,7 +88,7 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 |---|---|
 | `src/index.html` | The game |
 | `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
-| `src/rules.js` | Requests, circulars, faults and all other rules, without any text |
+| `src/rules.js` | Requests, circulars, faults, levels of difficulty and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
 | `src/desks.js` | Which desk has which tabs |

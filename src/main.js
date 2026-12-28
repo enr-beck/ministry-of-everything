@@ -4,12 +4,24 @@ import { fillColourMenu } from './colours.js';
 import { newCounter, openCounter } from './counter.js';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.js';
 import { startServiceWorker, version } from './pwa.js';
+import { LEVELS } from './rules.js';
 import { $, leave, savedState, state } from './session.js';
-import { newCode, readCode } from './shift.js';
+import { compareVersion, newCode } from './shift.js';
+
+function drawLevels() {
+  const chosen = document.querySelector('[name=level]:checked')?.value ?? 'clerk';
+  $('levels').innerHTML = Object.entries(LEVELS)
+    .map(([k, { cases, minutes }]) => {
+      const { name, text } = texts.start.levels[k];
+      return `<label><input type="radio" name="level" id="level-${k}" value="${k}" ${k === chosen ? 'checked' : ''}><span><b>${name}</b><br>${text(cases, minutes)}</span></label>`;
+    })
+    .join('');
+}
 
 function drawStart() {
   $('language').value = language;
   fillColourMenu($('colours'), texts.colours);
+  drawLevels();
   $('code-error').textContent = '';
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
@@ -20,17 +32,22 @@ fillLanguageMenu($('language'), drawStart);
 $('counter-form').onsubmit = (e) => {
   e.preventDefault();
   const data = new FormData(e.target);
-  const minutes = Number(data.get('minutes'));
-  const code = newCode(language, Number(data.get('players')));
-  openCounter(newCounter(code, minutes, $('with-quirks').checked));
+  const code = newCode(language, Number(data.get('players')), data.get('level'));
+  openCounter(newCounter(code, $('with-clock').checked, $('with-quirks').checked));
 };
 
 $('archive-form').onsubmit = (e) => {
   e.preventDefault();
   const code = $('code').value.toUpperCase().trim();
-  const valid = readCode(code) !== undefined;
-  $('code-error').textContent = valid ? '' : texts.start.badCode;
-  if (!valid) return;
+  const compared = compareVersion(code);
+  const errors = { '-1': texts.start.olderCode, 0: '', 1: texts.start.newerCode };
+  $('code-error').textContent = errors[compared] ?? texts.start.badCode;
+  if (compared === 1) {
+    /* The notice at the top has the button to reload */
+    $('update').hidden = false;
+    scrollTo(0, 0);
+  }
+  if (compared !== 0) return;
   $('code').value = '';
   openArchive({ role: 'archive', code, desk: null, tab: 'steps', opened: [] });
 };

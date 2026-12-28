@@ -9,7 +9,14 @@ import { $, enter, save, shift, state } from './session.js';
 import { readCode } from './shift.js';
 
 const players = () => readCode(state.code).players;
-const desks = () => DESKS[players()];
+/* Without faults nobody needs the tab about them */
+const desks = () =>
+  Object.fromEntries(
+    Object.entries(DESKS[players()]).map(([desk, tabs]) => [
+      desk,
+      tabs.filter((tab) => tab !== 'fax' || Object.keys(shift.faults).length),
+    ]),
+  );
 
 export function openArchive(newState) {
   enter(newState);

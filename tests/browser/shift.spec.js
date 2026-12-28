@@ -41,9 +41,11 @@ for (const language of Object.keys(LANGUAGES)) {
         const papers = Object.fromEntries((await readTables(pageWith.papers, 'papers'))[0]);
         const [fax] = await readTables(pageWith.fax, 'fax');
 
-        for (let i = 0; i < R.CASES; i++) {
+        for (let i = 0; i < shift.cases.length; i++) {
           const c = shift.cases[i];
-          await expect(page.locator('#case-number')).toHaveText(t.bar.caseOf(i + 1, R.CASES));
+          await expect(page.locator('#case-number')).toHaveText(
+            t.bar.caseOf(i + 1, shift.cases.length),
+          );
 
           const fault = shift.faults[i];
           await expect(page.locator('#torch-light')).toHaveCount(fault?.id === 'powerCut' ? 1 : 0);
@@ -86,10 +88,29 @@ for (const language of Object.keys(LANGUAGES)) {
           await stamp(page, result);
         }
         await expect(page.locator('#end')).toContainText(t.end.title.done);
-        await expect(page.locator('.review > li')).toHaveCount(R.CASES);
-        await expect(page.locator('.review').getByText(t.end.noMistakes)).toHaveCount(R.CASES);
+        await expect(page.locator('.review > li')).toHaveCount(shift.cases.length);
+        await expect(page.locator('.review').getByText(t.end.noMistakes)).toHaveCount(
+          shift.cases.length,
+        );
         await expectToFit(page);
       });
+
+    test('an internship has no faults', async ({ page, context }) => {
+      const t = LANGUAGES[language];
+      const code = await openCounter(page, { level: 'internship', quirks: false });
+      const shift = makeShift(code);
+      const archive = await context.newPage();
+      await openArchive(archive, code);
+      await expect(archive.locator('[data-tab=circulars]')).toBeVisible();
+      await expect(archive.locator('[data-tab=fax]')).toHaveCount(0);
+      for (let i = 0; i < shift.cases.length; i++) {
+        await expect(page.locator('#case-number')).toHaveText(t.bar.caseOf(i + 1, 5));
+        await expect(page.locator('#fire')).toBeHidden();
+        await expect(page.locator('#fault')).toBeHidden();
+        await stamp(page, solve(shift, i));
+      }
+      await expect(page.locator('#end')).toContainText(t.end.title.done);
+    });
 
     test('everything fits', async ({ page, context }) => {
       const code = await openCounter(page, { clock: false });
@@ -128,6 +149,22 @@ test('three complaints end the shift and show the solution', async ({ page }) =>
   await expect(page.locator('#end')).toContainText(LANGUAGES.de.stamps[right.stamp]);
   await page.locator('#home').click();
   await expect(page.locator('#start')).toBeVisible();
+});
+
+test('the head of office has more cases and less time, also in the next shift', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await openCounter(page, { level: 'headOfOffice', quirks: false });
+  await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
+  await page.clock.fastForward('07:50');
+  await expect(page.locator('#end')).toBeHidden();
+  await page.clock.fastForward('00:11');
+  await expect(page.locator('#end')).toContainText(LANGUAGES.de.end.title.time);
+  await page.locator('#again').click();
+  await page.locator('#next').click();
+  await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
+  await expect(page.locator('#clock')).toHaveText('8:00');
 });
 
 test('the review shows time, mistakes and the right answer of each case', async ({ page }) => {

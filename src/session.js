@@ -24,6 +24,7 @@ export function save() {
   } catch {}
 }
 
+/* Forgets a shift from another version, because this one would compute different cases */
 export function savedState() {
   try {
     const saved = JSON.parse(storage().getItem(KEY));
