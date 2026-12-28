@@ -180,6 +180,12 @@ export default {
           'Die beiden Köpfe widersprechen sich bei Alter und Unterschrift. Das Archiv weiß, woran man den ehrlichen erkennt.',
         shapeshifter:
           'Gibt sich als Vampir oder Hexe aus und macht sogar deren Macke nach. Nur ein Detail stimmt nicht. Wer es übersieht, verlangt die falsche Gebühr.',
+        medusa:
+          'Man darf sie nur im Spiegel ansehen, deshalb ist das ganze Formular in Spiegelschrift. Lest langsam, ein b sieht aus wie ein d.',
+        mermaid:
+          'Sitzt in einer undichten Badewanne. Ist sie nach 60 Sekunden leer, wird erst nachgefüllt und dann gestempelt. Das Archiv weiß, welches Wasser hineingehört.',
+        werewolf:
+          'Will je nach Mondphase einen Knochen, eine Bürste oder einen Ball. Bekommt er 45 Sekunden lang nichts oder das Falsche, frisst er das Formular.',
       },
       fax: 'Zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
       powerCut:
@@ -357,6 +363,35 @@ export default {
         monocle: 'Monokel',
       },
     },
+    medusa: {
+      title: 'Alles in Spiegelschrift',
+      text: 'Direkt hinsehen wäre ungesund, deshalb gibt es alles nur im Spiegel. Lies von rechts nach links und buchstabier den Namen besonders langsam.',
+    },
+    mermaid: {
+      title: 'Die Wanne ist leer in',
+      text: (who) =>
+        `Sie ist undicht. Beschreib ${who.toThe}, was darin schwimmt. Dort steht, mit welchem Wasser du nachfüllst.`,
+      emptyTitle: 'Die Wanne ist leer',
+      emptyText: (who) =>
+        `Auf dem Trockenen wird nicht gestempelt. Beschreib ${who.toThe}, was in der Wanne liegt, und füll das richtige Wasser nach.`,
+      waters: ['Meerwasser', 'Regenwasser', 'Sprudelwasser', 'Leitungswasser'],
+      fits: (water) =>
+        `${water} ist genau richtig. Die Wanne ist wieder voll, aber immer noch undicht.`,
+      wrong: (water) => `${water}? Davon bekommt sie Schuppen. Alles wieder raus.`,
+      lost: ' 10 Sekunden verloren.',
+    },
+    werewolf: {
+      title: 'Er frisst das Formular in',
+      text: (who) =>
+        `Es sei denn, er bekommt das Richtige. Das hängt vom Mond im Fenster über der Tür ab. Beschreib ihn ${who.toThe}.`,
+      treats: ['Knochen', 'Bürste', 'Ball'],
+      fits: (treat) => `${treat} war richtig. Er wedelt.`,
+      wrong: (treat) => `${treat} war falsch.`,
+      calmTitle: 'Er ist jetzt ganz brav',
+      eatenTitle: 'Er hat das Formular gefressen',
+      eatenText: 'Lass ein neues ausfüllen. Hungrig ist er danach immer noch.',
+      refill: 'Neues Formular',
+    },
   },
   end: {
     stamp: { done: 'Feierabend', time: 'Amt geschlossen', complaints: 'Dienstaufsicht' },
@@ -380,6 +415,8 @@ export default {
       answer: (parts) => `Falsch gestempelt: ${parts}`,
       grips: 'Falsche Handgriffe am Faxgerät',
       stool: (stool) => `Falscher Hocker: ${stool}`,
+      water: (water) => `Falsches Wasser: ${water}`,
+      treat: (treat) => `Formular gefressen, falsch war: ${treat}`,
       ashes: 'Zu Asche zerfallen',
     },
     noMistakes: 'Keine Fehler.',
@@ -515,6 +552,26 @@ export default {
       alien: 'Alien: Wörterbuch der Zahlen',
       alienText: 'Eine Ziffer ist herausgerissen. Passt kein Zeichen, ist es die.',
       alienHead: ['Zeichen', 'Ziffer'],
+      mermaid: 'Nixe: das richtige Wasser',
+      mermaidText:
+        'Die Wanne ist nach 60 Sekunden leer, auch nach dem Nachfüllen. Frag, was darin schwimmt.',
+      mermaidHead: ['In der Wanne', 'Wasser'],
+      floats: {
+        duck: 'Gummiente',
+        boat: 'Papierschiffchen',
+        bottle: 'Flaschenpost',
+        lily: 'Seerose',
+      },
+      werewolf: 'Werwolf: der Mond entscheidet',
+      werewolfText:
+        'Nach 45 Sekunden frisst er das Formular, beim falschen Gegenstand sofort. Frag, wie der Mond im Fenster über der Tür aussieht. Er bleibt die ganze Schicht gleich.',
+      werewolfHead: ['Mond', 'Er will'],
+      moons: {
+        new: 'Neumond, ganz dunkel',
+        waxing: 'Zunehmend, rechte Hälfte hell',
+        full: 'Vollmond, ganz hell',
+        waning: 'Abnehmend, linke Hälfte hell',
+      },
       troll: 'Troll: der ehrliche Kopf',
       trollText:
         'Alter und Unterschrift gibt es doppelt, aber nur ein Kopf ist ehrlich. Lass dir beide beschreiben und geh die Liste von oben nach unten durch. Wer das erste Merkmal hat, das vorkommt, sagt die Wahrheit.',
@@ -525,6 +582,9 @@ export default {
       dragon: 'Drache: Löcher im Formular',
       dragonText:
         'Lass dir vom Namen jeden Buchstaben und jedes Loch ansagen. Ein Loch ist genau ein Buchstabe. Es passt immer nur eine Akte.',
+      medusa: 'Medusa: Spiegelschrift',
+      medusaText:
+        'Das ganze Formular ist spiegelverkehrt. Lass dir den Namen buchstabieren und frag bei b und d, p und q lieber noch einmal nach.',
       robot: 'Roboter: nur Ja und Nein',
       robotText:
         'Der Schalter darf drei Fragen stellen, zu Alter, Unterschrift und Wartenummer. Drei reichen immer, wenn ihr vorher klärt, worauf es ankommt.',
@@ -561,6 +621,9 @@ export default {
       'Gestaltwandler',
       'Grau und glatt wie Knete, oder ein Vampir oder eine Hexe mit einem falschen Merkmal',
     ],
+    medusa: ['Medusa', 'Schlangen statt Haare, nur im Spiegel zu sehen'],
+    mermaid: ['Nixe', 'Sitzt mit Fischschwanz in einer Badewanne'],
+    werewolf: ['Werwolf', 'Braunes Fell, spitze Ohren, Schnauze'],
   },
   hats: { none: 'ohne', topHat: 'Zylinder', hardHat: 'Bauhelm', flowers: 'Blumenkranz' },
   items: { umbrella: 'Regenschirm', chicken: 'Huhn', suitcase: 'Koffer', plant: 'Topfpflanze' },

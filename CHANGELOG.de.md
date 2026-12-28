@@ -2,6 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.16] - 2026-12-28 22:36 UTC - Medusa, Nixe und Werwolf
+
+### Neu
+
+- Medusa darf man nur im Spiegel ansehen, deshalb ist das ganze Formular in Spiegelschrift.
+- Die Nixe sitzt in einer undichten Badewanne. Der Schalter muss nachfüllen, und das Archiv kennt das richtige Wasser.
+- Der Werwolf frisst das Formular, wenn er nicht bekommt, was der Mond verlangt. Ein kleines Fenster über der Tür zeigt die Mondphase.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.15] - 2026-12-28 22:22 UTC - Neue Gesichter am Schalter
 
 ### Neu

@@ -140,6 +140,9 @@ function drawTrouble() {
     troll: ['none', 'umbrella', { marks: ['noseRing', 'eyePatch'] }],
     /* As a witch with the wrong nose */
     shapeshifter: ['flowers', 'chicken', { tell: 'nose' }, 'witch'],
+    medusa: ['none', 'suitcase'],
+    mermaid: ['flowers', 'umbrella', { float: 'duck' }],
+    werewolf: ['none', 'chicken', { moon: 'full' }],
   };
   const beings = R.SPECIES.map((k) => {
     const [name] = texts.species[k];

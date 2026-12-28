@@ -96,7 +96,7 @@ const PAGES = {
   },
   quirks() {
     const t = texts.archive.quirks;
-    const { stools, curse, digits, missingDigit, honesty } = shift.quirks;
+    const { stools, curse, digits, missingDigit, honesty, waters, treats } = shift.quirks;
     const stoolRows = R.HATS.map((k) => [
       k === 'none' ? t.bald : texts.hats[k],
       bold(texts.quirks.dwarf.stools[stools[k]]),
@@ -111,6 +111,14 @@ const PAGES = {
         `<span class="signs">${signArt(sign, texts.quirks.alien.sign)}</span>`,
         bold(digit),
       ]);
+    const waterRows = R.FLOATS.map((k) => [
+      t.floats[k],
+      bold(texts.quirks.mermaid.waters[waters[k]]),
+    ]);
+    const treatRows = R.MOONS.map((k) => [
+      t.moons[k],
+      bold(texts.quirks.werewolf.treats[treats[k]]),
+    ]);
     const realRows = Object.keys(R.DISGUISES).map((k) => [
       bold(texts.species[k][0]),
       texts.species[k][1],
@@ -120,9 +128,12 @@ const PAGES = {
       `<h2>${t.dwarf}</h2><p>${t.dwarfText}</p>${table(t.dwarfHead, stoolRows)}` +
       `<h2>${t.witch}</h2>${table(t.witchHead, curseRows)}<p>${t.witchText}</p>` +
       `<h2>${t.alien}</h2><p>${t.alienText}</p>${table(t.alienHead, signRows)}` +
+      `<h2>${t.mermaid}</h2><p>${t.mermaidText}</p>${table(t.mermaidHead, waterRows)}` +
+      `<h2>${t.werewolf}</h2><p>${t.werewolfText}</p>${table(t.werewolfHead, treatRows)}` +
       `<h2>${t.troll}</h2><p>${t.trollText}</p>${list(honesty.map((mark) => texts.quirks.troll.marks[mark]))}` +
       `<h2>${t.shapeshifter}</h2><p>${t.shapeshifterText}</p>${table(t.shapeshifterHead, realRows)}` +
       `<h2>${t.dragon}</h2><p>${t.dragonText}</p>` +
+      `<h2>${t.medusa}</h2><p>${t.medusaText}</p>` +
       `<h2>${t.robot}</h2><p>${t.robotText}</p>` +
       `<h2>${t.ghost}</h2><p>${t.ghostText}</p>` +
       `<h2>${t.vampire}</h2><p>${t.vampireText}</p>`

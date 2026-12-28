@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 2;
+export const SHIFT_VERSION = 3;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -110,7 +110,7 @@ export function makeShift(code) {
   files.sort((a, b) => a.name.localeCompare(b.name, locale));
 
   const byKey = (keys, values) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
-  const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 1, 2, 2, 2, 3, below(4)]));
+  const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, below(4)]));
   const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
   const circularIds = shuffle([...R.CIRCULARS.keys()]).slice(0, 2);
   const words = shuffle(passwords);
@@ -186,6 +186,13 @@ export function makeShift(code) {
   shuffle(faults).forEach((id, i) => {
     shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop() } : { id };
   });
+
+  /* What floats in the mermaid's bathtub, and which water belongs to it */
+  quirks.float = pick(R.FLOATS);
+  quirks.waters = byKey(R.FLOATS, shuffle([0, 1, 2, 3]));
+  /* What calms the werewolf in each phase of the moon */
+  shift.moon = pick(R.MOONS);
+  quirks.treats = byKey(R.MOONS, shuffle([0, 1, 2, below(3)]));
   return shift;
 }
 

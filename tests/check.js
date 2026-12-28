@@ -92,13 +92,21 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   );
   const words = languages.map((k) => {
     const { stamps, papers, grips, quirks } = LANGUAGES[k];
-    return { stamps, papers, grips, curses: quirks.witch.words, stools: quirks.dwarf.stools };
+    return {
+      stamps,
+      papers,
+      grips,
+      curses: quirks.witch.words,
+      stools: quirks.dwarf.stools,
+      waters: quirks.mermaid.waters,
+      treats: quirks.werewolf.treats,
+    };
   });
   const shared = JSON.stringify({ shifts, words, DESKS, FEES: R.FEES, CIRCULARS: R.CIRCULARS });
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'd6bc712022bc',
+    '4613c60a9781',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -128,6 +136,10 @@ for (const k of languages) {
   for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
   assert.equal(t.grips.length, R.GRIPS);
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
+  assert.equal(t.quirks.mermaid.waters.length, R.WATERS);
+  assert.equal(t.quirks.werewolf.treats.length, R.TREATS);
+  assert.deepEqual(Object.keys(t.archive.quirks.floats), R.FLOATS);
+  assert.deepEqual(Object.keys(t.archive.quirks.moons), R.MOONS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.start.levels), levels);
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
@@ -285,6 +297,8 @@ const faultHits = Object.fromEntries(
   levels.map((k) => [k, Object.fromEntries(R.LEVELS[k].faults.map((id) => [id, new Set()]))]),
 );
 const dayHits = new Set();
+const moonHits = new Set();
+const floatHits = new Set();
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
@@ -300,6 +314,11 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.quirks.digits).size, 10);
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
+  moonHits.add(shift.moon);
+  floatHits.add(shift.quirks.float);
+  /* Every kind of water belongs to one float, and each treat is right in at least one phase of the moon */
+  assert.equal(new Set(R.FLOATS.map((k) => shift.quirks.waters[k])).size, R.WATERS);
+  assert.equal(new Set(R.MOONS.map((k) => shift.quirks.treats[k])).size, R.TREATS);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
   assert.deepEqual(
     Object.keys(shift.faults).map(Number),
@@ -353,6 +372,8 @@ for (const [level, faults] of Object.entries(faultHits))
       `${level}, ${id}: never comes in some cases`,
     );
 assert.equal(dayHits.size, R.DAYS.length);
+assert.equal(moonHits.size, R.MOONS.length);
+assert.equal(floatHits.size, R.FLOATS.length);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(

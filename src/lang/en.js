@@ -176,6 +176,12 @@ export default {
           'The two heads contradict each other about age and signature. The archive knows how to recognise the honest one.',
         shapeshifter:
           'Pretends to be a vampire or a witch and even copies their quirk. Only one detail is wrong. Whoever misses it charges the wrong fee.',
+        medusa:
+          'May only be looked at in a mirror, so the whole form is in mirror writing. Read slowly, a b looks like a d.',
+        mermaid:
+          'Sits in a leaking bathtub. If it is empty after 60 seconds, you have to refill it before you can stamp. The archive knows which water belongs in it.',
+        werewolf:
+          'Wants a bone, a brush or a ball, depending on the phase of the moon. If they get nothing for 45 seconds, or the wrong thing, they eat the form.',
       },
       fax: 'Twice in every shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
       powerCut:
@@ -351,6 +357,34 @@ export default {
         monocle: 'Monocle',
       },
     },
+    medusa: {
+      title: 'Everything in mirror writing',
+      text: 'Looking straight at them would be unhealthy, so you only get a reflection. Read from right to left, and spell the name very slowly.',
+    },
+    mermaid: {
+      title: 'The bathtub is empty in',
+      text: (who) =>
+        `It is leaking. Tell ${who.toThe} what is floating in it, and you will hear which water to refill it with.`,
+      emptyTitle: 'The bathtub is empty',
+      emptyText: (who) =>
+        `No stamping on dry land. Tell ${who.toThe} what is lying in the bathtub, and refill it with the right water.`,
+      waters: ['Sea water', 'Rainwater', 'Sparkling water', 'Tap water'],
+      fits: (water) => `${water} is just right. The bathtub is full again, but still leaking.`,
+      wrong: (water) => `${water}? That gives them scales in all the wrong places. Out it goes.`,
+      lost: ' 10 seconds lost.',
+    },
+    werewolf: {
+      title: 'They will eat the form in',
+      text: (who) =>
+        `Unless they get the right thing. That depends on the moon in the window above the door. Describe it to ${who.toThe}.`,
+      treats: ['Bone', 'Brush', 'Ball'],
+      fits: (treat) => `${treat}: that was right. Their tail is wagging.`,
+      wrong: (treat) => `${treat}: that was wrong.`,
+      calmTitle: 'Such a good werewolf',
+      eatenTitle: 'They have eaten the form',
+      eatenText: 'Have a new one filled in. They will still be hungry afterwards.',
+      refill: 'New form',
+    },
   },
   end: {
     stamp: { done: 'Closing time', time: 'Office closed', complaints: 'Under review' },
@@ -374,6 +408,8 @@ export default {
       answer: (parts) => `Stamped wrong: ${parts}`,
       grips: 'Wrong steps at the fax machine',
       stool: (stool) => `Wrong stool: ${stool}`,
+      water: (water) => `Wrong water: ${water}`,
+      treat: (treat) => `Form eaten, the wrong thing was: ${treat}`,
       ashes: 'Crumbled to ashes',
     },
     noMistakes: 'No mistakes.',
@@ -508,6 +544,26 @@ export default {
       alien: 'Alien: dictionary of digits',
       alienText: 'One digit has been torn out. If no sign fits, it is that one.',
       alienHead: ['Sign', 'Digit'],
+      mermaid: 'Mermaid: the right water',
+      mermaidText:
+        'The bathtub is empty after 60 seconds, and again after every refill. Ask what is floating in it.',
+      mermaidHead: ['In the bathtub', 'Water'],
+      floats: {
+        duck: 'Rubber duck',
+        boat: 'Paper boat',
+        bottle: 'Message in a bottle',
+        lily: 'Water lily',
+      },
+      werewolf: 'Werewolf: the moon decides',
+      werewolfText:
+        'They eat the form after 45 seconds, or right away if they get the wrong thing. Ask what the moon in the window above the door looks like. It stays the same for the whole shift.',
+      werewolfHead: ['Moon', 'They want'],
+      moons: {
+        new: 'New moon, all dark',
+        waxing: 'Waxing, right half bright',
+        full: 'Full moon, all bright',
+        waning: 'Waning, left half bright',
+      },
       troll: 'Troll: the honest head',
       trollText:
         'There are two answers for age and signature, but only one head is honest. Have both described to you and go through the list from top to bottom. Whoever has the first feature that comes up is telling the truth.',
@@ -518,6 +574,9 @@ export default {
       dragon: 'Dragon: holes in the form',
       dragonText:
         'Have every letter and every hole of the name read out to you. A hole is exactly one letter. Only one file ever fits.',
+      medusa: 'Medusa: mirror writing',
+      medusaText:
+        'The whole form is reversed. Have the name spelt out, and better ask again about b and d, p and q.',
       robot: 'Robot: only yes or no',
       robotText:
         'The counter may ask three questions, about age, signature and queue number. Three are always enough if you agree first on what matters.',
@@ -554,6 +613,9 @@ export default {
       'Shapeshifter',
       'Grey and smooth like putty, or a vampire or a witch with one wrong feature',
     ],
+    medusa: ['Medusa', 'Snakes instead of hair, only seen in a mirror'],
+    mermaid: ['Mermaid', 'Sits in a bathtub, with a fish tail'],
+    werewolf: ['Werewolf', 'Brown fur, pointed ears, snout'],
   },
   hats: { none: 'none', topHat: 'Top hat', hardHat: 'Hard hat', flowers: 'Flower crown' },
   items: { umbrella: 'Umbrella', chicken: 'Chicken', suitcase: 'Suitcase', plant: 'Potted plant' },

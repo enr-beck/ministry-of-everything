@@ -9,14 +9,6 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 
 Everything else has no order yet.
 
-## Applicants
-
-Each one brings a quirk that does not exist in the game yet.
-
-- **Medusa** (*Medusa*): may only be looked at in a mirror, so the whole form is in mirror writing.
-- **Mermaid** (*Nixe*): sits in a leaking bathtub. The counter has to refill it, and the archive knows the right kind of water.
-- **Werewolf** (*Werwolf*): needs a bone, a brush or a ball depending on the phase of the moon, or else eats the form.
-
 ## Stories and requests per applicant
 
 So far the stories do not depend on the applicant, so even a robot may want to park a coffin. Every applicant could get stories of their own for the existing requests, or requests that only they make. That gives more variety once players know all requests.

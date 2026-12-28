@@ -30,6 +30,9 @@ const besideEachOther = (heads) =>
   heads
     .map((head, i) => `<g transform="translate(${[-8, 88][i]} 52) scale(.72)">${head}</g>`)
     .join('');
+/* One of Medusa's snakes, with the place of its head */
+const snake = (path, x, y) =>
+  `<path d="${path}" stroke="${D}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#3f8f45" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#59b05f" stroke="${D}" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 1}" r="1.8" fill="${D}"/><circle cx="${x + 3}" cy="${y - 1}" r="1.8" fill="${D}"/>`;
 /* All heads start at y = 78, only the dwarf is moved down. Functions get the details of scene(). */
 const HEADS = {
   vampire({ tell } = {}) {
@@ -52,6 +55,19 @@ const HEADS = {
   troll: ({ marks = [] } = {}) =>
     `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + (MARK_ART[marks[i]] ?? '')))}`,
   shapeshifter: `<path d="M76 262Q70 220 108 204T160 180T216 206T246 262Z" fill="#a9a3b5"/><path d="M196 194Q220 200 230 220T246 262H206Q216 220 196 194Z" fill="#878095"/><path d="M112 122Q112 78 160 78T208 122Q212 160 198 176T186 208Q178 214 176 196T140 194Q134 216 126 200T112 122Z" fill="#c3bdce"/><path d="M180 81Q208 92 208 122Q212 160 198 176T186 208Q190 150 180 81Z" fill="#a19aaf"/><circle cx="140" cy="128" r="15" fill="#fff" stroke="${D}" stroke-width="3"/><circle cx="141" cy="130" r="6" fill="${D}"/><ellipse cx="182" cy="124" rx="9" ry="6" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M182 119v10" stroke="${D}" stroke-width="3"/><path d="M138 166Q150 158 160 166T184 162" stroke="${D}" stroke-width="3" fill="none"/>`,
+  /* She stands behind a mirror frame, because nobody may look at her directly */
+  medusa: `<rect x="88" y="8" width="144" height="270" rx="66" fill="#d5ecf2" stroke="${D}" stroke-width="13"/><rect x="88" y="8" width="144" height="270" rx="66" fill="none" stroke="#dda50f" stroke-width="9"/><path d="M104 96L134 44M106 120L118 98" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M98 262Q100 194 160 194T222 262Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M148 176h24v24q-12 10-24 0Z" fill="#b98a4e"/>${snake('M128 120Q104 116 108 94T116 76', 116, 74)}${snake('M192 120Q216 116 212 94T204 76', 204, 74)}${snake('M124 140Q98 142 106 166', 106, 168)}${snake('M196 140Q222 142 214 166', 214, 168)}${snake('M144 92Q130 74 144 60', 144, 58)}${snake('M176 92Q190 74 176 60', 176, 58)}${snake('M128 156Q116 176 124 196', 124, 198)}${snake('M192 156Q204 176 196 196', 196, 198)}<path d="M122 120Q122 80 160 80T198 120Q198 172 160 188Q122 172 122 120Z" fill="#d9ab6c"/><path d="M178 83Q198 92 198 120Q198 172 160 188Q190 152 178 83Z" fill="#b98a4e"/><path d="M130 122Q143 112 154 124Q142 132 130 122ZM166 124Q178 112 190 122Q178 132 166 124Z" fill="#fff" stroke="${D}" stroke-width="2"/><circle cx="143" cy="122" r="4" fill="#23857c"/><circle cx="177" cy="122" r="4" fill="#23857c"/><path d="M128 110L152 114M192 110L168 114" stroke="${D}" stroke-width="4"/><path d="M160 130L155 148H164" stroke="${D}" stroke-width="2.5" fill="none"/><path d="M145 162Q160 156 175 162Q160 174 145 162Z" fill="#b3182b"/>`,
+  mermaid: ({ float } = {}) =>
+    `<path d="M104 214Q88 196 98 172Q74 172 66 148Q90 146 102 164Q108 144 130 140Q130 162 110 174Q108 194 122 208Z" fill="#23a08f" stroke="${D}" stroke-width="2"/><path d="M114 114Q96 170 110 216H210Q224 170 206 114Z" fill="#2c6fb5"/><path d="M116 216Q118 186 160 186T204 216Z" fill="#f0b795"/><path d="M118 118Q118 78 160 78T202 118Q202 170 160 188Q118 170 118 118Z" fill="#f8cdb2"/><path d="M180 81Q202 92 202 118Q202 170 160 188Q194 150 180 81Z" fill="#f0b795"/><path d="M112 132Q108 74 160 74T208 132Q198 98 164 96Q126 98 112 132Z" fill="#2c6fb5"/><g transform="translate(-60 46)"><path d="M176 98l5 9 10 1-7 7 2 10-10-5-9 5 2-10-8-7 11-1Z" fill="#ff8a5c" stroke="${D}" stroke-width="1.5"/></g><circle cx="142" cy="130" r="5" fill="${D}"/><circle cx="178" cy="132" r="5" fill="${D}"/><path d="M134 122l-6-4M186 124l6-4" stroke="${D}" stroke-width="3"/><path d="M148 158Q160 168 172 158" stroke="${D}" stroke-width="3" fill="none"/><ellipse cx="160" cy="212" rx="92" ry="9" fill="#8fd0ea"/>${FLOAT_ART[float] ?? ''}<path d="M62 210H258Q256 250 236 270H84Q64 250 62 210Z" fill="#fff" stroke="${D}" stroke-width="3"/><path d="M220 212H256Q254 250 236 268H204Q222 244 220 212Z" fill="#d3d9e6"/><rect x="56" y="204" width="208" height="11" rx="5" fill="#fff" stroke="${D}" stroke-width="3"/><g fill="#4aa8d8" stroke="${D}" stroke-width="1.5"><path d="M92 226q-7 11 0 13t0-13ZM142 232q-7 11 0 13t0-13ZM112 238q-5 9 0 10t0-10Z"/></g>`,
+  werewolf: ({ chewing } = {}) =>
+    `<path d="M74 262Q80 188 160 188T246 262Z" fill="#a33d2f"/><path d="M124 196L138 262M196 196L182 262M92 226H228" stroke="#74291f" stroke-width="7"/><path d="M118 130Q90 116 88 78Q118 84 134 104ZM202 130Q230 116 232 78Q202 84 186 104Z" fill="#7b5a3c" stroke="${D}" stroke-width="2"/><path d="M114 114Q100 104 98 90Q114 96 124 106ZM206 114Q220 104 222 90Q206 96 196 106Z" fill="#e0a48f"/><path d="M114 116Q114 78 160 78T206 116L220 142 206 146 214 168 196 168 194 190 176 184 160 200 144 184 126 190 124 168 106 168 114 146 100 142Z" fill="#94704d"/><path d="M182 81Q206 92 206 116L220 142 206 146 214 168 196 168 194 190 176 184 160 200Q198 152 182 81Z" fill="#7b5a3c"/><ellipse cx="160" cy="156" rx="30" ry="25" fill="#c9a57c"/><ellipse cx="160" cy="140" rx="12" ry="8" fill="${D}"/><g fill="#ffd22e" stroke="${D}" stroke-width="2"><ellipse cx="138" cy="122" rx="9" ry="7"/><ellipse cx="182" cy="122" rx="9" ry="7"/></g><circle cx="140" cy="122" r="3" fill="${D}"/><circle cx="180" cy="122" r="3" fill="${D}"/><path d="M124 108L150 116M196 108L170 116" stroke="${D}" stroke-width="5"/><path d="M160 148V158M136 160Q160 176 184 160" stroke="${D}" stroke-width="3" fill="none"/><path d="M142 164l4 12 6-9ZM178 164l-4 12-6-9Z" fill="#fff" stroke="${D}"/>${chewing ? `<path d="M132 168L186 164 194 202 182 196 174 208 162 198 150 210 142 200 130 204Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M142 178H180M144 187H182" stroke="#2134a6" stroke-width="3"/>` : ''}`,
+};
+/* What floats in the mermaid's bathtub */
+const FLOAT_ART = {
+  duck: `<path d="M196 192Q194 208 214 208Q234 208 232 188Q224 196 214 190Q218 172 204 172T194 186Z" fill="#ffd22e" stroke="${D}" stroke-width="2"/><path d="M193 180l-10 4 11 4Z" fill="#e8652c"/><circle cx="202" cy="180" r="2.5" fill="${D}"/>`,
+  boat: `<path d="M212 166L228 194H196Z" fill="#fff" stroke="${D}" stroke-width="2"/><path d="M186 190H238L226 208H198Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M212 166V190" stroke="${D}" stroke-width="2"/>`,
+  bottle: `<g transform="rotate(-24 212 192)"><path d="M190 182H218Q224 182 226 187H236V197H226Q224 202 218 202H190Q186 202 186 198V186Q186 182 190 182Z" fill="#a9dcae" stroke="${D}" stroke-width="2"/><rect x="192" y="187" width="22" height="10" fill="#fffaf2" stroke="${D}"/><rect x="235" y="188" width="7" height="8" fill="#a5642d"/></g>`,
+  lily: `<g transform="translate(0 -7)"><ellipse cx="212" cy="204" rx="27" ry="6" fill="#3f8f45" stroke="${D}" stroke-width="2"/><g fill="#f7b3cf" stroke="${D}" stroke-width="1.5"><path d="M212 202Q190 200 188 182Q204 184 212 202ZM212 202Q234 200 236 182Q220 184 212 202Z"/><path d="M212 202Q198 188 212 172Q226 188 212 202Z"/></g></g>`,
 };
 const HAT_ART = {
   none: '',
@@ -86,15 +102,31 @@ const figure = (species, hat, details) => {
 /* A calendar on the wall. Some rules depend on the day. */
 const calendar = (day) =>
   `<rect x="318" y="46" width="36" height="46" rx="3" fill="#fffaf2" stroke="#74291f" stroke-width="3"/><path d="M318 46H354V58H318Z" fill="#b3182b"/><path d="M327 41V51M345 41V51" stroke="${D}" stroke-width="3"/><text x="336" y="80" font-size="14" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">${day}</text>`;
+const MOON_ART = {
+  new: '',
+  waxing: `<path d="M55 35A13 13 0 0 1 55 61Z" fill="#fff3b8"/>`,
+  full: `<circle cx="55" cy="48" r="13" fill="#fff3b8"/><circle cx="50" cy="44" r="3" fill="#e6d48c"/><circle cx="59" cy="53" r="4" fill="#e6d48c"/>`,
+  waning: `<path d="M55 35A13 13 0 0 0 55 61Z" fill="#fff3b8"/>`,
+};
+/* The moon in a small window above the door */
+const moonWindow = (moon) =>
+  `<rect x="30" y="29" width="50" height="38" rx="3" fill="#1d2747" stroke="#74291f" stroke-width="3"/><circle cx="55" cy="48" r="13" fill="#33406b" stroke="#6d7cab"/>${MOON_ART[moon]}`;
 /* Everything is dark except where the torch points. The outlines are only just visible. */
 const darkness = ({ x, y }) =>
   `<mask id="torch"><rect width="360" height="290" fill="#fff"/><circle id="torch-light" cx="${x}" cy="${y}" r="42"/></mask><rect width="360" height="290" fill="#0c0a14" fill-opacity=".985" mask="url(#torch)"/>`;
 /* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool
-   day: the word on the calendar, without it there is none
+   day: the word on the calendar, moon: its phase, without them there is none
+   float: what is in the mermaid's bathtub, chewing: the werewolf has the form in its mouth
    tell: the wrong detail of a disguised shapeshifter, marks: one for each head of the troll
    torch: where it points during a power cut */
-export const scene = (species, hat, item, label, { mode = '', day = '', torch, ...details } = {}) =>
-  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
+export const scene = (
+  species,
+  hat,
+  item,
+  label,
+  { mode = '', day = '', moon = '', torch, ...details } = {},
+) =>
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
 export const faxMachine = (lamp, symbol, label) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {
