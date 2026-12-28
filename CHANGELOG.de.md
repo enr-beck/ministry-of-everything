@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.16] - 2026-12-28 22:36 UTC - Medusa, Nixe und Werwolf
+## [0.1.17] - 2026-12-28 22:39 UTC - Medusa, Nixe und Werwolf
 
 ### Neu
 
@@ -12,6 +12,17 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
+## [0.1.16] - 2026-12-28 22:33 UTC - Mehr Rundschreiben
+
+### Neu
+
+- Zehn weitere Rundschreiben. Mit 15 statt 5 wisst ihr nur noch selten vorher, was die Post bringt.
+
+### Geändert
+
+- Die beiden Rundschreiben einer Schicht ändern nie mehr dasselbe.
 - Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
 
 ## [0.1.15] - 2026-12-28 22:22 UTC - Neue Gesichter am Schalter
