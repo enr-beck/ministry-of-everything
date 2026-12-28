@@ -1,6 +1,7 @@
 /* The page that explains the game, with one example case. Everything it shows comes from the rules and
    texts of the game itself. */
 import { faxMachine, scene, signatureArt } from '../art.js';
+import { fillColourMenu } from '../colours.js';
 import { DESKS, PLAYERS } from '../desks.js';
 import { bold, list, table } from '../html.js';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from '../i18n.js';
@@ -152,6 +153,7 @@ function draw() {
   const example = makeExample(texts);
   document.title = `${t.title}: ${texts.title}`;
   $('language').value = language;
+  fillColourMenu($('colours'), texts.colours);
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
   $('start-steps').innerHTML = items(t.start.steps);
   $('tips').innerHTML = items(t.tips.list);

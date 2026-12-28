@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { SIGNS } from '../src/art.js';
+import { COLOURS } from '../src/colours.js';
 import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
 import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.js';
 import { preferredLanguage } from '../src/i18n.js';
@@ -83,6 +84,7 @@ for (const k of languages) {
   for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
   assert.equal(t.grips.length, R.GRIPS);
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
+  assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
   assert.deepEqual(Object.keys(t.hats), R.HATS);
   assert.deepEqual(Object.keys(t.items), R.ITEMS);

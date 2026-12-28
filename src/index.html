@@ -10,6 +10,13 @@
     />
     <meta name="version" content="" />
     <meta name="theme-color" content="#2f3f38" />
+    <!-- Before anything is drawn, see src/colours.js -->
+    <script>
+      try {
+        const colours = localStorage.getItem('ministry-of-everything-colours');
+        if (colours) document.documentElement.dataset.colours = colours;
+      } catch {}
+    </script>
     <!-- src/i18n.js switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -32,6 +39,10 @@
             <div class="language">
               <label for="language" data-t="start.language"></label>
               <select id="language"></select>
+            </div>
+            <div class="language">
+              <label for="colours" data-t="start.colours"></label>
+              <select id="colours"></select>
             </div>
           </div>
           <div class="picture" id="picture"></div>

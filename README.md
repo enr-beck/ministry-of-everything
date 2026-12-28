@@ -4,7 +4,7 @@
 
 A cooperative party game for two to four people, each on their own device. Together you are a hopelessly overworked public office. One of you sits at the **counter** and sees who is standing there. The others know the rules. Nobody can stamp anything correctly alone, so you have to talk. A voice chat is enough, you never need to see each other.
 
-This is an early prototype. It is available in English and German and starts in the preferred language of your browser, or in English if there is no translation. The German title is *Amt für Alles*.
+This is an early prototype. It is available in English and German and starts in the preferred language of your browser, or in English if there is no translation. The German title is *Amt für Alles*. The start screen also offers three colour schemes: grey-green, cream and pink.
 
 ![Left: the counter with a witch, a chicken and an incomplete form. Right: the archive with the rules for each request](docs/images/two-screens.webp)
 
@@ -83,6 +83,7 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 | `src/desks.js` | Which desk has which tabs |
 | `src/counter.js`, `src/archive.js` | The counter, and all other desks |
 | `src/art.js` | All drawings |
+| `src/colours.js` | The choice of colours, their values are in `src/style.css` |
 | `src/html.js` | Small pieces of HTML that several pages need |
 | `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |

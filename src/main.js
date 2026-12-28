@@ -1,5 +1,6 @@
 import { openArchive } from './archive.js';
 import { scene } from './art.js';
+import { fillColourMenu } from './colours.js';
 import { newCounter, openCounter } from './counter.js';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.js';
 import { startServiceWorker, version } from './pwa.js';
@@ -8,6 +9,7 @@ import { newCode, readCode } from './shift.js';
 
 function drawStart() {
   $('language').value = language;
+  fillColourMenu($('colours'), texts.colours);
   $('code-error').textContent = '';
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
