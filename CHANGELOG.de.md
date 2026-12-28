@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.22] - 2026-12-28 23:31 UTC - Flecken für die Hexe
+
+### Geändert
+
+- Die Hexe hat jetzt dunkle Flecken auf der Haut. So lässt sie sich auch prüfen, wenn man Rot und Grün schlecht unterscheidet. Im Archiv und im Beispiel unter „So wird gespielt“ stehen sie ebenfalls.
+
 ## [0.1.21] - 2026-12-28 22:52 UTC - Schichten mit Motto
 
 ### Neu

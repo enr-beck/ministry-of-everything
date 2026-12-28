@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.22] - 2026-12-28 23:31 UTC - Blotches for the witch
+
+### Changed
+
+- The witch now has dark blotches on their skin, which you can spot without telling red from green. The archive and the example under “How to play” mention them too. ([#23](https://github.com/enr-beck/ministry-of-everything/pull/23))
+
 ## [0.1.21] - 2026-12-28 22:52 UTC - Every shift has a theme
 
 ### Added

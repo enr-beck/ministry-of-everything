@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { SIGNS } from '../src/art.js';
+import { scene, SIGNS } from '../src/art.js';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.js';
 import { COLOURS } from '../src/colours.js';
 import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
@@ -491,6 +491,12 @@ assert.ok(
   `only ${returns} of ${SHIFTS} shifts have somebody who comes back`,
 );
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
+/* Green and rosy skin look much the same to people who cannot tell red from green, so every wrong detail
+   of the witch has to change more than colours */
+const withoutColours = (tell) =>
+  scene('witch', 'none', 'plant', '', { tell }).replace(/#[0-9a-f]{3,6}/g, '');
+for (const tell of R.DISGUISES.witch)
+  assert.notEqual(withoutColours(tell), withoutColours(''), `${tell}: only differs in colour`);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
     counts.every((x) => x > SHIFTS * 5 * 0.05),
