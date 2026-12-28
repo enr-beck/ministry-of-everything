@@ -13,9 +13,24 @@ export default {
     version: (v) => `Version ${v}. It has to be the same on every device.`,
     counter: 'Counter',
     counterIntro:
-      'You describe who is standing there, read out what they tell you and pass on the form. Then you stamp. Five cases, and three complaints end the shift.',
-    withClock: '10 minutes',
-    noClock: 'No clock',
+      'You describe who is standing there, read out what they tell you and pass on the form. Then you stamp. Three complaints end the shift.',
+    level: 'How difficult should it be?',
+    levels: {
+      internship: {
+        name: 'Internship',
+        text: (cases, minutes) =>
+          `${cases} cases in ${minutes} minutes, without faults. Good for your first round.`,
+      },
+      clerk: {
+        name: 'Clerk',
+        text: (cases, minutes) => `${cases} cases in ${minutes} minutes, with faults.`,
+      },
+      headOfOffice: {
+        name: 'Head of office',
+        text: (cases, minutes) => `${cases} cases in ${minutes} minutes, with even more faults.`,
+      },
+    },
+    withClock: 'With a clock',
     quirks: 'Applicants have quirks',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
@@ -24,6 +39,10 @@ export default {
     code: 'Shift code',
     enterOffice: 'Take a seat',
     badCode: 'There is no such code. Ask the counter to spell it again.',
+    olderCode:
+      'The counter has an older version than this device, so the cases would not match. They have to leave the shift, reload and tell you the new code.',
+    newerCode:
+      'The counter has a newer version than this device, so the cases would not match. Reload here, then enter the code again.',
   },
   update: {
     now: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
@@ -39,11 +58,11 @@ export default {
       title: 'Getting started',
       steps: [
         'Everyone opens the game on their own device. Sit at the same table or join a voice chat, and don’t show each other your screens.',
-        'One of you opens the counter, sets the number of players and reads out the shift code.',
+        'One of you opens the counter, sets the number of players and the difficulty, and reads out the shift code.',
         'The others enter the code. With three or more players, everyone then chooses a desk.',
         'When everyone is ready, the counter calls in the first applicant. Only then does the clock start.',
         'Each case needs three things: a stamp, a fee and a paper colour. The others work them out, the counter does the stamping.',
-        'Finish five cases in ten minutes. Every wrong attempt is a complaint, and the third one ends the shift.',
+        'Usually you have ten minutes for five cases. Every wrong attempt is a complaint, and the third one ends the shift.',
       ],
     },
     desks: {
@@ -126,7 +145,7 @@ export default {
     },
     trouble: {
       title: 'What gets in your way',
-      text: 'You can turn off the applicants’ quirks before the game, but not the faults and the circulars. From the second case on, each one comes with a fault, in a different order in every shift.',
+      text: 'You can turn off the applicants’ quirks before the game, and an internship has no faults. Otherwise, from the second case on, each one comes with a fault, in a different order in every shift.',
       species: {
         vampire:
           'Has to leave before sunrise. After 90 seconds they crumble to ashes, and you have a complaint. Without a clock the curtains stay drawn.',
@@ -148,7 +167,7 @@ export default {
       },
       fax: 'Twice in every shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
       powerCut:
-        'Once in every shift. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
+        'Once in every shift, twice for the head of office. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
       lunchBreak:
         'Once in every shift. For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
       circulars:
@@ -157,7 +176,7 @@ export default {
     tips: {
       title: 'For your first round',
       list: [
-        'Turn off the clock and the quirks on the start screen. You can add both later.',
+        'Choose the internship on the start screen, and turn off the clock and the quirks. You can add all three later.',
         'With three or more players, faults, circulars and quirks are no longer the archive’s job. The counter’s screen says who can help.',
         'At every desk, the “Steps” tab explains what to do and in which order.',
         'Swap roles after every shift. The fees, files and faults will be new.',
@@ -323,7 +342,7 @@ export default {
   end: {
     stamp: { done: 'Closing time', time: 'Office closed', complaints: 'Under review' },
     title: {
-      done: 'All five cases done.',
+      done: 'All cases done.',
       time: 'Time is up.',
       complaints: 'Three complaints were too many.',
     },
@@ -333,7 +352,7 @@ export default {
     correct: (stamp, fee, paper) =>
       `The correct answer was: <b>${stamp}, ${fee} crowns, ${paper}</b>.`,
     shapeshifter: 'That was a shapeshifter, you see.',
-    swap: 'Swap roles for the next shift. The fees, files and faults will be new.',
+    swap: 'Swap roles for the next shift. The fees and files will be new.',
     again: 'Counter again',
     home: 'Choose a role',
   },

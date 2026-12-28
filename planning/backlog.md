@@ -4,9 +4,8 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 
 ## Suggested order
 
-1. [Difficulty levels](#difficulty-levels)
-2. [Service certificate](#service-certificate)
-3. [Sounds](#sounds)
+1. [Service certificate](#service-certificate)
+2. [Sounds](#sounds)
 
 Everything else has no order yet.
 
@@ -28,10 +27,6 @@ Each one brings a quirk that does not exist in the game yet.
 
 - Hats count as taken off inside the building.
 - The circular before last was a joke and no longer applies.
-
-## Difficulty levels
-
-From "Internship" (*Praktikum*) without faults to "Head of office" (*Amtsleitung*) with less time and more cases.
 
 ## Service certificate
 

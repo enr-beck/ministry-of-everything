@@ -1,5 +1,6 @@
 /* Checks codes, rules and texts without a browser: npm test */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { SIGNS } from '../src/art.js';
 import { COLOURS } from '../src/colours.js';
@@ -8,25 +9,50 @@ import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.
 import { preferredLanguage } from '../src/i18n.js';
 import { LANGUAGES } from '../src/lang/index.js';
 import * as R from '../src/rules.js';
-import { fallFor, makeShift, matchingFiles, newCode, readCode, solve } from '../src/shift.js';
+import {
+  compareVersion,
+  fallFor,
+  makeShift,
+  matchingFiles,
+  newCode,
+  readCode,
+  SHIFT_VERSION,
+  solve,
+} from '../src/shift.js';
 
 const SHIFTS = 4000;
 const languages = Object.keys(LANGUAGES);
+const levels = Object.keys(R.LEVELS);
+const LETTERS = 'ABDEFHKLMNPRSTUW';
 
 /* ---------- Codes ---------- */
 for (const language of languages)
   for (const players of PLAYERS)
-    for (let i = 0; i < 100; i++) {
-      const code = newCode(language, players);
-      assert.deepEqual(readCode(code), { language, players });
-      /* One wrong letter never leads to another shift */
-      for (let at = 0; at < code.length; at++)
-        for (const x of 'ABDEFHKLMNPRSTUW')
-          if (x !== code[at])
-            assert.equal(readCode(code.slice(0, at) + x + code.slice(at + 1)), undefined);
-    }
-for (const bad of ['', 'ABC', 'AAAAB', 'ABCDEF', 'XYZ1A', 'abdea', '<b>xx'])
+    for (const level of levels)
+      for (let i = 0; i < 100; i++) {
+        const code = newCode(language, players, level);
+        assert.equal(code.length, 6);
+        assert.deepEqual(readCode(code), { language, players, level });
+        /* One wrong letter never leads to another shift, nor is it taken for another version */
+        for (let at = 0; at < code.length; at++)
+          for (const x of LETTERS)
+            if (x !== code[at])
+              assert.equal(compareVersion(code.slice(0, at) + x + code.slice(at + 1)), undefined);
+      }
+for (const bad of ['', 'ABC', 'AAAAB', 'ABCDEF', 'ABDEFHK', 'XYZ1AB', 'abdeah', '<b>xxx'])
   assert.equal(readCode(bad), undefined, bad);
+
+/* Every version recognises the codes of the others and knows which one is older */
+for (let ahead = -7; ahead <= 8; ahead++) {
+  const start = LETTERS[(SHIFT_VERSION + ahead) & 15] + newCode('de').slice(1, 5);
+  const code = [...LETTERS].map((x) => start + x).filter((x) => compareVersion(x) !== undefined);
+  assert.equal(code.length, 1);
+  assert.equal(compareVersion(code[0]), Math.sign(ahead));
+  assert.equal(readCode(code[0]) === undefined, ahead !== 0);
+}
+/* A code from before there were versions */
+assert.equal(compareVersion('FFFAA'), -1);
+assert.equal(readCode('FFFAA'), undefined);
 
 /* ---------- Desks: together they have every tab exactly once, and texts for all of it ---------- */
 for (const players of PLAYERS) {
@@ -48,15 +74,32 @@ for (const players of PLAYERS) {
 assert.equal(preferredLanguage(['fr-FR', 'de-AT', 'en']), 'de');
 assert.equal(preferredLanguage(['fr', 'es']), 'en');
 
-/* Changing the order of the random numbers changes every shift. If that is intended, update this. */
+/* ---------- Version: devices with the same one must agree on every shift ---------- */
+/* Everything that both sides have to agree on. Wording is not part of it, except where the devices share a
+   word or refer to a place in a list. */
 {
-  const [de] = makeShift('FFFAA').cases;
-  const [en] = makeShift('FFFER').cases;
-  assert.deepEqual(
-    [de.name, de.species, de.request, de.number],
-    ['Kunibert Rabe', 'robot', 10, 773],
+  let n = 0;
+  const shifts = languages.flatMap((language) =>
+    PLAYERS.flatMap((players) =>
+      levels.flatMap((level) =>
+        Array.from({ length: 20 }, () => {
+          const shift = makeShift(newCode(language, players, level, () => (n++ * 0.618034) % 1));
+          return { ...shift, results: shift.cases.map((_, i) => solve(shift, i)) };
+        }),
+      ),
+    ),
   );
-  assert.deepEqual([en.name, en.species, en.request, en.number], ['Anne Grey', 'robot', 9, 497]);
+  const words = languages.map((k) => {
+    const { stamps, papers, grips, quirks } = LANGUAGES[k];
+    return { stamps, papers, grips, curses: quirks.witch.words, stools: quirks.dwarf.stools };
+  });
+  const shared = JSON.stringify({ shifts, words, DESKS, FEES: R.FEES, CIRCULARS: R.CIRCULARS });
+  const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
+  assert.equal(
+    fingerprint,
+    'fad200f88eb7',
+    'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
+  );
 }
 
 /* ---------- Texts: every language has the same structure ---------- */
@@ -76,12 +119,16 @@ for (const k of languages) {
 
   const allNames = t.names.flat();
   assert.equal(new Set(allNames).size, allNames.length, `${k}: names are unique`);
-  assert.ok(t.names.length >= R.CASES && t.names.every((g) => g.length === 3));
+  assert.ok(
+    t.names.length >= Math.max(...Object.values(R.LEVELS).map((x) => x.cases)) &&
+      t.names.every((g) => g.length === 3),
+  );
   assert.equal(new Set(t.passwords).size, t.passwords.length);
   for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
   assert.equal(t.grips.length, R.GRIPS);
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
+  assert.deepEqual(Object.keys(t.start.levels), levels);
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
   assert.deepEqual(Object.keys(t.quirks.troll.marks), R.TROLL_MARKS);
   assert.deepEqual(Object.keys(t.hats), R.HATS);
@@ -154,24 +201,33 @@ for (const { src } of manifests[0].icons)
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
 const tellHits = {};
-const faultHits = Object.fromEntries(R.FAULTS.map((id) => [id, new Set()]));
+const faultHits = Object.fromEntries(
+  levels.map((k) => [k, Object.fromEntries(R.LEVELS[k].faults.map((id) => [id, new Set()]))]),
+);
 const dayHits = new Set();
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
-  const code = newCode(languages[n % languages.length], players);
+  /* Changes more slowly than the other two, so that every combination comes up */
+  const level = levels[Math.floor(n / 6) % levels.length];
+  const { cases: count, faults: expected } = R.LEVELS[level];
+  const code = newCode(languages[n % languages.length], players, level);
   const shift = makeShift(code);
   if (n < 100) assert.deepEqual(makeShift(code), shift, 'both devices get the same shift');
-  assert.equal(new Set(shift.files.map((f) => f.name)).size, 15);
-  assert.equal(new Set(shift.cases.map((c) => c.species)).size, R.CASES);
+  assert.equal(new Set(shift.files.map((f) => f.name)).size, count * 3);
+  assert.equal(new Set(shift.cases.map((c) => c.species)).size, count);
+  assert.equal(shift.cases.length, count);
   assert.equal(new Set(shift.quirks.digits).size, 10);
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
-  assert.deepEqual(Object.keys(shift.faults), ['1', '2', '3', '4']);
+  assert.deepEqual(
+    Object.keys(shift.faults).map(Number),
+    expected.map((_, i) => i + 1),
+  );
   const faults = Object.values(shift.faults).map((x) => x.id);
-  assert.deepEqual([...faults].sort(), [...R.FAULTS].sort());
-  faults.forEach((id, i) => faultHits[id].add(i));
+  assert.deepEqual([...faults].sort(), [...expected].sort());
+  faults.forEach((id, i) => faultHits[level][id].add(i));
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
     assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);
@@ -209,13 +265,18 @@ R.REQUESTS.forEach((r, i) => {
   assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
   assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
 });
-for (const [id, places] of Object.entries(faultHits))
-  assert.equal(places.size, R.CASES - 1, `${id}: never comes in some cases`);
+for (const [level, faults] of Object.entries(faultHits))
+  for (const [id, places] of Object.entries(faults))
+    assert.equal(
+      places.size,
+      R.LEVELS[level].cases - 1,
+      `${level}, ${id}: never comes in some cases`,
+    );
 assert.equal(dayHits.size, R.DAYS.length);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
-    counts.every((x) => x > SHIFTS * R.CASES * 0.05),
+    counts.every((x) => x > SHIFTS * 5 * 0.05),
     `${k}: too rare: ${counts}`,
   );
 

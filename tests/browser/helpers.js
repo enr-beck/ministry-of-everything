@@ -1,11 +1,18 @@
 import { expect } from '@playwright/test';
-import { makeShift, newCode } from '../../src/shift.js';
+import { compareVersion, makeShift, newCode } from '../../src/shift.js';
 
 /* Fails the test on any error in the page */
 export function watchErrors(page) {
   page.on('pageerror', (e) => {
     throw e;
   });
+}
+
+/* A code as a device with another version would make it. Only the version and the check letter differ. */
+export function codeFromVersion(version) {
+  const letters = 'ABDEFHKLMNPRSTUW';
+  const start = letters[version & 15] + newCode('de').slice(1, 5);
+  return [...letters].map((x) => start + x).find((code) => compareVersion(code) !== undefined);
 }
 
 /* A code whose first applicant fits. "fits" also gets the whole shift. */
@@ -18,11 +25,15 @@ export function codeWith(language, fits) {
 }
 
 /* Opens the counter and calls in the first applicant. With a code, that shift is played. */
-export async function openCounter(page, { code, clock = true, quirks = true, players = 2 } = {}) {
+export async function openCounter(
+  page,
+  { code, clock = true, quirks = true, players = 2, level = 'clerk' } = {},
+) {
   watchErrors(page);
   await page.goto('./');
   await page.locator(`#players${players}`).check();
-  if (!clock) await page.locator('#minutes0').check();
+  await page.locator(`#level-${level}`).check();
+  await page.locator('#with-clock').setChecked(clock);
   await page.locator('#with-quirks').setChecked(quirks);
   await page.locator('#counter-form button').click();
   if (code) {

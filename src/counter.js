@@ -23,10 +23,11 @@ const freshQuirk = () => ({
   note: '',
 });
 
-export const newCounter = (code, minutes, quirks) => ({
+export const newCounter = (code, clock, quirks) => ({
   role: 'counter',
   code,
-  minutes,
+  /* 0 means that there is no clock */
+  minutes: clock ? R.LEVELS[readCode(code).level].minutes : 0,
   quirks,
   case: -1,
   complaints: 0,
@@ -126,7 +127,8 @@ function draw() {
   save();
   $('counter-code').textContent = $('big-code').textContent = state.code;
   $('complaints').textContent = texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS);
-  $('case-number').textContent = state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, R.CASES);
+  $('case-number').textContent =
+    state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, shift.cases.length);
   $('waiting').hidden = state.case >= 0;
   $('others').textContent = texts.waiting.others(
     Object.keys(DESKS[players()]).map((k) => texts.desks[k].name),
@@ -467,7 +469,7 @@ $('decision').onsubmit = (e) => {
   }
   const done = texts.requests[R.REQUESTS[currentCase().request].id].title;
   e.target.reset();
-  if (state.case === R.CASES - 1) {
+  if (state.case === shift.cases.length - 1) {
     finish('done');
     return;
   }
@@ -491,11 +493,13 @@ function drawEnd() {
       : `<p>${t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title)} ${t.correct(texts.stamps[right.stamp], R.FEES[right.fee], texts.papers[right.paper])}${inDisguise() ? ' ' + t.shapeshifter : ''}</p>`;
   $('end').innerHTML =
     `<div class="verdict">${t.stamp[how]}</div><h2>${t.title[how]}</h2>` +
-    `<p>${how === 'done' ? '' : t.solved(state.case, R.CASES) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
+    `<p>${how === 'done' ? '' : t.solved(state.case, shift.cases.length) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
     `${solution}<p>${t.swap}</p>` +
     `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>`;
-  $('again').onclick = () =>
-    openCounter(newCounter(newCode(language, players()), state.minutes, state.quirks));
+  $('again').onclick = () => {
+    const { level } = readCode(state.code);
+    openCounter(newCounter(newCode(language, players(), level), !!state.minutes, state.quirks));
+  };
   $('home').onclick = () => {
     leave();
     dispatchEvent(new Event('left'));

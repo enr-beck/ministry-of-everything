@@ -13,9 +13,24 @@ export default {
     version: (v) => `Version ${v}. Sie muss auf allen Geräten gleich sein.`,
     counter: 'Schalter',
     counterIntro:
-      'Du beschreibst, wer da steht, liest vor, was die Person erzählt, und gibst das Formular durch. Dann stempelst du. Fünf Fälle, bei drei Beschwerden ist Schluss.',
-    withClock: '10 Minuten',
-    noClock: 'Ohne Uhr',
+      'Du beschreibst, wer da steht, liest vor, was die Person erzählt, und gibst das Formular durch. Dann stempelst du. Bei drei Beschwerden ist Schluss.',
+    level: 'Wie schwer soll es sein?',
+    levels: {
+      internship: {
+        name: 'Praktikum',
+        text: (cases, minutes) =>
+          `${cases} Fälle in ${minutes} Minuten, ohne Störungen. Gut für die erste Runde.`,
+      },
+      clerk: {
+        name: 'Sachbearbeitung',
+        text: (cases, minutes) => `${cases} Fälle in ${minutes} Minuten, mit Störungen.`,
+      },
+      headOfOffice: {
+        name: 'Amtsleitung',
+        text: (cases, minutes) => `${cases} Fälle in ${minutes} Minuten, mit noch mehr Störungen.`,
+      },
+    },
+    withClock: 'Mit Uhr',
     quirks: 'Antragsteller haben Macken',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
@@ -24,6 +39,10 @@ export default {
     code: 'Schichtcode',
     enterOffice: 'Platz nehmen',
     badCode: 'Diesen Code gibt es nicht. Lass ihn dir noch einmal buchstabieren.',
+    olderCode:
+      'Der Schalter hat eine ältere Version als dieses Gerät, die Fälle würden nicht zusammenpassen. Dort muss jemand die Schicht verlassen, neu laden und dir den neuen Code sagen.',
+    newerCode:
+      'Der Schalter hat eine neuere Version als dieses Gerät, die Fälle würden nicht zusammenpassen. Lade hier neu und gib den Code dann noch einmal ein.',
   },
   update: {
     now: 'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
@@ -39,11 +58,11 @@ export default {
       title: 'So fangt ihr an',
       steps: [
         'Alle öffnen das Spiel auf ihrem eigenen Gerät. Ihr sitzt an einem Tisch oder seid im Sprachchat. Die Bildschirme zeigt ihr euch nicht.',
-        'Eine Person besetzt den Schalter, stellt ein, wie viele ihr seid, und liest den Schichtcode vor.',
+        'Eine Person besetzt den Schalter, stellt ein, wie viele ihr seid und wie schwer es wird, und liest den Schichtcode vor.',
         'Die anderen geben den Code ein. Ab drei Leuten sucht sich jeder noch einen Platz aus.',
         'Wenn alle sitzen, ruft der Schalter den Ersten herein. Erst dann läuft die Uhr.',
         'Zu jedem Fall gehören drei Angaben: Stempel, Gebühr und Papierfarbe. Die anderen finden sie heraus, der Schalter stempelt.',
-        'Fünf Fälle in zehn Minuten, dann ist Feierabend. Jeder falsche Versuch gibt eine Beschwerde, und bei der dritten ist die Schicht vorbei.',
+        'Meistens sind es fünf Fälle in zehn Minuten, dann ist Feierabend. Jeder falsche Versuch gibt eine Beschwerde, und bei der dritten ist die Schicht vorbei.',
       ],
     },
     desks: {
@@ -129,7 +148,7 @@ export default {
     },
     trouble: {
       title: 'Was euch dazwischenkommt',
-      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, die Störungen und die Rundschreiben nicht. Ab dem zweiten Fall bringt jeder eine Störung mit, in jeder Schicht in anderer Reihenfolge.',
+      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, und im Praktikum gibt es keine Störungen. Sonst bringt ab dem zweiten Fall jeder eine mit, in jeder Schicht in anderer Reihenfolge.',
       species: {
         vampire:
           'Muss vor Sonnenaufgang weg. Nach 90 Sekunden zerfällt er zu Asche, und ihr habt eine Beschwerde. Ohne Uhr bleiben die Vorhänge zu.',
@@ -152,7 +171,7 @@ export default {
       },
       fax: 'Zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
       powerCut:
-        'Einmal pro Schicht. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel. Auch der Kalender hängt im Dunkeln.',
+        'Einmal pro Schicht, für die Amtsleitung zweimal. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel. Auch der Kalender hängt im Dunkeln.',
       lunchBreak:
         'Einmal pro Schicht. Der Schalter hat 30 Sekunden lang den Mund voll und sagt nur „mhm“ für Ja und „mm-mm“ für Nein. Die anderen müssen die richtigen Fragen stellen.',
       circulars:
@@ -161,7 +180,7 @@ export default {
     tips: {
       title: 'Für die erste Runde',
       list: [
-        'Stellt auf dem Startbildschirm die Uhr und die Macken ab. Beides könnt ihr später dazunehmen.',
+        'Wählt auf dem Startbildschirm das Praktikum und stellt die Uhr und die Macken ab. Alles drei könnt ihr später dazunehmen.',
         'Ab drei Leuten sind Störungen, Rundschreiben und Macken nicht mehr Sache des Archivs. Wer sich kümmert, steht am Schalter dabei.',
         'Auf jedem Platz erklärt der Reiter „Ablauf“, was in welcher Reihenfolge zu tun ist.',
         'Tauscht nach jeder Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
@@ -329,7 +348,7 @@ export default {
   end: {
     stamp: { done: 'Feierabend', time: 'Amt geschlossen', complaints: 'Dienstaufsicht' },
     title: {
-      done: 'Alle fünf Fälle erledigt.',
+      done: 'Alle Fälle erledigt.',
       time: 'Die Zeit ist um.',
       complaints: 'Drei Beschwerden waren zu viel.',
     },
@@ -339,7 +358,7 @@ export default {
     correct: (stamp, fee, paper) =>
       `Hier wäre richtig gewesen: <b>${stamp}, ${fee} Taler, ${paper}</b>.`,
     shapeshifter: 'Das war nämlich ein Gestaltwandler.',
-    swap: 'Tauscht für die nächste Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
+    swap: 'Tauscht für die nächste Schicht die Rollen. Gebühren und Akten sind dann neu.',
     again: 'Nochmal am Schalter',
     home: 'Zur Rollenwahl',
   },

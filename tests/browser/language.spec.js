@@ -39,7 +39,7 @@ test('the archive takes on the language of the code and gives it back', async ({
 
 test('explains a wrong code and a wrong password', async ({ page }) => {
   await page.goto('./');
-  await page.locator('#code').fill('AAAAB');
+  await page.locator('#code').fill('AAAAAB');
   await page.locator('#archive-form button').click();
   await expect(page.locator('#code-error')).toContainText('Diesen Code gibt es nicht');
   await openArchive(page, newCode('de'));

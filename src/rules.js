@@ -31,9 +31,17 @@ export const SYMBOLS = ['snail', 'pretzel', 'anchor'];
 export const GRIPS = 4;
 export const STOOLS = 4;
 
-export const CASES = 5;
-/* The first case is quiet. After that every case has one of these, in a new order in every shift. */
-export const FAULTS = ['fire', 'fire', 'powerCut', 'lunchBreak'];
+/* How difficult a shift is. The first case is always quiet. After that every case has one of the faults,
+   in a new order in every shift. At most two of them can be a fire and one a lunch break. */
+export const LEVELS = {
+  internship: { cases: 5, minutes: 10, faults: [] },
+  clerk: { cases: 5, minutes: 10, faults: ['fire', 'fire', 'powerCut', 'lunchBreak'] },
+  headOfOffice: {
+    cases: 6,
+    minutes: 8,
+    faults: ['fire', 'fire', 'powerCut', 'powerCut', 'lunchBreak'],
+  },
+};
 export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
 export const VAMPIRE_SECONDS = 90;

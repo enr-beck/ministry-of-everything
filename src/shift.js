@@ -4,31 +4,56 @@ import { PLAYERS } from './desks.js';
 import { LANGUAGES } from './lang/index.js';
 import * as R from './rules.js';
 
+/* Raise this by one whenever the same code leads to a different shift or different rules than before.
+   npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
+export const SHIFT_VERSION = 1;
+
 const LETTERS = 'ABDEFHKLMNPRSTUW';
-/* Only ever add at the end. The number of players is part of the code as well, 16 letters are enough
-   for five languages. */
+/* Everything about a shift that has to be known on all devices. Only ever add at the end. */
 const CODE_LANGUAGES = ['de', 'en'];
-const CODE_MODES = CODE_LANGUAGES.flatMap((language) =>
-  PLAYERS.map((players) => ({ language, players })),
+const CODE_MODES = Object.keys(R.LEVELS).flatMap((level) =>
+  CODE_LANGUAGES.flatMap((language) => PLAYERS.map((players) => ({ language, players, level }))),
 );
 
-/* A code is three random letters, one for language and number of players, and a check letter.
+/* A code is one letter for the version, four that stand for a number, and a check letter. The remainder
+   of the number is the mode, the rest is random. The version and the check letter have to stay where
+   they are, otherwise older devices do not recognise a newer code.
    The check letter notices every single wrong letter. */
-const checkLetter = (four) =>
-  LETTERS[[...four].reduce((sum, x, i) => sum + LETTERS.indexOf(x) * [3, 5, 7, 9][i], 4) % 16];
+const checkLetter = (letters) =>
+  LETTERS[
+    [...letters].reduce((sum, x, i) => sum + LETTERS.indexOf(x) * [3, 5, 7, 9, 11][i], 4) % 16
+  ];
 
-export function newCode(language, players = 2, random = Math.random) {
-  const three = [0, 0, 0].map(() => LETTERS[Math.floor(random() * 16)]).join('');
-  const mode = CODE_MODES.findIndex((m) => m.language === language && m.players === players);
-  const four = three + LETTERS[mode];
-  return four + checkLetter(four);
+export function newCode(language, players = 2, level = 'clerk', random = Math.random) {
+  const mode = CODE_MODES.findIndex(
+    (m) => m.language === language && m.players === players && m.level === level,
+  );
+  const number =
+    Math.floor(random() * Math.floor(16 ** 4 / CODE_MODES.length)) * CODE_MODES.length + mode;
+  const four = [12, 8, 4, 0].map((bits) => LETTERS[(number >> bits) & 15]).join('');
+  const five = LETTERS[SHIFT_VERSION % 16] + four;
+  return five + checkLetter(five);
 }
 
-/* Language and number of players of a code, or undefined if there is no such code */
+/* Compares the version of a code with the one on this device: 0 if they are the same, -1 if the code is
+   from an older version and 1 if it is from a newer one, or undefined if there is no such code */
+export function compareVersion(code) {
+  if (code.length < 5 || code.length > 6) return undefined;
+  if ([...code].some((x) => !LETTERS.includes(x))) return undefined;
+  if (checkLetter(code.slice(0, -1)) !== code.at(-1)) return undefined;
+  /* Before codes had a version, they had five letters, and the fourth was one of the first six */
+  if (code.length === 5) return LETTERS.indexOf(code[3]) < 6 ? -1 : undefined;
+  /* The letters start again after 16 versions, so the shorter way round decides */
+  const ahead = (LETTERS.indexOf(code[0]) - SHIFT_VERSION) & 15;
+  if (!ahead) return 0;
+  return ahead <= 8 ? 1 : -1;
+}
+
+/* Language, number of players and level of a code, or undefined if it does not work on this device */
 export function readCode(code) {
-  if (code.length !== 5 || [...code].some((x) => !LETTERS.includes(x))) return undefined;
-  if (checkLetter(code.slice(0, 4)) !== code[4]) return undefined;
-  return CODE_MODES[LETTERS.indexOf(code[3])];
+  if (compareVersion(code) !== 0) return undefined;
+  const number = [...code.slice(1, 5)].reduce((sum, x) => sum * 16 + LETTERS.indexOf(x), 0);
+  return CODE_MODES[number % CODE_MODES.length];
 }
 
 function randomFrom(code) {
@@ -43,9 +68,11 @@ function randomFrom(code) {
 }
 
 export function makeShift(code) {
-  const { language, players } = readCode(code);
+  const { language, players, level } = readCode(code);
+  const { cases: count, faults } = R.LEVELS[level];
   const { names, passwords, locale } = LANGUAGES[language];
-  const random = randomFrom(code);
+  /* Without the version, so that a new one does not change the shifts by itself */
+  const random = randomFrom(code.slice(1));
   const below = (n) => Math.floor(random() * n);
   const pick = (list) => list[below(list.length)];
   const shuffle = (list) => {
@@ -62,7 +89,7 @@ export function makeShift(code) {
   const groups = shuffle(names);
   const files = [];
   const cases = [];
-  for (let i = 0; i < R.CASES; i++) {
+  for (let i = 0; i < count; i++) {
     const group = shuffle(groups[i]).map((name) => ({
       name,
       warnings: below(4),
@@ -156,7 +183,7 @@ export function makeShift(code) {
   }
 
   /* For each case its fault, the first one has none */
-  shuffle(R.FAULTS).forEach((id, i) => {
+  shuffle(faults).forEach((id, i) => {
     shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop() } : { id };
   });
   return shift;

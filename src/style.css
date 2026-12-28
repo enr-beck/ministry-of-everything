@@ -239,6 +239,17 @@ svg {
   height: 20px;
   accent-color: var(--blue);
 }
+.levels {
+  display: grid;
+}
+.levels label {
+  align-items: start;
+  padding: 4px 0;
+}
+.levels input {
+  flex: none;
+  margin: 2px 0 0;
+}
 /* Bar at the top */
 .bar {
   background: var(--dark);

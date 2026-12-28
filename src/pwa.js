@@ -8,6 +8,11 @@ const INTERVAL = 5 * 60 * 1000;
 export const version = document.querySelector('meta[name=version]').content;
 
 export function startServiceWorker() {
+  $('reload').onclick = () => {
+    /* The new version may compute a different shift, which would not fit the result of this one */
+    if (state) leave();
+    location.reload();
+  };
   const worker = navigator.serviceWorker;
   if (!worker || !version) return;
   /* Browsers do not reliably look for a new offline copy by themselves */
@@ -38,9 +43,4 @@ export function startServiceWorker() {
         if (controller.state === 'activated') compare();
       });
   });
-  $('reload').onclick = () => {
-    /* The new version may compute a different shift, which would not fit the result of this one */
-    if (state) leave();
-    location.reload();
-  };
 }

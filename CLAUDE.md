@@ -24,7 +24,7 @@ Never commit directly to `main`: every push there is published once the checks p
 - `src/` is the root for Vite. `src/index.html` is the game, `src/how-to-play/index.html` explains it. Their folders become the public addresses `/` and `/how-to-play/`, so do not move them within `src`.
 - `public/` is copied into the build unchanged, `dist/` is generated.
 - All paths in the build must stay relative, because the game is published in a subfolder.
-- All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.js` changes every shift.
+- All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.js` changes every shift. Then `SHIFT_VERSION` there has to be raised by one, `npm test` says when.
 
 ## Before every commit
 
