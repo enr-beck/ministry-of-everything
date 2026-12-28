@@ -68,7 +68,11 @@ const PAGES = {
         shift.fax[`${lamp}-${symbol}`].map((i) => texts.grips[i]).join(t.then),
       ]),
     );
-    return `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}`;
+    return (
+      `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}` +
+      `<h2>${t.powerCut}</h2><p>${t.powerCutText}</p>` +
+      `<h2>${t.lunchBreak}</h2><p>${t.lunchBreakText}</p>`
+    );
   },
   circulars() {
     const t = texts.archive.circulars;

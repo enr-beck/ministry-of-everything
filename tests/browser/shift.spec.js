@@ -45,11 +45,13 @@ for (const language of Object.keys(LANGUAGES)) {
           const c = shift.cases[i];
           await expect(page.locator('#case-number')).toHaveText(t.bar.caseOf(i + 1, R.CASES));
 
-          const fire = shift.fires[i];
-          if (fire) {
+          const fault = shift.faults[i];
+          await expect(page.locator('#torch-light')).toHaveCount(fault?.id === 'powerCut' ? 1 : 0);
+          await expect(page.locator('#lunch-left')).toHaveCount(fault?.id === 'lunchBreak' ? 1 : 0);
+          if (fault?.id === 'fire') {
             await expect(page.locator('#decision')).toBeHidden();
             const steps = fax
-              .find((r) => r[0] === t.lamps[fire.lamp] && r[1] === t.symbols[fire.symbol])[2]
+              .find((r) => r[0] === t.lamps[fault.lamp] && r[1] === t.symbols[fault.symbol])[2]
               .split(t.archive.fax.then);
             for (const step of steps)
               await page.locator('#fire').getByRole('button', { name: step, exact: true }).click();

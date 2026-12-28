@@ -1,6 +1,6 @@
 /* The page that explains the game, with one example case. Everything it shows comes from the rules and
    texts of the game itself. */
-import { faxMachine, scene, signatureArt } from '../art.js';
+import { faxMachine, sandwich, scene, signatureArt } from '../art.js';
 import { fillColourMenu } from '../colours.js';
 import { DESKS, PLAYERS } from '../desks.js';
 import { bold, list, table } from '../html.js';
@@ -128,6 +128,7 @@ function drawTalk(example) {
 
 function drawTrouble() {
   const t = texts.howToPlay.trouble;
+  const lunch = texts.faults.lunchBreak;
   const looks = {
     vampire: ['topHat', 'suitcase'],
     ghost: ['none', 'plant'],
@@ -145,10 +146,19 @@ function drawTrouble() {
     const [hat, item, details, as = k] = looks[k];
     return card(scene(as, hat, item, name, details), name, `<p>${t.species[k]}</p>`);
   });
-  const fax = `<div class="fax">${faxMachine('blue', 'pretzel', texts.fax.label)}</div>`;
+  const inBox = (picture) => `<div class="fax">${picture}</div>`;
+  const dark = scene('witch', 'topHat', 'plant', texts.faults.powerCut.title, {
+    torch: { x: 160, y: 135 },
+  });
   $('trouble').innerHTML =
     beings.join('') +
-    card(fax, texts.fax.title, `<p>${t.fax}</p>`) +
+    card(
+      inBox(faxMachine('blue', 'pretzel', texts.fax.label)),
+      texts.fax.title,
+      `<p>${t.fax}</p>`,
+    ) +
+    card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`) +
+    card(inBox(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`) +
     card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`);
 }
 

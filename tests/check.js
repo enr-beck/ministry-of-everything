@@ -154,6 +154,7 @@ for (const { src } of manifests[0].icons)
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
 const tellHits = {};
+const faultHits = Object.fromEntries(R.FAULTS.map((id) => [id, new Set()]));
 const dayHits = new Set();
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
@@ -167,6 +168,10 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
+  assert.deepEqual(Object.keys(shift.faults), ['1', '2', '3', '4']);
+  const faults = Object.values(shift.faults).map((x) => x.id);
+  assert.deepEqual([...faults].sort(), [...R.FAULTS].sort());
+  faults.forEach((id, i) => faultHits[id].add(i));
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
     assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);
@@ -204,6 +209,8 @@ R.REQUESTS.forEach((r, i) => {
   assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
   assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
 });
+for (const [id, places] of Object.entries(faultHits))
+  assert.equal(places.size, R.CASES - 1, `${id}: never comes in some cases`);
 assert.equal(dayHits.size, R.DAYS.length);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))

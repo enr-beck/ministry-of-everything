@@ -123,7 +123,7 @@ export default {
     },
     trouble: {
       title: 'What gets in your way',
-      text: 'You can turn off the applicants’ quirks before the game, but not the fax machine and the circulars.',
+      text: 'You can turn off the applicants’ quirks before the game, but not the faults and the circulars. From the second case on, each one comes with a fault, in a different order in every shift.',
       species: {
         vampire:
           'Has to leave before sunrise. After 90 seconds they crumble to ashes, and you have a complaint. Without a clock the curtains stay drawn.',
@@ -143,7 +143,11 @@ export default {
         shapeshifter:
           'Pretends to be a vampire or a witch and even copies their quirk. Only one detail is wrong. Whoever misses it charges the wrong fee.',
       },
-      fax: 'In the third and the fifth case. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
+      fax: 'Twice in every shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
+      powerCut:
+        'Once in every shift. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
+      lunchBreak:
+        'Once in every shift. For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
       circulars:
         'Two in every shift. The counter only gets a password, which the archive uses to open the text. Both apply until the end.',
     },
@@ -151,7 +155,7 @@ export default {
       title: 'For your first round',
       list: [
         'Turn off the clock and the quirks on the start screen. You can add both later.',
-        'With three or more players, the fax machine, circulars and quirks are no longer the archive’s job. The counter’s screen says who can help.',
+        'With three or more players, faults, circulars and quirks are no longer the archive’s job. The counter’s screen says who can help.',
         'At every desk, the “Steps” tab explains what to do and in which order.',
         'Swap roles after every shift. The fees, files and faults will be new.',
       ],
@@ -223,6 +227,19 @@ export default {
     first: (grip) => `First step: ${grip}.`,
     worse: 'The fire is bigger than before. Try again.',
     worseTimed: 'The fire is bigger than before. 15 seconds lost.',
+  },
+  faults: {
+    powerCut: {
+      title: 'Power cut',
+      text: 'Only your torch still works. Move it over the picture and find out who is standing there. The light will be back for the next case.',
+    },
+    lunchBreak: {
+      title: 'Lunch break',
+      text: 'Your mouth is full. Only say “mhm” for yes and “mm-mm” for no until the time is up. The others have to ask you questions.',
+      label: 'Cheese sandwich with a bite taken out',
+      doneTitle: 'All swallowed',
+      doneText: 'You may talk again. The crumbs on the form are part of the file now.',
+    },
   },
   quirks: {
     price: (s) => ` (${s} seconds)`,
@@ -355,7 +372,7 @@ export default {
             'Work out the stamp and tell the cashier.',
           ],
           cashier: [
-            'Help the counter when a being causes trouble or the fax machine is on fire.',
+            'Help the counter when a being causes trouble or there is a fault.',
             'Ask the archive for the being and its warnings, and the counter for age, item and signature.',
             'Work out the fee and the paper, and get the stamp from the archive.',
             'Apply the circulars you have opened to all three results.',
@@ -376,7 +393,7 @@ export default {
             'Work out the fee and the paper and tell the caretaker both.',
           ],
           caretaker: [
-            'Help the counter when a being causes trouble or the fax machine is on fire.',
+            'Help the counter when a being causes trouble or there is a fault.',
             'Open the circulars. The counter has the password.',
             'Get the stamp from the archive, and the fee and paper from the cashier.',
             'Apply the circulars to all three results.',
@@ -417,6 +434,12 @@ export default {
       text: 'Ask for the colour of the lamp and the symbol on the display.',
       head: ['Lamp', 'Symbol', 'First, then'],
       then: ', then ',
+      powerCut: 'When the power is out',
+      powerCutText:
+        'The counter only sees what the torch is pointing at. Ask for the face, the hat and the item one by one, and for the calendar if you need it.',
+      lunchBreak: 'When the counter only says “mhm”',
+      lunchBreakText:
+        'Then it is lunch break, and their mouth is full for 30 seconds. “Mhm” means yes, “mm-mm” means no. Ask whatever can be answered that way: Is it a ghost? Are they wearing a hat? Is the signature red?',
     },
     circulars: {
       title: 'Open a circular',

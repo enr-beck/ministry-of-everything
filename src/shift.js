@@ -95,7 +95,7 @@ export function makeShift(code) {
   for (const lamp of R.LAMPS)
     for (const symbol of R.SYMBOLS) fax[lamp + '-' + symbol] = shuffle([0, 1, 2, 3]).slice(0, 2);
   const fire = () => ({ lamp: pick(R.LAMPS), symbol: pick(R.SYMBOLS) });
-  const fires = { 2: fire(), 4: fire() };
+  const fires = [fire(), fire()];
 
   for (const c of cases) c.story = below(3);
   /* The same for the whole shift. It is part of each case because the rules only get to see that. */
@@ -111,7 +111,7 @@ export function makeShift(code) {
     digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
     missingDigit: below(10),
   };
-  const shift = { cases, files, fees, papers, circulars, fax, fires, quirks };
+  const shift = { cases, files, fees, papers, circulars, fax, faults: {}, quirks };
 
   /* The other quirks depend on the case. Every species comes at most once in a shift. */
   const indexOf = (kind) => cases.findIndex((c) => c.species === kind);
@@ -154,6 +154,11 @@ export function makeShift(code) {
       if (solve(shift, shapeshifter).fee !== solve(fallFor(shift), shapeshifter).fee) break;
     }
   }
+
+  /* For each case its fault, the first one has none */
+  shuffle(R.FAULTS).forEach((id, i) => {
+    shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop() } : { id };
+  });
   return shift;
 }
 
