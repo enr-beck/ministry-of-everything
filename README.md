@@ -45,7 +45,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen.
 - A fax machine that catches fire
 - New fees, files, paper colours and codes in every shift
 
-Ideas that are not in the game yet are collected in [docs/ideas.md](docs/ideas.md).
+Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
 
 ## How it works
 
@@ -87,7 +87,7 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 | `src/html.js` | Small pieces of HTML that several pages need |
 | `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
-| `docs/ideas.md` | Ideas that are not in the game yet |
+| `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
 | `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |
 
 **Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.
