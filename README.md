@@ -27,7 +27,7 @@ The game can be installed as an app and then also runs without a network, except
 - **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
 - **iPhone and iPad:** in Safari "Share", then "Add to Home Screen"
 
-Everyone needs the same version. It is shown at the bottom of the start screen.
+Everyone needs the same version. It is shown at the bottom of the start screen. When a new version is published, a yellow notice appears on every open device within a few minutes. During a shift it only asks you to finish first, on the start screen and after a shift it has a button to reload.
 
 | Desk | Two players | Three players | Four players |
 |---|---|---|---|

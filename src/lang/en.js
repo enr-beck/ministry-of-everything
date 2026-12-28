@@ -10,8 +10,6 @@ export default {
     players: 'How many of you are playing?',
     language: 'Language',
     colours: 'Colours',
-    update: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
-    reload: 'Reload',
     version: (v) => `Version ${v}. It has to be the same on every device.`,
     counter: 'Counter',
     counterIntro:
@@ -26,6 +24,11 @@ export default {
     code: 'Shift code',
     enterOffice: 'Take a seat',
     badCode: 'There is no such code. Ask the counter to spell it again.',
+  },
+  update: {
+    now: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
+    later: 'There is a new version. Finish this shift first, then everyone reloads.',
+    reload: 'Reload',
   },
   howToPlay: {
     title: 'How to play',

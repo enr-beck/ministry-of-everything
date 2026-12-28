@@ -25,12 +25,17 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <!-- src/style.css shows only one of the two, depending on whether a shift is running -->
+    <div id="update" role="status" hidden>
+      <div class="now">
+        <p data-t="update.now"></p>
+        <button class="go" id="reload" data-t="update.reload"></button>
+      </div>
+      <p class="later" data-t="update.later"></p>
+    </div>
+
     <section id="start">
       <main>
-        <div id="update" class="paper" role="status" hidden>
-          <p data-t="start.update"></p>
-          <button class="go" id="reload" data-t="start.reload"></button>
-        </div>
         <div class="intro">
           <div>
             <h1 data-t="title"></h1>

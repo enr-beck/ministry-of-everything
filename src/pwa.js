@@ -1,5 +1,5 @@
 /* Installable app: registers the service worker, looks for new versions and points them out. */
-import { $ } from './session.js';
+import { $, leave, state } from './session.js';
 
 /* How often an open page checks, in milliseconds */
 const INTERVAL = 5 * 60 * 1000;
@@ -25,7 +25,7 @@ export function startServiceWorker() {
 
   /* The service worker also changes on the first visit or if the page already came fresh from the network.
      The page is only outdated if the service worker has deleted the files of its own version.
-     The notice is on the start screen only, so nobody switches version during a shift. */
+     During a shift the notice has no button, so nobody switches version before it is over. */
   const compare = async () => {
     $('update').hidden = await caches.has('ministry-of-everything-files-' + version);
   };
@@ -38,5 +38,9 @@ export function startServiceWorker() {
         if (controller.state === 'activated') compare();
       });
   });
-  $('reload').onclick = () => location.reload();
+  $('reload').onclick = () => {
+    /* The new version may compute a different shift, which would not fit the result of this one */
+    if (state) leave();
+    location.reload();
+  };
 }
