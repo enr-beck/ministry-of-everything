@@ -6,11 +6,11 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- From clerk upwards, every shift has a theme, such as full moon, open day or inspection. Each of the five brings one special rule for all cases. The counter sees the theme, the archive knows the rule. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+- From clerk upwards, every shift has a theme, such as full moon, open day or inspection. Each of the five brings one special rule for all cases. The counter sees the theme, the archive knows the rule. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
 
 ### Changed
 
-- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
 
 ## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
 
