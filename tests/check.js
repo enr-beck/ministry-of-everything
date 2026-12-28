@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { SIGNS } from '../src/art.js';
+import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.js';
 import { COLOURS } from '../src/colours.js';
 import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
 import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.js';
@@ -196,6 +197,85 @@ const manifests = languages.map((k) => {
 for (const m of manifests) assert.deepEqual(m, manifests[0]);
 for (const { src } of manifests[0].icons)
   assert.ok(existsSync(new URL('../public/' + src, import.meta.url)), src);
+
+/* ---------- Changelog: "What's new?" shows both files, so they have to match ---------- */
+{
+  const FILES = {
+    'CHANGELOG.md': ['Added', 'Changed', 'Fixed'],
+    'CHANGELOG.de.md': ['Neu', 'Geändert', 'Behoben'],
+  };
+  const outlines = Object.entries(FILES).map(([file, names]) => {
+    const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    const lines = text.split('\n');
+    /* Whatever the game would silently leave out is an error */
+    for (const line of lines.slice(lines.findIndex((x) => x.startsWith('## '))))
+      if (line.startsWith('## '))
+        assert.match(
+          line,
+          HEADING,
+          `${file}: has to be "## [0.1.2] - 2026-12-28 14:05 UTC - Title"`,
+        );
+      else if (line.startsWith('### '))
+        assert.ok(names.includes(line.slice(4)), `${file}: unknown group "${line}"`);
+      else assert.match(line, /^(- \S.*)?$/, `${file}: neither a heading nor an entry`);
+
+    const versions = parseChangelog(text);
+    assert.equal(versions.at(-1).version, '0.1.0', `${file}: the first version`);
+    /* A little later than now is fine, because clocks differ */
+    let before = Date.now() + 10 * 60 * 1000;
+    versions.forEach(({ version, time, groups }, i) => {
+      const at = Date.parse(time);
+      assert.equal(new Date(at).toISOString().slice(0, 16) + 'Z', time, `${file}: no such time`);
+      assert.ok(
+        at <= before,
+        `${file}: ${version} is later than the version above it, or than now`,
+      );
+      before = at;
+      if (i) {
+        const [major, minor, patch] = version.split('.').map(Number);
+        const next = [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`];
+        const above = versions[i - 1].version;
+        assert.ok(next.includes(above), `${file}: ${above} does not follow ${version}`);
+      }
+      const order = groups.map((g) => names.indexOf(g.name));
+      assert.ok(order.length, `${file}: ${version} is empty`);
+      assert.deepEqual(order, [...new Set(order)].sort(), `${file}: order of groups in ${version}`);
+      for (const { name, entries } of groups)
+        assert.ok(entries.length, `${file}: ${name} in ${version} is empty`);
+    });
+    return versions.map(
+      ({ version, time, groups }) =>
+        `${version} ${time} ${groups.map((g) => `${g.kind}: ${g.entries.length}`).join(', ')}`,
+    );
+  });
+  assert.deepEqual(outlines[1], outlines[0], 'CHANGELOG.de.md does not match CHANGELOG.md');
+  assert.deepEqual(Object.keys(KINDS), Object.values(FILES).flat());
+
+  const [example] = parseChangelog(
+    '# Title\n- Not an entry\n## [0.1.2] - 2026-12-25 18:00 UTC - A & B\n\n### Added\n\n' +
+      '- **New** <img src=x onerror="x()"> & `code`. ([#1](https://example.org/1), [#2](https://example.org/2))\n',
+  );
+  assert.deepEqual(example, {
+    version: '0.1.2',
+    time: '2026-12-25T18:00Z',
+    title: 'A & B',
+    groups: [
+      {
+        kind: 'added',
+        name: 'Added',
+        entries: ['**New** <img src=x onerror="x()"> & `code`.'],
+      },
+    ],
+  });
+  assert.equal(
+    entryHtml(example.groups[0].entries[0]),
+    '<b>New</b> &lt;img src=x onerror=&quot;x()&quot;&gt; &amp; code.',
+  );
+  assert.equal(entryHtml('See [this](javascript:x) <b>'), 'See this &lt;b&gt;');
+
+  assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99'));
+  assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+}
 
 /* ---------- Shifts ---------- */
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));

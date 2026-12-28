@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { COLOURS } from '../../src/colours.js';
 import { newCode } from '../../src/shift.js';
-import { expectToFit, openArchive } from './helpers.js';
+import { contrast, expectToFit, openArchive } from './helpers.js';
 
 const GREY_GREEN = 'rgb(198, 208, 195)';
 const PINK = 'rgb(244, 171, 184)';
@@ -27,24 +27,6 @@ test('starts in grey-green and remembers other colours everywhere', async ({ pag
   await openArchive(page, newCode('de'));
   await expect(body).toHaveCSS('background-color', PINK);
 });
-
-/* Contrast between the text of an element and the area behind it, as in WCAG */
-const contrast = (page, text, area) =>
-  page.evaluate(
-    ([a, b]) => {
-      const light = (selector, property) => {
-        const colour = getComputedStyle(document.querySelector(selector))[property];
-        const [red, green, blue] = colour.match(/[\d.]+/g).map((x) => {
-          const c = x / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05;
-      };
-      const [x, y] = [light(a, 'color'), light(b, 'backgroundColor')];
-      return Math.max(x, y) / Math.min(x, y);
-    },
-    [text, area],
-  );
 
 test('everything is readable in all colours', async ({ page }) => {
   await page.goto('how-to-play/');

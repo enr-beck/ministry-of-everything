@@ -54,7 +54,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - New fees, files, paper colours and codes in every shift
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
 
-Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
+What has changed so far is in the [changelog](CHANGELOG.md), which the game also shows under "What's new?" on the start screen, with the number of versions you have not read yet. Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
 
 ## How it works
 
@@ -62,7 +62,7 @@ The devices are not connected. All of them compute the same shift from the code.
 
 A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
-The version in the code is `SHIFT_VERSION` in `src/shift.js`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build.
+The version in the code is `SHIFT_VERSION` in `src/shift.js`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
 
 ## Development
 
@@ -76,13 +76,13 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run build` | Builds the game and the page "How to play" into `dist` |
-| `npm test` | Checks codes, rules and texts, for example that every rule can apply and all languages are complete |
+| `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run format` | Formats the code |
 
 Every push is checked. On `main`, the checked build is then published.
 
-The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
+The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
@@ -95,10 +95,12 @@ The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
 | `src/counter.js`, `src/archive.js` | The counter, and all other desks |
 | `src/art.js` | All drawings |
 | `src/colours.js` | The choice of colours, their values are in `src/style.css` |
+| `src/changelog.js`, `src/whats-new.js` | Reads the changelog, and shows it under "What's new?" |
+| `CHANGELOG.md`, `CHANGELOG.de.md` | What players notice in each version, in English and German. Both are built into the game |
 | `src/html.js` | Small pieces of HTML that several pages need |
 | `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
 | `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |
 
-**Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.
+**Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. "What's new?" then shows the English changelog. Names should sound alike within each group of three, so they are better adapted than translated.

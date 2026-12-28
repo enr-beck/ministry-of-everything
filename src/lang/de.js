@@ -49,6 +49,18 @@ export default {
     later: 'Es gibt eine neue Version. Spielt diese Schicht noch zu Ende, danach laden alle neu.',
     reload: 'Neu laden',
   },
+  /* The entries themselves are in CHANGELOG.de.md */
+  changelog: {
+    title: 'Was ist neu?',
+    back: 'Zurück',
+    unread: 'Ungelesen',
+    unreadCount: (n) => `${n} ungelesen`,
+    today: 'Heute',
+    yesterday: 'Gestern',
+    newer: 'Neuere',
+    older: 'Ältere',
+    page: (n, all) => `Seite ${n} von ${all}`,
+  },
   howToPlay: {
     title: 'So wird gespielt',
     toGame: 'Zum Spiel',

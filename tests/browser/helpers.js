@@ -89,3 +89,21 @@ export async function expectToFit(page) {
   });
   expect(problems).toEqual({ wide: 0, cut: [] });
 }
+
+/* Contrast between the text of an element and the area behind it, as in WCAG */
+export const contrast = (page, text, area) =>
+  page.evaluate(
+    ([a, b]) => {
+      const light = (selector, property) => {
+        const colour = getComputedStyle(document.querySelector(selector))[property];
+        const [red, green, blue] = colour.match(/[\d.]+/g).map((x) => {
+          const c = x / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05;
+      };
+      const [x, y] = [light(a, 'color'), light(b, 'backgroundColor')];
+      return Math.max(x, y) / Math.min(x, y);
+    },
+    [text, area],
+  );

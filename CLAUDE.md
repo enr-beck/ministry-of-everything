@@ -17,7 +17,8 @@ Never commit directly to `main`: every push there is published once the checks p
 ## Language
 
 - Names of files, classes, functions and variables are English. So are comments, commit messages and documentation.
-- Texts that players see belong in `src/lang/`, never in the code, and always in every language.
+- Texts that players see belong in `src/lang/`, never in the code, and always in every language. The only exception are the entries of the changelog.
+- `CHANGELOG.de.md` is the only Markdown file in German, because the game shows it to players.
 
 ## Structure
 
@@ -25,6 +26,18 @@ Never commit directly to `main`: every push there is published once the checks p
 - `public/` is copied into the build unchanged, `dist/` is generated.
 - All paths in the build must stay relative, because the game is published in a subfolder.
 - All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.js` changes every shift. Then `SHIFT_VERSION` there has to be raised by one, `npm test` says when.
+
+## Version and changelog
+
+The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under "What's new?".
+
+- Every pull request with visible changes to the interface or the mechanics adds the next patch version at the top of both files (`0.1.14` → `0.1.15`). All others get no entry and no version, for example refactoring, tests, CI, dependencies and documentation.
+- There is a new minor version only if Enrico asks for it.
+- With several open pull requests, the one merged first keeps its number. The others renumber: fetch `main`, leave its entries unchanged and put the own one above them with the next number and a new time.
+- The heading is `## [0.1.15] - 2026-12-28 14:05 UTC - Short title`, with the time of writing (`date -u '+%F %H:%M'`). Below it, only as needed and in this order: `### Added`, `### Changed`, `### Fixed`, in German `### Neu`, `### Geändert`, `### Behoben`. Whatever was removed belongs to "Changed".
+- Both files have the same versions, times and groups, and the same number of entries in each group. `npm test` checks this.
+- Write briefly and for players, with the words of the game and without names of files or functions. Do not give away what players should find out themselves. In the English file, each entry ends with the link to the pull request, which the game leaves out.
+- The version is only in the changelogs. It has nothing to do with `SHIFT_VERSION` or the version on the start screen.
 
 ## Before every commit
 

@@ -1,0 +1,140 @@
+# Changelog
+
+What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
+
+## [0.1.14] - 2026-12-28 21:50 UTC - What’s new?
+
+### Added
+
+- “What’s new?” on the start screen shows what has changed in the game, version by version, back to the very first one. ([#13](https://github.com/enr-beck/ministry-of-everything/pull/13))
+- A number on the button tells you how many versions you have not read yet. ([#13](https://github.com/enr-beck/ministry-of-everything/pull/13))
+
+## [0.1.13] - 2026-12-28 21:38 UTC - Three levels of difficulty
+
+### Added
+
+- Choose how difficult it should be: an internship without faults, clerk as before, or head of office with six cases in eight minutes and even more faults. ([#12](https://github.com/enr-beck/ministry-of-everything/pull/12))
+- If the counter has another version and your cases would not match, the game says so when you enter the code, and who has to reload. ([#12](https://github.com/enr-beck/ministry-of-everything/pull/12))
+
+### Changed
+
+- Shift codes now have six letters. Older codes no longer work. ([#12](https://github.com/enr-beck/ministry-of-everything/pull/12))
+- The time depends on the level. You can still turn off the clock. ([#12](https://github.com/enr-beck/ministry-of-everything/pull/12))
+
+## [0.1.12] - 2026-12-28 21:25 UTC - Case by case
+
+### Added
+
+- After the shift, the counter shows every case again: how long it took, what went wrong and what would have been correct. ([#11](https://github.com/enr-beck/ministry-of-everything/pull/11))
+
+### Changed
+
+- This replaces the solution that you only got for the last case of a shift you had lost. ([#11](https://github.com/enr-beck/ministry-of-everything/pull/11))
+
+## [0.1.11] - 2026-12-28 20:52 UTC - New versions are easier to notice
+
+### Changed
+
+- The notice about a new version now appears on every screen of the game, not only on the start screen. ([#10](https://github.com/enr-beck/ministry-of-everything/pull/10))
+- During a shift it asks you to finish first. After the shift you can reload right there. ([#10](https://github.com/enr-beck/ministry-of-everything/pull/10))
+
+## [0.1.10] - 2026-12-28 20:41 UTC - Power cut and lunch break
+
+### Added
+
+- Power cut: for one case, the counter only has a torch. Move it over the picture with your finger, the mouse or the arrow keys. ([#9](https://github.com/enr-beck/ministry-of-everything/pull/9))
+- Lunch break: for 30 seconds the counter may only say “mhm” and “mm-mm”, and the others have to ask the right questions. ([#9](https://github.com/enr-beck/ministry-of-everything/pull/9))
+
+### Changed
+
+- From the second case on, every case now comes with a fault, in a different order in every shift. Before, the fax machine always caught fire in the third and fifth case. ([#9](https://github.com/enr-beck/ministry-of-everything/pull/9))
+
+## [0.1.9] - 2026-12-28 20:39 UTC - Six new requests
+
+### Added
+
+- Six new requests with 18 stories, in three pairs that are easy to mix up. That makes 18 requests in all. ([#8](https://github.com/enr-beck/ministry-of-everything/pull/8))
+- A calendar now hangs at the counter. Every shift takes place on a weekday, and some rules depend on which one. ([#8](https://github.com/enr-beck/ministry-of-everything/pull/8))
+
+## [0.1.8] - 2026-12-28 20:27 UTC - Three new applicants
+
+### Added
+
+- A dragon, a two-headed troll and a shapeshifter now come to the counter, each with a quirk that makes you talk differently. ([#7](https://github.com/enr-beck/ministry-of-everything/pull/7))
+- The “Quirks” tab and “How to play” tell you how to deal with them. ([#7](https://github.com/enr-beck/ministry-of-everything/pull/7))
+
+## [0.1.7] - 2026-12-28 20:13 UTC - Grey-green app icon
+
+### Changed
+
+- The icon of the app and of the browser tab is now grey-green instead of pink, like the office. ([#6](https://github.com/enr-beck/ministry-of-everything/pull/6))
+
+## [0.1.6] - 2026-12-28 19:52 UTC - Six more colours
+
+### Added
+
+- Dove blue, lilac, mint, apricot and stone grey are new colours to choose from. ([#4](https://github.com/enr-beck/ministry-of-everything/pull/4))
+- “Night shift” is the first dark choice. Forms and tables stay light. ([#4](https://github.com/enr-beck/ministry-of-everything/pull/4))
+
+## [0.1.5] - 2026-12-28 19:38 UTC - Calmer colours
+
+### Added
+
+- Choose your colours on the start screen: grey-green, cream or pink. Every device remembers its own choice. ([#3](https://github.com/enr-beck/ministry-of-everything/pull/3))
+
+### Changed
+
+- The office is now a calm grey-green instead of pink. ([#3](https://github.com/enr-beck/ministry-of-everything/pull/3))
+
+## [0.1.4] - 2026-12-28 19:23 UTC - How to play
+
+### Added
+
+- The new page “How to play” explains how to start, who knows what and what gets in your way, with tips for your first round. You can open it from the start screen, in English and German. ([#2](https://github.com/enr-beck/ministry-of-everything/pull/2))
+- It goes through one complete example case, including the conversation. ([#2](https://github.com/enr-beck/ministry-of-everything/pull/2))
+
+### Changed
+
+- The page replaces the old one with card ideas. Links to that one now lead here. ([#2](https://github.com/enr-beck/ministry-of-everything/pull/2))
+
+## [0.1.3] - 2026-12-28 08:34 UTC - Install it and play offline
+
+### Added
+
+- You can install the game as an app on phones and computers.
+- After your first visit, the game also runs without a network.
+- The installed app keeps your shift for an hour, even if your phone closes it while you are in the voice chat.
+- The start screen shows the version, which has to be the same on every device. A notice tells you when there is a new one.
+
+## [0.1.2] - 2026-12-28 07:28 UTC - For three and four players
+
+### Added
+
+- Games for three and four players. The counter sets how many of you there are.
+- Two new desks, the cashier and the caretaker, take over part of the archive’s work. Everyone chooses a desk after entering the code, and each has its own list of steps.
+
+### Changed
+
+- Shift codes now have five letters, and a single wrong letter is always noticed. Older codes no longer work.
+
+## [0.1.1] - 2026-12-27 08:45 UTC - Now in English
+
+### Added
+
+- The whole game is now available in English as well as German, with names and stories of its own. It starts in the language of your browser, and you can change it on the start screen.
+- The shift code also sets the language, so both of you always play in the same one.
+
+### Fixed
+
+- The words on cursed stamps are no longer cut off on narrow phones.
+
+## [0.1.0] - 2026-12-27 08:29 UTC - First version
+
+### Added
+
+- A cooperative game for two people on two devices: one sits at the counter and sees who is standing there, the other sits in the archive and knows the rules. You can only stamp correctly if you talk to each other.
+- Five cases in ten minutes or without a clock. For each one you need the right stamp, fee and paper colour, and the third complaint ends the shift.
+- Twelve requests that are easy to mix up, files with names that sound alike, and circulars that change the rules in the middle of the shift.
+- Six kinds of applicant, each with a quirk of its own. You can turn the quirks off.
+- A fax machine that catches fire at the worst possible time.
+- A shift code puts both devices in the same shift, without an account. The fees, files and passwords are new every time.

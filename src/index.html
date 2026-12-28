@@ -41,6 +41,11 @@
             <h1 data-t="title"></h1>
             <p data-t="start.intro"></p>
             <p><a href="./how-to-play/" data-t="start.howToPlay"></a></p>
+            <p>
+              <button type="button" id="whats-new">
+                <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+              </button>
+            </p>
             <div class="language">
               <label for="language" data-t="start.language"></label>
               <select id="language"></select>
@@ -168,6 +173,24 @@
         <div id="choose-desk" class="paper wait" hidden></div>
         <nav role="tablist" id="tabs"></nav>
         <div id="folder" class="paper" role="tabpanel"></div>
+      </main>
+    </section>
+
+    <section id="changelog" hidden>
+      <div class="bar">
+        <div>
+          <b data-t="title"></b>
+          <button type="button" id="changelog-back" data-t="changelog.back"></button>
+        </div>
+      </div>
+      <main>
+        <h2 data-t="changelog.title"></h2>
+        <div id="versions"></div>
+        <nav id="pages">
+          <button type="button" id="newer" data-t="changelog.newer"></button>
+          <span id="page" aria-live="polite"></span>
+          <button type="button" id="older" data-t="changelog.older"></button>
+        </nav>
       </main>
     </section>
 
