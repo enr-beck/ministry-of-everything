@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.js';
+import { REQUESTS } from '../../src/rules.js';
 import { fallFor, makeShift, solve } from '../../src/shift.js';
 import {
   codeWith,
@@ -251,4 +252,18 @@ test('the werewolf eats the form unless the moon is taken into account', async (
   await expect(page.locator('#quirk')).toContainText(t.quirks.werewolf.calmTitle);
   await page.clock.fastForward(100_000);
   await expect(name).toHaveText(shift.cases[0].name);
+});
+
+test('the shapeshifter tells the story of its disguise, and its own without quirks', async ({
+  page,
+}) => {
+  const code = codeWith('de', (c) => c.species === 'shapeshifter' && c.story > 0);
+  const shift = makeShift(code);
+  const { id } = REQUESTS[shift.cases[0].request];
+  const speech = page.locator('#speech');
+  await openCounter(page, { code });
+  await expect(speech).toContainText(t.ownStories[shift.quirks.disguise.as][id]);
+  await page.evaluate(() => sessionStorage.clear());
+  await openCounter(page, { code, quirks: false });
+  await expect(speech).toContainText(t.ownStories.shapeshifter[id]);
 });

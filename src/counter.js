@@ -5,6 +5,7 @@ import { language, texts } from './i18n.js';
 import * as R from './rules.js';
 import { $, enter, leave, save, shift, state } from './session.js';
 import { newCode, readCode, solve } from './shift.js';
+import { storyFor } from './stories.js';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
 /* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
@@ -172,7 +173,7 @@ function draw() {
   $('window').classList.toggle('dark', dark);
   $('window').tabIndex = dark ? 0 : -1;
   $('speech').textContent = texts.counter.quote(
-    texts.requests[R.REQUESTS[c.request].id].stories[c.story],
+    storyFor(texts, R.REQUESTS[c.request].id, c, apparentSpecies()),
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');

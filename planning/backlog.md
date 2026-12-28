@@ -9,9 +9,9 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 
 Everything else has no order yet.
 
-## Stories and requests per applicant
+## Requests per applicant
 
-So far the stories do not depend on the applicant, so even a robot may want to park a coffin. Every applicant could get stories of their own for the existing requests, or requests that only they make. That gives more variety once players know all requests.
+Every kind of applicant has stories of its own, but all of them make the same requests. Some could get requests that only they make.
 
 ## Faults
 
