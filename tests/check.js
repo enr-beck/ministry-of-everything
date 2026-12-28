@@ -8,7 +8,7 @@ import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.
 import { preferredLanguage } from '../src/i18n.js';
 import { LANGUAGES } from '../src/lang/index.js';
 import * as R from '../src/rules.js';
-import { makeShift, newCode, readCode, solve } from '../src/shift.js';
+import { fallFor, makeShift, matchingFiles, newCode, readCode, solve } from '../src/shift.js';
 
 const SHIFTS = 4000;
 const languages = Object.keys(LANGUAGES);
@@ -54,11 +54,11 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const [en] = makeShift('FFFER').cases;
   assert.deepEqual(
     [de.name, de.species, de.request, de.number],
-    ['Edeltraut Kohl', 'vampire', 8, 440],
+    ['Ottokar Meyer', 'robot', 3, 697],
   );
   assert.deepEqual(
     [en.name, en.species, en.request, en.number],
-    ['Catherine Clark', 'alien', 5, 779],
+    ['Catherine Clarke', 'robot', 7, 915],
   );
 }
 
@@ -86,6 +86,7 @@ for (const k of languages) {
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
+  assert.deepEqual(Object.keys(t.quirks.troll.marks), R.TROLL_MARKS);
   assert.deepEqual(Object.keys(t.hats), R.HATS);
   assert.deepEqual(Object.keys(t.items), R.ITEMS);
   assert.deepEqual(
@@ -154,6 +155,7 @@ for (const { src } of manifests[0].icons)
 /* ---------- Shifts ---------- */
 const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
+const tellHits = {};
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
@@ -171,12 +173,37 @@ for (let n = 0; n < SHIFTS; n++) {
     storyHits[c.request][c.story]++;
     const result = solve(shift, i);
     for (const k of Object.keys(results)) results[k][result[k]]++;
+
+    const { burnt, honesty, heads, disguise } = shift.quirks;
+    if (c.species === 'dragon') {
+      assert.ok(burnt.length >= 3, `${code}: too few holes in ${c.name}`);
+      assert.deepEqual(matchingFiles(shift.files, c.name, burnt), [file]);
+    }
+    if (c.species === 'troll') {
+      const [honest, liar] = [...heads].sort(
+        (a, b) => honesty.indexOf(a.mark) - honesty.indexOf(b.mark),
+      );
+      assert.deepEqual([honest.age, honest.signature], [c.age, c.signature]);
+      assert.notEqual(liar.mark, honest.mark);
+      assert.notEqual(liar.age >= 100, c.age >= 100);
+      assert.notEqual(liar.signature, c.signature);
+    }
+    if (c.species === 'shapeshifter') {
+      assert.notEqual(
+        solve(fallFor(shift), i).fee,
+        result.fee,
+        `${code}: the disguise is harmless`,
+      );
+      const tell = `${disguise.as} ${disguise.tell}`;
+      tellHits[tell] = (tellHits[tell] ?? 0) + 1;
+    }
   });
 }
 R.REQUESTS.forEach((r, i) => {
   assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
   assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
 });
+assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
     counts.every((x) => x > SHIFTS * R.CASES * 0.05),

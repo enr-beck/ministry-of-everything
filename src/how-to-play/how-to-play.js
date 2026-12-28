@@ -133,13 +133,17 @@ function drawTrouble() {
     ghost: ['none', 'plant'],
     robot: ['hardHat', 'umbrella'],
     witch: ['flowers', 'chicken'],
-    dwarf: ['topHat', 'plant', 'hidden'],
+    dwarf: ['topHat', 'plant', { mode: 'hidden' }],
     alien: ['none', 'suitcase'],
+    dragon: ['none', 'plant'],
+    troll: ['none', 'umbrella', { marks: ['noseRing', 'eyePatch'] }],
+    /* As a witch with the wrong nose */
+    shapeshifter: ['flowers', 'chicken', { tell: 'nose' }, 'witch'],
   };
   const beings = R.SPECIES.map((k) => {
     const [name] = texts.species[k];
-    const [hat, item, mode] = looks[k];
-    return card(scene(k, hat, item, name, mode), name, `<p>${t.species[k]}</p>`);
+    const [hat, item, details, as = k] = looks[k];
+    return card(scene(as, hat, item, name, details), name, `<p>${t.species[k]}</p>`);
   });
   const fax = `<div class="fax">${faxMachine('blue', 'pretzel', texts.fax.label)}</div>`;
   $('trouble').innerHTML =

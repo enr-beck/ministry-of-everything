@@ -85,7 +85,7 @@ const PAGES = {
   },
   quirks() {
     const t = texts.archive.quirks;
-    const { stools, curse, digits, missingDigit } = shift.quirks;
+    const { stools, curse, digits, missingDigit, honesty } = shift.quirks;
     const stoolRows = R.HATS.map((k) => [
       k === 'none' ? t.bald : texts.hats[k],
       bold(texts.quirks.dwarf.stools[stools[k]]),
@@ -100,11 +100,18 @@ const PAGES = {
         `<span class="signs">${signArt(sign, texts.quirks.alien.sign)}</span>`,
         bold(digit),
       ]);
+    const realRows = Object.keys(R.DISGUISES).map((k) => [
+      bold(texts.species[k][0]),
+      texts.species[k][1],
+    ]);
     return (
       `<p>${t.text}</p>` +
       `<h2>${t.dwarf}</h2><p>${t.dwarfText}</p>${table(t.dwarfHead, stoolRows)}` +
       `<h2>${t.witch}</h2>${table(t.witchHead, curseRows)}<p>${t.witchText}</p>` +
       `<h2>${t.alien}</h2><p>${t.alienText}</p>${table(t.alienHead, signRows)}` +
+      `<h2>${t.troll}</h2><p>${t.trollText}</p>${list(honesty.map((mark) => texts.quirks.troll.marks[mark]))}` +
+      `<h2>${t.shapeshifter}</h2><p>${t.shapeshifterText}</p>${table(t.shapeshifterHead, realRows)}` +
+      `<h2>${t.dragon}</h2><p>${t.dragonText}</p>` +
       `<h2>${t.robot}</h2><p>${t.robotText}</p>` +
       `<h2>${t.ghost}</h2><p>${t.ghostText}</p>` +
       `<h2>${t.vampire}</h2><p>${t.vampireText}</p>`

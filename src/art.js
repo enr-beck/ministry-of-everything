@@ -1,13 +1,57 @@
 /* All drawings, as SVG text. */
 const D = '#2a1014';
-/* All heads start at y = 78, only the dwarf is moved down */
+/* Details that differ between the real vampire or witch and the shapeshifter in disguise */
+const ROSY = ['#f0b795', '#d8936f', '#f8cdb2'];
+const COLLARS = {
+  high: `<path d="M104 196L88 132 142 178ZM216 196L232 132 178 178Z" fill="#b3182b"/>`,
+  flat: `<path d="M126 184L160 206 194 184 204 206 172 222 160 208 148 222 116 206Z" fill="#fff" stroke="${D}" stroke-width="2"/>`,
+};
+const TEETH = {
+  fangs: `<path d="M144 163l5 13 5-11ZM166 165l5 11 5-13Z" fill="#fff" stroke="${D}"/>`,
+  straight: `<path d="M146 164Q160 169 174 164V173H146ZM153 166v7M160 167v6M167 166v7" fill="#fff" stroke="${D}" stroke-width="1.5"/>`,
+};
+const NOSES = {
+  long: (colour) =>
+    `<path d="M158 126Q146 146 126 158Q146 164 168 150Z" fill="${colour}" stroke="${D}" stroke-width="2"/>`,
+  button: (colour) =>
+    `<circle cx="160" cy="146" r="9" fill="${colour}" stroke="${D}" stroke-width="2"/>`,
+};
+const WART = `<circle cx="140" cy="153" r="4" fill="#5b3a1d"/>`;
+/* What tells the heads of the troll apart */
+const MARK_ART = {
+  noseRing: `<circle cx="160" cy="163" r="10" fill="none" stroke="${D}" stroke-width="8"/><circle cx="160" cy="163" r="10" fill="none" stroke="#ffd22e" stroke-width="5"/>`,
+  eyePatch: `<path d="M106 104L214 138" stroke="${D}" stroke-width="5"/><path d="M122 114H156V128Q154 146 139 146T122 128Z" fill="${D}"/>`,
+  plaster: `<g transform="rotate(-24 188 156)"><rect x="168" y="148" width="40" height="17" rx="7" fill="#fff" stroke="${D}" stroke-width="2"/><rect x="181" y="148" width="14" height="17" fill="#f1919f"/></g>`,
+  monocle: `<circle cx="180" cy="128" r="17" fill="#dff1ff" fill-opacity=".55" stroke="#dda50f" stroke-width="5"/><path d="M196 136Q212 160 204 190" stroke="#dda50f" stroke-width="3" fill="none"/>`,
+};
+const TROLL_HEAD = `<path d="M112 122Q92 104 84 122T108 152ZM208 122Q228 104 236 122T212 152Z" fill="#8c8350"/><path d="M106 124Q106 78 160 78T214 124Q220 190 160 192T106 124Z" fill="#b5ab6b"/><path d="M182 81Q214 92 214 124Q220 190 160 192Q204 160 182 81Z" fill="#8c8350"/><path d="M122 110Q160 96 198 110" stroke="#4d3a1c" stroke-width="9" fill="none"/><circle cx="140" cy="128" r="6" fill="${D}"/><circle cx="180" cy="128" r="6" fill="${D}"/><ellipse cx="160" cy="146" rx="17" ry="13" fill="#cfc588" stroke="${D}" stroke-width="2"/><path d="M134 170Q160 182 186 170" stroke="${D}" stroke-width="4" fill="none"/><path d="M140 172l4-13 8 16ZM180 172l-4-13-8 16Z" fill="#fff" stroke="${D}"/>`;
+/* Both heads are drawn like all others and then moved to the left and to the right */
+const besideEachOther = (heads) =>
+  heads
+    .map((head, i) => `<g transform="translate(${[-8, 88][i]} 52) scale(.72)">${head}</g>`)
+    .join('');
+/* All heads start at y = 78, only the dwarf is moved down. Functions get the details of scene(). */
 const HEADS = {
-  vampire: `<path d="M70 262Q78 178 160 178T250 262Z" fill="#231326"/><path d="M104 196L88 132 142 178ZM216 196L232 132 178 178Z" fill="#b3182b"/><path d="M144 180L160 212 176 180Z" fill="#fff"/><path d="M114 118Q114 78 160 78T206 118Q206 186 160 190T114 118Z" fill="#efe6ee"/><path d="M176 80Q206 88 206 118Q206 180 160 190Q194 160 176 80Z" fill="#d3c4d6"/><path d="M112 124Q108 74 160 74T208 124Q196 100 172 98L160 114 148 98Q124 100 112 124Z" fill="#231326"/><g fill="${D}"><circle cx="142" cy="132" r="5"/><circle cx="178" cy="132" r="5"/></g><path d="M132 122L150 126M188 122L170 126" stroke="${D}" stroke-width="4"/><path d="M138 160Q160 172 182 160" stroke="${D}" stroke-width="3" fill="none"/><path d="M144 163l5 13 5-11ZM166 165l5 11 5-13Z" fill="#fff" stroke="${D}"/>`,
+  vampire({ tell } = {}) {
+    const [light, dark] = tell === 'skin' ? ROSY : ['#efe6ee', '#d3c4d6'];
+    const collar = tell === 'collar' ? COLLARS.flat : COLLARS.high;
+    const teeth = tell === 'fangs' ? TEETH.straight : TEETH.fangs;
+    return `<path d="M70 262Q78 178 160 178T250 262Z" fill="#231326"/>${collar}<path d="M144 180L160 212 176 180Z" fill="#fff"/><path d="M114 118Q114 78 160 78T206 118Q206 186 160 190T114 118Z" fill="${light}"/><path d="M176 80Q206 88 206 118Q206 180 160 190Q194 160 176 80Z" fill="${dark}"/><path d="M112 124Q108 74 160 74T208 124Q196 100 172 98L160 114 148 98Q124 100 112 124Z" fill="#231326"/><g fill="${D}"><circle cx="142" cy="132" r="5"/><circle cx="178" cy="132" r="5"/></g><path d="M132 122L150 126M188 122L170 126" stroke="${D}" stroke-width="4"/><path d="M138 160Q160 172 182 160" stroke="${D}" stroke-width="3" fill="none"/>${teeth}`;
+  },
   ghost: `<path d="M92 262V142Q92 78 160 78T228 142V262L212 248 194 262 177 248 160 262 143 248 126 262 109 248Z" fill="#fff" opacity=".86"/><path d="M190 86Q228 100 228 142V262L212 248 200 258Q214 150 190 86Z" fill="#c9d3f0" opacity=".9"/><ellipse cx="140" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="180" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="160" cy="174" rx="10" ry="13" fill="${D}"/>`,
   robot: `<path d="M86 262V206Q86 194 98 194H222Q234 194 234 206V262Z" fill="#8a97a8"/><path d="M200 194H222Q234 194 234 206V262H208Z" fill="#69768a"/><rect x="146" y="180" width="28" height="18" fill="#56627a"/><rect x="108" y="78" width="104" height="104" rx="8" fill="#b9c3cf"/><path d="M188 78H204Q212 78 212 86V174Q212 182 204 182H188Z" fill="#8f9bac"/><rect x="96" y="116" width="12" height="28" fill="#56627a"/><rect x="212" y="116" width="12" height="28" fill="#56627a"/><rect x="124" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><rect x="168" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M130 148H190V168H130ZM145 148v20M160 148v20M175 148v20" stroke="${D}" stroke-width="3" fill="#56627a"/><g fill="#56627a"><circle cx="116" cy="87" r="3"/><circle cx="204" cy="87" r="3"/><circle cx="116" cy="174" r="3"/><circle cx="204" cy="174" r="3"/></g>`,
-  witch: `<path d="M104 116Q84 190 96 232H224Q236 190 216 116Z" fill="#c4561d"/><path d="M78 262Q86 192 160 192T242 262Z" fill="#4a2468"/><path d="M116 118Q116 78 160 78T204 118Q204 170 160 194Q116 170 116 118Z" fill="#8fb850"/><path d="M178 81Q204 90 204 118Q204 170 160 194Q196 150 178 81Z" fill="#6f973a"/><path d="M112 126Q112 74 160 74T208 126Q190 92 160 92T112 126Z" fill="#c4561d"/><circle cx="142" cy="126" r="5" fill="${D}"/><circle cx="180" cy="126" r="5" fill="${D}"/><path d="M158 126Q146 146 126 158Q146 164 168 150Z" fill="#a7cf63" stroke="${D}" stroke-width="2"/><circle cx="140" cy="153" r="4" fill="#5b3a1d"/><path d="M150 172Q166 178 180 166" stroke="${D}" stroke-width="3" fill="none"/>`,
+  witch({ tell } = {}) {
+    const [light, dark, tip] = tell === 'skin' ? ROSY : ['#8fb850', '#6f973a', '#a7cf63'];
+    const nose = tell === 'nose' ? NOSES.button : NOSES.long;
+    const wart = tell === 'wart' ? '' : WART;
+    return `<path d="M104 116Q84 190 96 232H224Q236 190 216 116Z" fill="#c4561d"/><path d="M78 262Q86 192 160 192T242 262Z" fill="#4a2468"/><path d="M116 118Q116 78 160 78T204 118Q204 170 160 194Q116 170 116 118Z" fill="${light}"/><path d="M178 81Q204 90 204 118Q204 170 160 194Q196 150 178 81Z" fill="${dark}"/><path d="M112 126Q112 74 160 74T208 126Q190 92 160 92T112 126Z" fill="#c4561d"/><circle cx="142" cy="126" r="5" fill="${D}"/><circle cx="180" cy="126" r="5" fill="${D}"/>${nose(tip)}${wart}<path d="M150 172Q166 178 180 166" stroke="${D}" stroke-width="3" fill="none"/>`;
+  },
   dwarf: `<path d="M118 120Q118 78 160 78T202 120V150H118Z" fill="#eab08c"/><path d="M182 82Q202 92 202 120V150H186Z" fill="#cf8d69"/><path d="M104 128Q112 146 136 142Q160 132 184 142Q208 146 216 128Q240 210 200 262H120Q80 210 104 128Z" fill="#d9772b"/><path d="M196 144Q214 142 216 128Q240 210 200 262H176Q216 210 196 144Z" fill="#b2581a"/><circle cx="142" cy="116" r="5" fill="${D}"/><circle cx="178" cy="116" r="5" fill="${D}"/><path d="M130 104L150 108M190 104L170 108" stroke="#a04c14" stroke-width="7"/><ellipse cx="160" cy="132" rx="15" ry="11" fill="#e08f73"/><path d="M146 158Q160 166 174 158" stroke="${D}" stroke-width="4" fill="none"/>`,
   alien: `<path d="M100 262Q106 196 160 196T220 262Z" fill="#d8dde8"/><path d="M148 176h24v26h-24Z" fill="#7a55b8"/><path d="M100 124Q100 78 160 78T220 124Q214 172 160 188Q106 172 100 124Z" fill="#9d78d8"/><path d="M186 82Q220 92 220 124Q214 172 160 188Q208 150 186 82Z" fill="#7a55b8"/><g fill="#fff" stroke="${D}" stroke-width="3"><circle cx="128" cy="132" r="14"/><circle cx="160" cy="120" r="15"/><circle cx="192" cy="132" r="14"/></g><g fill="${D}"><circle cx="129" cy="134" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="191" cy="134" r="6"/></g><path d="M150 164Q160 170 170 164" stroke="${D}" stroke-width="3" fill="none"/>`,
+  dragon: `<path d="M84 262Q90 188 160 188T236 262Z" fill="#23857c"/><path d="M128 262Q128 200 160 198T192 262Z" fill="#f3d98b"/><path d="M132 220H188M129 240H191" stroke="#c9a64f" stroke-width="4"/><path d="M114 112Q84 108 74 78Q100 84 124 96ZM206 112Q236 108 246 78Q220 84 196 96Z" fill="#fff3d6" stroke="${D}" stroke-width="2"/><path d="M112 118Q112 78 160 78T208 118L204 150H116Z" fill="#35a99d"/><path d="M180 81Q208 90 208 118L204 150H186Z" fill="#23857c"/><path d="M104 162Q104 138 160 138T216 162Q216 194 160 194T104 162Z" fill="#4cc2b5"/><path d="M196 143Q216 150 216 162Q216 194 160 194Q204 180 196 143Z" fill="#23857c"/><g fill="#ffe26a" stroke="${D}" stroke-width="3"><ellipse cx="138" cy="118" rx="11" ry="12"/><ellipse cx="182" cy="118" rx="11" ry="12"/></g><path d="M138 109v18M182 109v18" stroke="${D}" stroke-width="5"/><ellipse cx="142" cy="156" rx="7" ry="5" fill="${D}"/><ellipse cx="178" cy="156" rx="7" ry="5" fill="${D}"/><path d="M122 176Q160 190 198 176" stroke="${D}" stroke-width="3" fill="none"/><g fill="#fffaf2" stroke="#b9a9ad" stroke-width="2"><circle cx="106" cy="142" r="9"/><circle cx="94" cy="128" r="12"/><circle cx="226" cy="140" r="8"/><circle cx="234" cy="126" r="10"/></g>`,
+  troll: ({ marks = [] } = {}) =>
+    `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + (MARK_ART[marks[i]] ?? '')))}`,
+  shapeshifter: `<path d="M76 262Q70 220 108 204T160 180T216 206T246 262Z" fill="#a9a3b5"/><path d="M196 194Q220 200 230 220T246 262H206Q216 220 196 194Z" fill="#878095"/><path d="M112 122Q112 78 160 78T208 122Q212 160 198 176T186 208Q178 214 176 196T140 194Q134 216 126 200T112 122Z" fill="#c3bdce"/><path d="M180 81Q208 92 208 122Q212 160 198 176T186 208Q190 150 180 81Z" fill="#a19aaf"/><circle cx="140" cy="128" r="15" fill="#fff" stroke="${D}" stroke-width="3"/><circle cx="141" cy="130" r="6" fill="${D}"/><ellipse cx="182" cy="124" rx="9" ry="6" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M182 119v10" stroke="${D}" stroke-width="3"/><path d="M138 166Q150 158 160 166T184 162" stroke="${D}" stroke-width="3" fill="none"/>`,
 };
 const HAT_ART = {
   none: '',
@@ -34,9 +78,15 @@ const ITEM_ART = {
   plant: `<path d="M292 216Q250 206 254 160Q288 170 292 216Q288 152 310 136Q326 170 294 216Q306 180 338 178Q336 212 294 218Z" fill="#3f8f45"/><path d="M294 216Q306 180 338 178Q336 212 294 218Z" fill="#2c6b34"/><path d="M264 210H322L314 256H272Z" fill="#c9562f"/><path d="M306 210h16l-8 46h-12Z" fill="#9c3d1c"/><rect x="259" y="204" width="68" height="12" fill="#dd6d43"/>`,
 };
 const ASHES = `<path d="M84 262Q110 214 160 208T238 262Z" fill="#8d8590"/><path d="M176 210Q214 220 238 262H196Q200 230 176 210Z" fill="#6d6572"/><path d="M92 262L104 226 134 262ZM228 262L216 226 188 262Z" fill="#b3182b"/>`;
-/* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool */
-export const scene = (species, hat, item, label, mode = '') =>
-  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${HEADS[species]}${HAT_ART[hat]}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}</svg>`;
+const figure = (species, hat, details) => {
+  const head = HEADS[species];
+  const hats = species === 'troll' ? besideEachOther([HAT_ART[hat], HAT_ART[hat]]) : HAT_ART[hat];
+  return (typeof head === 'function' ? head(details) : head) + hats;
+};
+/* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool
+   tell: the wrong detail of a disguised shapeshifter, marks: one for each head of the troll */
+export const scene = (species, hat, item, label, { mode = '', ...details } = {}) =>
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}</svg>`;
 export const faxMachine = (lamp, symbol, label) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {
@@ -68,4 +118,4 @@ export const signArt = (sign, label) =>
   `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;
 
 /* Only for the app icons, see scripts/icons.js */
-export const portrait = (species, hat) => HEADS[species] + HAT_ART[hat];
+export const portrait = (species, hat) => figure(species, hat);

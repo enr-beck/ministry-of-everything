@@ -141,6 +141,12 @@ export default {
           'Reicht kaum über die Theke. Beschreibt, was herausschaut, dann weiß das Archiv, welcher Hocker passt.',
         alien:
           'Schreibt Zahlen in eigenen Zeichen. Das Archiv hat ein Wörterbuch, aber eine Ziffer ist herausgerissen.',
+        dragon:
+          'Niest Löcher ins Formular. Vom Namen fehlen Buchstaben, und das Archiv findet aus dem Rest die richtige Akte heraus.',
+        troll:
+          'Die beiden Köpfe widersprechen sich bei Alter und Unterschrift. Das Archiv weiß, woran man den ehrlichen erkennt.',
+        shapeshifter:
+          'Gibt sich als Vampir oder Hexe aus und macht sogar deren Macke nach. Nur ein Detail stimmt nicht. Wer es übersieht, verlangt die falsche Gebühr.',
       },
       fax: 'Beim dritten und beim fünften Fall. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
       circulars:
@@ -234,6 +240,8 @@ export default {
       ashesTitle: 'Nur noch Asche',
       ashesText:
         'Die Sonne war schneller. Das gibt eine Beschwerde. Der Antrag gilt trotzdem weiter, und Zeitdruck macht er jetzt keinen mehr.',
+      unharmedTitle: 'Die Sonne ist aufgegangen',
+      unharmedText: 'Er steht immer noch da und zerfällt kein bisschen. Seltsam für einen Vampir.',
     },
     ghost: {
       fading: 'Das Formular verblasst',
@@ -279,6 +287,25 @@ export default {
         `Jedes Zeichen ist eine Ziffer. Beschreib sie ${who.toThe}. Dort gibt es ein Wörterbuch.`,
       sign: 'Fremdes Zeichen',
     },
+    dragon: {
+      title: 'Löcher im Formular',
+      text: (who) =>
+        `Er musste niesen. Buchstabier ${who.toThe} den Namen und sag die Löcher mit an. Jedes Loch war ein Buchstabe.`,
+      hole: 'Brandloch',
+    },
+    troll: {
+      title: 'Zwei Köpfe, zwei Meinungen',
+      text: (who) =>
+        `Einer der beiden lügt, bei Alter und Unterschrift. Beschreib ${who.toThe} beide Köpfe. Dort steht, welcher ehrlich ist.`,
+      heads: ['links', 'rechts'],
+      unsigned: 'nichts',
+      marks: {
+        noseRing: 'Nasenring',
+        eyePatch: 'Augenklappe',
+        plaster: 'Pflaster auf der Wange',
+        monocle: 'Monokel',
+      },
+    },
   },
   end: {
     stamp: { done: 'Feierabend', time: 'Amt geschlossen', complaints: 'Dienstaufsicht' },
@@ -292,6 +319,7 @@ export default {
     wanted: (name, request) => `${name} wollte: <b>${request}</b>.`,
     correct: (stamp, fee, paper) =>
       `Hier wäre richtig gewesen: <b>${stamp}, ${fee} Taler, ${paper}</b>.`,
+    shapeshifter: 'Das war nämlich ein Gestaltwandler.',
     swap: 'Tauscht für die nächste Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
     again: 'Nochmal am Schalter',
     home: 'Zur Rollenwahl',
@@ -418,6 +446,16 @@ export default {
       alien: 'Alien: Wörterbuch der Zahlen',
       alienText: 'Eine Ziffer ist herausgerissen. Passt kein Zeichen, ist es die.',
       alienHead: ['Zeichen', 'Ziffer'],
+      troll: 'Troll: der ehrliche Kopf',
+      trollText:
+        'Alter und Unterschrift gibt es doppelt, aber nur ein Kopf ist ehrlich. Lass dir beide beschreiben und geh die Liste von oben nach unten durch. Wer das erste Merkmal hat, das vorkommt, sagt die Wahrheit.',
+      shapeshifter: 'Gestaltwandler: falscher Vampir, falsche Hexe',
+      shapeshifterText:
+        'Er macht alles nach, auch die Macke, aber ein Merkmal ist falsch. Frag bei jedem Vampir und jeder Hexe alle drei ab. Stimmt eines nicht, gelten Gebühr und Vorschriften für Gestaltwandler.',
+      shapeshifterHead: ['Echt', 'Nur mit allen drei Merkmalen'],
+      dragon: 'Drache: Löcher im Formular',
+      dragonText:
+        'Lass dir vom Namen jeden Buchstaben und jedes Loch ansagen. Ein Loch ist genau ein Buchstabe. Es passt immer nur eine Akte.',
       robot: 'Roboter: nur Ja und Nein',
       robotText:
         'Der Schalter darf drei Fragen stellen, zu Alter, Unterschrift und Wartenummer. Drei reichen immer, wenn ihr vorher klärt, worauf es ankommt.',
@@ -448,6 +486,12 @@ export default {
     witch: ['Hexe', 'Grüne Haut, lange Nase, Warze'],
     dwarf: ['Zwerg', 'Kaum über der Theke, manchmal gar nicht zu sehen, riesiger Bart'],
     alien: ['Alien', 'Violett, drei Augen'],
+    dragon: ['Drache', 'Türkise Schuppen, Hörner, Rauchwölkchen'],
+    troll: ['Troll', 'Zwei Köpfe auf einem Körper'],
+    shapeshifter: [
+      'Gestaltwandler',
+      'Grau und glatt wie Knete, oder ein Vampir oder eine Hexe mit einem falschen Merkmal',
+    ],
   },
   hats: { none: 'ohne', topHat: 'Zylinder', hardHat: 'Bauhelm', flowers: 'Blumenkranz' },
   items: { umbrella: 'Regenschirm', chicken: 'Huhn', suitcase: 'Koffer', plant: 'Topfpflanze' },

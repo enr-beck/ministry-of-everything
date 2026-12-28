@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.js';
-import { makeShift, solve } from '../../src/shift.js';
+import { fallFor, makeShift, solve } from '../../src/shift.js';
 import {
   codeWith,
   expectToFit,
@@ -59,7 +59,12 @@ test('the robot answers three questions', async ({ page }) => {
 });
 
 test('the archive knows the words of the witch', async ({ page, context }) => {
-  const code = await openCounter(page, { code: first('witch') });
+  /* The next one must not be a shapeshifter, who could curse the stamps as well */
+  const witch = codeWith(
+    'de',
+    (c, { cases }) => c.species === 'witch' && cases[1].species !== 'shapeshifter',
+  );
+  const code = await openCounter(page, { code: witch });
   const archive = await context.newPage();
   await openArchive(archive, code);
   const right = solve(makeShift(code), 0);
@@ -112,4 +117,67 @@ test('the numbers of the alien can be read with the dictionary', async ({ page, 
   const c = makeShift(code).cases[0];
   expect(await read('number')).toBe(String(c.number));
   expect(await read('age')).toBe(String(c.age));
+});
+
+test('only one file fits the burnt name of the dragon', async ({ page, context }) => {
+  const code = await openCounter(page, { code: first('dragon') });
+  const c = makeShift(code).cases[0];
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  const [files] = await readTables(archive, 'files');
+  const read = await page
+    .locator('[data-field=name]')
+    .evaluate((e) => [...e.childNodes].map((n) => n.textContent || '.').join(''));
+  expect(read).toContain('.');
+  expect(files.map((f) => f[0]).filter((n) => new RegExp(`^${read}$`).test(n))).toEqual([c.name]);
+  await expectToFit(page);
+});
+
+test('the archive knows the honest head of the troll', async ({ page, context }) => {
+  const code = await openCounter(page, { code: first('troll') });
+  const { cases, quirks } = makeShift(code);
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  await openTab(archive, 'quirks');
+  const order = await archive.locator('#folder li').allTextContents();
+  const seen = quirks.heads.map((head) => t.quirks.troll.marks[head.mark]);
+  const honest = seen.indexOf(order.find((mark) => seen.includes(mark)));
+  const claims = page.locator('[data-field=age] .claim');
+  await expect(claims).toHaveCount(2);
+  await expect(claims.nth(honest)).toContainText(t.counter.years(cases[0].age));
+  await expect(claims.nth(1 - honest)).not.toContainText(t.counter.years(cases[0].age));
+  await expect(page.locator('[data-field=signature] .claim')).toHaveCount(2);
+  await expectToFit(page);
+});
+
+const disguisedAs = (species) =>
+  codeWith('de', (c, { quirks }) => c.species === 'shapeshifter' && quirks.disguise.as === species);
+
+test('the shapeshifter copies the vampire, but does not crumble', async ({ page }) => {
+  await page.clock.install();
+  await openCounter(page, { code: disguisedAs('vampire') });
+  await expect(page.locator('#quirk')).toContainText(t.quirks.vampire.title);
+  await page.clock.fastForward(91_000);
+  await expect(page.locator('#quirk')).toContainText(t.quirks.vampire.unharmedTitle);
+  await expect(page.locator('#complaints')).toHaveText('Beschwerden 0 von 3');
+});
+
+test('falling for the shapeshifter leads to a complaint', async ({ page }) => {
+  const code = await openCounter(page, { code: disguisedAs('witch') });
+  await expect(page.locator('#quirk')).toContainText(t.quirks.witch.title);
+  const shift = makeShift(code);
+  for (let i = 0; i < 3; i++) await stamp(page, solve(fallFor(shift), 0));
+  await expect(page.locator('#end')).toContainText(t.end.shapeshifter);
+});
+
+test('without quirks the troll agrees with itself', async ({ page }) => {
+  await openCounter(page, { code: first('troll'), quirks: false });
+  await expect(page.locator('#quirk')).toBeHidden();
+  await expect(page.locator('.claim')).toHaveCount(0);
+});
+
+test('without quirks the dragon does not sneeze', async ({ page }) => {
+  await openCounter(page, { code: first('dragon'), quirks: false });
+  await expect(page.locator('[data-field=name]')).toHaveText(/\w/);
+  await expect(page.locator('.hole')).toHaveCount(0);
 });

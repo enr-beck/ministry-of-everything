@@ -136,6 +136,12 @@ export default {
           'Hardly reaches the counter. Describe what is sticking out, and the archive knows which stool fits.',
         alien:
           'Writes numbers in signs of its own. The archive has a dictionary, but one digit has been torn out.',
+        dragon:
+          'Sneezes holes into the form. Letters of the name are missing, and the archive works out the right file from what is left.',
+        troll:
+          'The two heads contradict each other about age and signature. The archive knows how to recognise the honest one.',
+        shapeshifter:
+          'Pretends to be a vampire or a witch and even copies their quirk. Only one detail is wrong. Whoever misses it charges the wrong fee.',
       },
       fax: 'In the third and the fifth case. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
       circulars:
@@ -228,6 +234,8 @@ export default {
       ashesTitle: 'Nothing but ashes',
       ashesText:
         'The sun was faster. That is a complaint. The request still stands, and at least the ashes are in no hurry.',
+      unharmedTitle: 'The sun is up',
+      unharmedText: 'They are still standing there, not crumbling at all. Odd for a vampire.',
     },
     ghost: {
       fading: 'The form is fading',
@@ -272,6 +280,25 @@ export default {
       text: (who) => `Every sign is a digit. Describe them to ${who.toThe}, there is a dictionary.`,
       sign: 'Alien sign',
     },
+    dragon: {
+      title: 'Holes in the form',
+      text: (who) =>
+        `They had to sneeze. Spell the name to ${who.toThe}, and mention the holes too. Each hole used to be one letter.`,
+      hole: 'Burnt hole',
+    },
+    troll: {
+      title: 'Two heads, two opinions',
+      text: (who) =>
+        `One of the two is lying, about both age and signature. Describe both heads to ${who.toThe}, and you will hear which one is honest.`,
+      heads: ['left', 'right'],
+      unsigned: 'nothing',
+      marks: {
+        noseRing: 'Nose ring',
+        eyePatch: 'Eye patch',
+        plaster: 'Plaster on the cheek',
+        monocle: 'Monocle',
+      },
+    },
   },
   end: {
     stamp: { done: 'Closing time', time: 'Office closed', complaints: 'Under review' },
@@ -285,6 +312,7 @@ export default {
     wanted: (name, request) => `What ${name} wanted: <b>${request}</b>.`,
     correct: (stamp, fee, paper) =>
       `The correct answer was: <b>${stamp}, ${fee} crowns, ${paper}</b>.`,
+    shapeshifter: 'That was a shapeshifter, you see.',
     swap: 'Swap roles for the next shift. The fees, files and faults will be new.',
     again: 'Counter again',
     home: 'Choose a role',
@@ -410,6 +438,16 @@ export default {
       alien: 'Alien: dictionary of digits',
       alienText: 'One digit has been torn out. If no sign fits, it is that one.',
       alienHead: ['Sign', 'Digit'],
+      troll: 'Troll: the honest head',
+      trollText:
+        'There are two answers for age and signature, but only one head is honest. Have both described to you and go through the list from top to bottom. Whoever has the first feature that comes up is telling the truth.',
+      shapeshifter: 'Shapeshifter: false vampire, false witch',
+      shapeshifterText:
+        'They copy everything, even the quirk, but one feature is wrong. Check all three for every vampire and every witch. If one is wrong, the fee and the rules for shapeshifters apply.',
+      shapeshifterHead: ['Real', 'Only with all three features'],
+      dragon: 'Dragon: holes in the form',
+      dragonText:
+        'Have every letter and every hole of the name read out to you. A hole is exactly one letter. Only one file ever fits.',
       robot: 'Robot: only yes or no',
       robotText:
         'The counter may ask three questions, about age, signature and queue number. Three are always enough if you agree first on what matters.',
@@ -440,6 +478,12 @@ export default {
     witch: ['Witch', 'Green skin, long nose, wart'],
     dwarf: ['Dwarf', 'Barely above the counter, sometimes out of sight, huge beard'],
     alien: ['Alien', 'Purple, three eyes'],
+    dragon: ['Dragon', 'Turquoise scales, horns, little clouds of smoke'],
+    troll: ['Troll', 'Two heads on one body'],
+    shapeshifter: [
+      'Shapeshifter',
+      'Grey and smooth like putty, or a vampire or a witch with one wrong feature',
+    ],
   },
   hats: { none: 'none', topHat: 'Top hat', hardHat: 'Hard hat', flowers: 'Flower crown' },
   items: { umbrella: 'Umbrella', chicken: 'Chicken', suitcase: 'Suitcase', plant: 'Potted plant' },
