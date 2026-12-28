@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.18] - 2026-12-28 22:42 UTC - Regulars
+
+### Added
+
+- Whoever you reject may turn up again later in the same shift, offended and with one more warning than in the file. ([#19](https://github.com/enr-beck/ministry-of-everything/pull/19))
+
+### Changed
+
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#19](https://github.com/enr-beck/ministry-of-everything/pull/19))
+
 ## [0.1.17] - 2026-12-28 22:39 UTC - Everyone has their own story
 
 ### Added

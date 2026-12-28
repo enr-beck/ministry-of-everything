@@ -150,6 +150,7 @@ function drawTrouble() {
   const dark = scene('witch', 'topHat', 'plant', texts.faults.powerCut.title, {
     torch: { x: 160, y: 135 },
   });
+  const regular = scene('alien', 'flowers', 'umbrella', t.regulars.title, { offended: true });
   $('trouble').innerHTML =
     beings.join('') +
     card(
@@ -159,7 +160,8 @@ function drawTrouble() {
     ) +
     card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`) +
     card(inBox(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`) +
-    card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`);
+    card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`) +
+    card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`);
 }
 
 function draw() {
