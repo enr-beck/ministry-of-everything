@@ -78,7 +78,11 @@ for (const language of Object.keys(LANGUAGES)) {
 
           /* Work it out like a player: from the visible tables and the rule list */
           const [, warnings] = files.find((f) => f[0] === c.name);
-          let seen = { ...c, warnings: Number(warnings) };
+          /* Whoever comes back says so, and has one more warning */
+          const comesBack = c.firstVisit !== undefined;
+          if (comesBack)
+            await expect(page.locator('#speech')).toContainText(t.counter.grumbles[c.grumble]);
+          let seen = { ...c, warnings: Number(warnings) + comesBack };
           for (const x of circulars) if (x.changes === 'case') seen = x.apply(seen);
           let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
           if (c.age >= 100) fee = Math.max(0, fee - 1);
@@ -155,6 +159,40 @@ test('the calendar at the counter shows the day that the rules need', async ({ p
   const code = codeWith('de', (c) => c.request === request && c.day === 'monday');
   await openCounter(page, { code });
   await expect(page.locator('#window')).toContainText(LANGUAGES.de.days.monday);
+});
+
+test('whoever was rejected comes back offended, with one more warning', async ({
+  page,
+  context,
+}) => {
+  const t = LANGUAGES.de;
+  const code = codeWith(
+    'de',
+    (c, { cases, faults }) =>
+      cases[2].firstVisit === 0 && faults[1].id !== 'fire' && faults[2].id !== 'fire',
+  );
+  const shift = makeShift(code);
+  await openCounter(page, { code, quirks: false });
+  await expect(page.locator('#speech')).not.toContainText(t.counter.grumbles[0]);
+  await stamp(page, solve(shift, 0));
+  await stamp(page, solve(shift, 1));
+  await expect(page.locator('#speech')).toContainText(t.counter.grumbles[shift.cases[2].grumble]);
+  await expect(page.locator('[data-field=name]')).toHaveText(shift.cases[0].name);
+  await expectToFit(page);
+
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  const [files] = await readTables(archive, 'files');
+  const [, warnings] = files.find((f) => f[0] === shift.cases[2].name);
+  expect(Number(warnings)).toBe(shift.cases[2].warnings - 1);
+  await expect(archive.locator('#folder')).toContainText('eine Mahnung mehr');
+
+  /* Whoever forgets the new warning gets a complaint */
+  const cases = shift.cases.map((c, i) => (i === 2 ? { ...c, warnings: Number(warnings) } : c));
+  await stamp(page, solve({ ...shift, cases }, 2));
+  await expect(page.locator('#complaints')).toHaveText('Beschwerden 1 von 3');
+  for (let i = 0; i < 2; i++) await stamp(page, solve({ ...shift, cases }, 2));
+  await expect(page.locator('.review > li').last()).toContainText(t.end.cameBack(1));
 });
 
 test('three complaints end the shift and show the solution', async ({ page }) => {

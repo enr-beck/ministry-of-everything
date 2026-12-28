@@ -52,6 +52,10 @@ export const GHOST_SECONDS = 20;
 /* How long the counter has their mouth full */
 export const LUNCH_SECONDS = 30;
 export const ROBOT_QUESTIONS = 3;
+/* Whoever was rejected comes back this many cases later at the earliest, with one of so many opening
+   lines in src/lang */
+export const RETURN_AFTER = 2;
+export const GRUMBLES = 3;
 /* Most letters of the name that the dragon burns */
 export const BURNT_LETTERS = 7;
 /* Every head of the troll has one of these, and they show which one is honest */
