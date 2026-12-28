@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test as base } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.js';
 import { newCode } from '../../src/shift.js';
-import { openArchive, openTab } from './helpers.js';
+import { expectToFit, openArchive, openTab } from './helpers.js';
 
 const DIST = path.join(import.meta.dirname, '../../dist');
 const TYPES = {
@@ -72,7 +72,10 @@ test('starts and plays without a network', async ({ page, server }) => {
   await expect(page.locator('#talk > li')).toHaveCount(6);
 });
 
-test('points out a new version, but not during a shift', async ({ page, server }, testInfo) => {
+test('points out a new version, but reloads only after the shift', async ({
+  page,
+  server,
+}, testInfo) => {
   await page.goto(server.url);
   await waitForWorker(page);
   const notice = page.locator('#update');
@@ -89,13 +92,47 @@ test('points out a new version, but not during a shift', async ({ page, server }
     .poll(() => page.evaluate(() => caches.keys()))
     .toEqual(['ministry-of-everything-files-newer']);
   await waitForWorker(page);
+  const reload = page.locator('#reload');
+  const later = notice.getByText(LANGUAGES.de.update.later);
   await expect(page.locator('#waiting')).toBeVisible();
-  await expect(notice).toBeHidden();
+  await expect(later).toBeVisible();
+  await expect(reload).toBeHidden();
+  await expectToFit(page);
+  await page.locator('#next').click();
+  await expect(later).toBeVisible();
+  await expect(reload).toBeHidden();
 
+  /* Back on the start screen */
   await page.locator('#counter .leave').click();
   await page.locator('#counter .leave').click();
-  await expect(notice).toBeVisible();
-  await page.locator('#reload').click();
+  await expect(reload).toBeVisible();
+  await expect(later).toBeHidden();
+  await expectToFit(page);
+
+  /* After a shift, here one that ends because the time is up */
+  await page.clock.install();
+  await page.locator('#counter-form button').click();
+  await page.locator('#next').click();
+  await expect(reload).toBeHidden();
+  await page.clock.fastForward('11:00');
+  await expect(page.locator('#end')).toBeVisible();
+  await expect(reload).toBeVisible();
+  await expect(later).toBeHidden();
+
+  /* An old result must not count as the end of the next shift, at the archive neither */
+  await page.locator('#home').click();
+  await page.locator('#code').fill(newCode('de', 2));
+  await page.locator('#archive-form button').click();
+  await expect(later).toBeVisible();
+  await expect(reload).toBeHidden();
+  await page.locator('#archive .leave').click();
+  await page.locator('#archive .leave').click();
+
+  await page.locator('#counter-form button').click();
+  await page.locator('#next').click();
+  await page.clock.fastForward('11:00');
+  await reload.click();
+  await expect(page.locator('#start')).toBeVisible();
   await expect(page.locator('#version')).toContainText('Version newe.');
   await expect(notice).toBeHidden();
 });

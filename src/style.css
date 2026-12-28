@@ -653,13 +653,31 @@ select {
   margin: 0;
 }
 
+/* A new version: with a button on the start screen and after a shift, otherwise only as a note */
 #update {
-  display: flex;
+  --focus: var(--blue);
+  background: #ffdf5c;
+  color: var(--ink);
+}
+#update > * {
+  max-width: 1080px;
+  margin: auto;
+  padding: 10px 16px;
+}
+#update .now {
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #ffdf5c;
+}
+body:has(#start:not([hidden]), #counter:not([hidden]) #end:not([hidden])) #update {
+  .now {
+    display: flex;
+  }
+  .later {
+    display: none;
+  }
 }
 #version {
   font-size: 14px;

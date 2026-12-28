@@ -10,9 +10,6 @@ export default {
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',
     colours: 'Farben',
-    update:
-      'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
-    reload: 'Neu laden',
     version: (v) => `Version ${v}. Sie muss auf allen Geräten gleich sein.`,
     counter: 'Schalter',
     counterIntro:
@@ -27,6 +24,11 @@ export default {
     code: 'Schichtcode',
     enterOffice: 'Platz nehmen',
     badCode: 'Diesen Code gibt es nicht. Lass ihn dir noch einmal buchstabieren.',
+  },
+  update: {
+    now: 'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
+    later: 'Es gibt eine neue Version. Spielt diese Schicht noch zu Ende, danach laden alle neu.',
+    reload: 'Neu laden',
   },
   howToPlay: {
     title: 'So wird gespielt',
