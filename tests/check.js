@@ -98,7 +98,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'fad200f88eb7',
+    'd6bc712022bc',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }

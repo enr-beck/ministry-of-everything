@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.15] - 2026-12-28 22:22 UTC - Neue Gesichter am Schalter
+
+### Neu
+
+- 42 weitere Antragsteller, zwei für fast jeden Buchstaben, jeder mit drei Akten, die ähnlich klingen. Mit 48 statt 6 trefft ihr nicht mehr in fast jeder Schicht dieselben Leute.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.14] - 2026-12-28 21:50 UTC - Was ist neu?
 
 ### Neu

@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 1;
+export const SHIFT_VERSION = 2;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
