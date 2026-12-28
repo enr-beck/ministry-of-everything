@@ -9,6 +9,10 @@
   --line: #ccd3c8;
   --tab: #a3b3a1;
   --card: #e2e9de;
+  /* Text, focus and marks directly on the wall */
+  --on-wall: var(--ink);
+  --focus: var(--blue);
+  --mark: var(--wood);
 }
 /* Other colours to choose from, see src/colours.js */
 :root[data-colours='cream'] {
@@ -25,6 +29,51 @@
   --tab: #e98a9b;
   --card: #fbd3d8;
 }
+:root[data-colours='doveBlue'] {
+  --wall: #c3cfdb;
+  --dark: #2b3a4d;
+  --line: #ccd3dc;
+  --tab: #9fb0c3;
+  --card: #e1e8f0;
+}
+:root[data-colours='lilac'] {
+  --wall: #d3c8e0;
+  --dark: #3d2f52;
+  --line: #d6cfdf;
+  --tab: #b3a3c9;
+  --card: #ebe4f2;
+}
+:root[data-colours='mint'] {
+  --wall: #b9ddd0;
+  --dark: #17443c;
+  --line: #c7dbd3;
+  --tab: #8cc0ae;
+  --card: #dcf0e8;
+}
+:root[data-colours='apricot'] {
+  --wall: #f3cba5;
+  --dark: #5a3015;
+  --line: #e3d0bd;
+  --tab: #dfa674;
+  --card: #fae5d0;
+}
+:root[data-colours='stoneGrey'] {
+  --wall: #d2d0cb;
+  --dark: #383634;
+  --line: #d3d0ca;
+  --tab: #b1aea7;
+  --card: #e9e7e3;
+}
+:root[data-colours='nightShift'] {
+  --wall: #2f3a4b;
+  --dark: #171d27;
+  --line: #ccd1d9;
+  --tab: #93a1b6;
+  --card: #e1e6ee;
+  --on-wall: #f4efe6;
+  --focus: #9db8ff;
+  --mark: #d99a4e;
+}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -36,7 +85,7 @@ body {
 body {
   margin: 0;
   background: var(--wall);
-  color: var(--ink);
+  color: var(--on-wall);
   font:
     16px/1.5 Chivo,
     system-ui,
@@ -72,6 +121,7 @@ input {
   color: inherit;
 }
 button {
+  color: var(--ink);
   min-height: 46px;
   padding: 8px 16px;
   border: 2px solid var(--ink);
@@ -90,7 +140,7 @@ button.go {
   color: #fff;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 input[type='text'] {
@@ -115,7 +165,9 @@ svg {
   width: 100%;
 }
 .paper {
+  --focus: var(--blue);
   background: var(--sheet);
+  color: var(--ink);
   padding: 16px;
   border-radius: 3px;
   box-shadow: 0 3px 0 #0003;
@@ -555,7 +607,7 @@ select {
   border: 2px solid var(--ink);
   border-radius: 6px;
   background: var(--sheet);
-  color: inherit;
+  color: var(--ink);
   font: inherit;
   font-weight: 700;
 }
