@@ -6,6 +6,7 @@ export default {
   start: {
     intro:
       'Ein Spiel für zwei bis vier Leute, jeder an einem eigenen Gerät. Einer sieht, wer vor dem Schalter steht. Die anderen kennen die Vorschriften. Redet miteinander, am selben Tisch oder per Sprachchat. Zeigt euch nicht die Bildschirme.',
+    howToPlay: 'So wird gespielt, mit Beispiel',
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',
     update:
@@ -25,6 +26,134 @@ export default {
     code: 'Schichtcode',
     enterOffice: 'Platz nehmen',
     badCode: 'Diesen Code gibt es nicht. Lass ihn dir noch einmal buchstabieren.',
+  },
+  howToPlay: {
+    title: 'So wird gespielt',
+    toGame: 'Zum Spiel',
+    intro:
+      'Ihr seid zusammen ein überfordertes Amt. Eine Person sitzt am Schalter und sieht, wer da steht. Die anderen kennen die Vorschriften. Richtig stempelt nur, wer miteinander redet. Hier seht ihr, wie das geht, mit einem ganzen Fall als Beispiel.',
+    start: {
+      title: 'So fangt ihr an',
+      steps: [
+        'Alle öffnen das Spiel auf ihrem eigenen Gerät. Ihr sitzt an einem Tisch oder seid im Sprachchat. Die Bildschirme zeigt ihr euch nicht.',
+        'Eine Person besetzt den Schalter, stellt ein, wie viele ihr seid, und liest den Schichtcode vor.',
+        'Die anderen geben den Code ein. Ab drei Leuten sucht sich jeder noch einen Platz aus.',
+        'Wenn alle sitzen, ruft der Schalter den Ersten herein. Erst dann läuft die Uhr.',
+        'Zu jedem Fall gehören drei Angaben: Stempel, Gebühr und Papierfarbe. Die anderen finden sie heraus, der Schalter stempelt.',
+        'Fünf Fälle in zehn Minuten, dann ist Feierabend. Jeder falsche Versuch gibt eine Beschwerde, und bei der dritten ist die Schicht vorbei.',
+      ],
+    },
+    desks: {
+      title: 'Wer was weiß',
+      text: 'Je mehr ihr seid, desto weniger weiß jeder Einzelne.',
+      players: (n) => `Zu ${{ 2: 'zweit', 3: 'dritt', 4: 'viert' }[n]}`,
+      counter: 'Antragsteller, Formular, Stempel',
+    },
+    example: {
+      title: 'Ein Fall als Beispiel',
+      text: 'Ihr spielt zu zweit und seid beim zweiten Fall der Schicht. Am Schalter steht Wilma, und sie will etwas. Was genau, sagt sie nicht.',
+      counterSees: 'Das sieht nur der Schalter',
+      talk: 'So redet ihr darüber',
+      steps: {
+        request: {
+          title: 'Wer steht da, und worum geht es?',
+          lines: [
+            [
+              'counter',
+              'Grüne Haut, lange Nase, Warze. Blumenkranz auf dem Kopf, Huhn auf der Theke. Sie sagt, er mäht immer noch sonntags, und das vom letzten Jahr läuft jetzt aus.',
+            ],
+            [
+              'archive',
+              'Also eine Hexe. Und was läuft aus, ein Vertrag? Ach, ein Fluch! Erstantrag oder Verlängerung? Läuft aus, also Verlängerung.',
+            ],
+          ],
+          note: 'Niemand nennt seinen Antrag beim Namen. Zu jedem gibt es einen ähnlichen mit anderen Vorschriften, deshalb zählt der genaue Wortlaut.',
+        },
+        file: {
+          title: 'Welche Akte ist die richtige?',
+          lines: [
+            ['counter', 'Sie heißt Wilma Schmidt.'],
+            ['archive', 'Oje. Drei Mahnungen und Hausverbot. Moment, mit dt oder mit zwei t?'],
+            ['counter', 'Mit dt!'],
+            ['archive', 'Andere Akte. Nur eine Mahnung, kein Hausverbot.'],
+          ],
+          note: 'Lasst euch Namen immer buchstabieren. Mit der falschen Akte wären hier Zimmer 404 und 13 Taler herausgekommen, und dafür gibt es eine Beschwerde.',
+        },
+        stamp: {
+          title: 'Welcher Stempel?',
+          lines: [
+            [
+              'archive',
+              'Hexe mit höchstens einer Mahnung, das ist gleich die erste Zeile. Genehmigt.',
+            ],
+          ],
+          note: 'Es gilt immer die erste Zeile, die passt. Die rote Unterschrift in der zweiten spielt deshalb keine Rolle mehr.',
+        },
+        feeAndPaper: {
+          title: 'Welche Gebühr, welches Papier?',
+          lines: [
+            ['archive', 'Hexen zahlen 13 Taler. Wie alt ist sie?'],
+            ['counter', '212.'],
+            ['archive', 'Dann eine Stufe weniger, also 5. Und die Unterschrift?'],
+            ['counter', 'Rot. Es tropft noch.'],
+            ['archive', 'Dann gelbes Papier. Das Huhn ist egal.'],
+          ],
+          note: 'Ohne die rote Unterschrift hätte das Huhn entschieden, und das Papier wäre blau.',
+        },
+        circular: {
+          title: 'Gilt ein Rundschreiben?',
+          lines: [
+            ['counter', 'Halt, hier ist noch ein Rundschreiben. Kennwort Tintenfisch.'],
+            ['archive', 'Moment … Genehmigt und Abgelehnt sind vertauscht. Also doch Abgelehnt.'],
+          ],
+          note: 'Ein Rundschreiben ändert das fertige Ergebnis und gilt ab jetzt bis zum Schluss, auch für alle weiteren Fälle.',
+        },
+        curse: {
+          title: 'Und welcher Stempel ist das jetzt?',
+          lines: [
+            [
+              'counter',
+              'Sie hat die Stempel verflucht. Hier stehen Krötenschleim, Krötenbein und Krötenstein.',
+            ],
+            ['archive', 'Abgelehnt ist Krötenbein.'],
+            ['counter', 'Krötenbein, 5 Taler, gelb. Sie guckt böse. Das Huhn auch.'],
+          ],
+          note: 'Das ist die Macke der Hexe. Fast jedes Wesen hat eine eigene.',
+        },
+      },
+      feeAndPaper: (fee, paper) => `${fee} Taler, ${paper}`,
+      result: 'Richtig gestempelt, auch wenn Wilma das anders sieht. Der Nächste, bitte.',
+    },
+    trouble: {
+      title: 'Was euch dazwischenkommt',
+      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, das Faxgerät und die Rundschreiben nicht.',
+      species: {
+        vampire:
+          'Muss vor Sonnenaufgang weg. Nach 90 Sekunden zerfällt er zu Asche, und ihr habt eine Beschwerde. Ohne Uhr bleiben die Vorhänge zu.',
+        ghost:
+          'Das Formular verblasst und ist nach 20 Sekunden leer. Also schnell vorlesen und mitschreiben.',
+        robot:
+          'Auf dem Formular fehlt die Hälfte, und er antwortet nur mit Ja und Nein. Nach drei Fragen überhitzt er. Klärt vorher, was ihr wissen müsst.',
+        witch:
+          'Verflucht die Stempel. Darauf stehen dann andere Wörter, und nur im Archiv steht, welches wofür gilt.',
+        dwarf:
+          'Reicht kaum über die Theke. Beschreibt, was herausschaut, dann weiß das Archiv, welcher Hocker passt.',
+        alien:
+          'Schreibt Zahlen in eigenen Zeichen. Das Archiv hat ein Wörterbuch, aber eine Ziffer ist herausgerissen.',
+      },
+      fax: 'Beim dritten und beim fünften Fall. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
+      circulars:
+        'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. Beide gelten bis zum Schluss.',
+    },
+    tips: {
+      title: 'Für die erste Runde',
+      list: [
+        'Stellt auf dem Startbildschirm die Uhr und die Macken ab. Beides könnt ihr später dazunehmen.',
+        'Ab drei Leuten sind Faxgerät, Rundschreiben und Macken nicht mehr Sache des Archivs. Wer sich kümmert, steht am Schalter dabei.',
+        'Auf jedem Platz erklärt der Reiter „Ablauf“, was in welcher Reihenfolge zu tun ist.',
+        'Tauscht nach jeder Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
+      ],
+    },
   },
   bar: {
     code: 'Code',

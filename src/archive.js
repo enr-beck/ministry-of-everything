@@ -2,6 +2,7 @@
    share the tabs (src/desks.js). */
 import { SIGNS, signArt } from './art.js';
 import { DESKS } from './desks.js';
+import { bold, list, table } from './html.js';
 import { texts } from './i18n.js';
 import * as R from './rules.js';
 import { $, enter, save, shift, state } from './session.js';
@@ -16,14 +17,6 @@ export function openArchive(newState) {
   if (names.length === 1) state.desk = names[0];
   draw();
 }
-
-const bold = (text) => `<b>${text}</b>`;
-const list = (items, tag = 'ol') =>
-  `<${tag}>${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
-const table = (head, rows) =>
-  `<table><thead><tr>${head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>` +
-  rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('') +
-  '</tbody></table>';
 
 const PAGES = {
   steps() {

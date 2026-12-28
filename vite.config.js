@@ -43,7 +43,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         game: path.join(import.meta.dirname, 'src/index.html'),
-        ideas: path.join(import.meta.dirname, 'src/ideas/index.html'),
+        howToPlay: path.join(import.meta.dirname, 'src/how-to-play/index.html'),
       },
     },
   },
