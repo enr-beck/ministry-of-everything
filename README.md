@@ -4,7 +4,7 @@
 
 A cooperative party game for two to four people, each on their own device. Together you are a hopelessly overworked public office. One of you sits at the **counter** and sees who is standing there. The others know the rules. Nobody can stamp anything correctly alone, so you have to talk. A voice chat is enough, you never need to see each other.
 
-This is an early prototype. It is available in English and German and starts in the preferred language of your browser, or in English if there is no translation. The German title is *Amt für Alles*. The start screen also offers three colour schemes: grey-green, cream and pink.
+This is an early prototype. It is available in English and German and starts in the preferred language of your browser, or in English if there is no translation. The German title is *Amt für Alles*. The start screen also offers nine colour schemes, from grey-green to a dark night shift.
 
 ![Left: the counter with a witch, a chicken and an incomplete form. Right: the archive with the rules for each request](docs/images/two-screens.webp)
 

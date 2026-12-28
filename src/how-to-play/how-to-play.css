@@ -4,8 +4,11 @@
   gap: 16px;
   padding: clamp(28px, 5vw, 56px) max(16px, calc((100% - 1080px) / 2));
 }
-.sheet {
+.sheet,
+.result {
+  --focus: var(--blue);
   background: var(--sheet);
+  color: var(--ink);
 }
 .dark {
   background: var(--dark);
@@ -122,7 +125,7 @@ a.to-game {
   gap: 14px 24px;
   align-items: start;
   padding-top: 16px;
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--on-wall);
 }
 .talk > li > h4 {
   font-size: 20px;
@@ -141,6 +144,7 @@ a.to-game {
   padding: 8px 14px;
   border-radius: 12px 12px 12px 2px;
   background: #fff;
+  color: var(--ink);
 }
 .line.archive {
   justify-self: end;
@@ -170,7 +174,7 @@ a.to-game {
   max-width: 68ch;
   padding: 0 0 0 12px;
   border: 0;
-  border-left: 4px solid var(--wood);
+  border-left: 4px solid var(--mark);
   border-radius: 0;
 }
 .result {
@@ -178,7 +182,6 @@ a.to-game {
   gap: 18px;
   align-items: center;
   padding: 20px 16px;
-  background: var(--sheet);
 }
 .verdict {
   justify-self: start;

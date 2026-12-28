@@ -156,7 +156,17 @@ export default {
       ],
     },
   },
-  colours: { greyGreen: 'Graugrün', cream: 'Creme', pink: 'Rosa' },
+  colours: {
+    greyGreen: 'Graugrün',
+    cream: 'Creme',
+    pink: 'Rosa',
+    doveBlue: 'Taubenblau',
+    lilac: 'Flieder',
+    mint: 'Mint',
+    apricot: 'Apricot',
+    stoneGrey: 'Steingrau',
+    nightShift: 'Nachtschicht',
+  },
   bar: {
     code: 'Code',
     caseOf: (n, all) => `Fall ${n} von ${all}`,

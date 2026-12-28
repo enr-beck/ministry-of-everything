@@ -2,7 +2,17 @@
    The values are in src/style.css, the names in src/lang under "colours".
    The first one is the default. A short script in the head of each page already sets the saved choice,
    so that the page does not flash in other colours. */
-export const COLOURS = ['greyGreen', 'cream', 'pink'];
+export const COLOURS = [
+  'greyGreen',
+  'cream',
+  'pink',
+  'doveBlue',
+  'lilac',
+  'mint',
+  'apricot',
+  'stoneGrey',
+  'nightShift',
+];
 
 const KEY = 'ministry-of-everything-colours';
 const root = () => document.documentElement;
