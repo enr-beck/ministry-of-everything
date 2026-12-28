@@ -2,7 +2,7 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.20] - 2026-12-28 22:46 UTC - Every shift has a theme
+## [0.1.21] - 2026-12-28 22:52 UTC - Every shift has a theme
 
 ### Added
 
@@ -11,6 +11,19 @@ What players notice in Ministry of Everything, newest version first. The game sh
 ### Changed
 
 - Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
+
+## [0.1.20] - 2026-12-28 22:46 UTC - Medusa, mermaid and werewolf
+
+### Added
+
+- Medusa may only be looked at in a mirror, so the whole form is in mirror writing. ([#20](https://github.com/enr-beck/ministry-of-everything/pull/20))
+- The mermaid sits in a leaking bathtub. The counter has to refill it, and the archive knows the right kind of water. ([#20](https://github.com/enr-beck/ministry-of-everything/pull/20))
+- The werewolf eats the form unless they get what the moon demands. A small window above the door shows its phase. ([#20](https://github.com/enr-beck/ministry-of-everything/pull/20))
+- All three also tell stories of their own, one for each request. ([#20](https://github.com/enr-beck/ministry-of-everything/pull/20))
+
+### Changed
+
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#20](https://github.com/enr-beck/ministry-of-everything/pull/20))
 
 ## [0.1.19] - 2026-12-28 22:44 UTC - Rules that keep changing
 

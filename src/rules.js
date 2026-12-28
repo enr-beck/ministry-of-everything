@@ -21,6 +21,9 @@ export const SPECIES = [
   'dragon',
   'troll',
   'shapeshifter',
+  'medusa',
+  'mermaid',
+  'werewolf',
 ];
 export const HATS = ['none', 'topHat', 'hardHat', 'flowers'];
 export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'];
@@ -33,6 +36,13 @@ export const SYMBOLS = ['snail', 'pretzel', 'anchor'];
 /* Number of buttons on the burning fax machine and of stools for the dwarf */
 export const GRIPS = 4;
 export const STOOLS = 4;
+/* The phase of the moon is the same for the whole shift, like the day */
+export const MOONS = ['new', 'waxing', 'full', 'waning'];
+/* What floats in the mermaid's bathtub shows which of the kinds of water it needs */
+export const FLOATS = ['duck', 'boat', 'bottle', 'lily'];
+export const WATERS = 4;
+/* Number of things that can calm the werewolf */
+export const TREATS = 3;
 
 /* How difficult a shift is. The first case is always quiet. After that every case has one of the faults,
    in a new order in every shift. At most two of them can be a fire and one a lunch break.
@@ -51,6 +61,9 @@ export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
 export const VAMPIRE_SECONDS = 90;
 export const GHOST_SECONDS = 20;
+/* Seconds until the mermaid's bathtub is empty and until the werewolf eats the form */
+export const BATHTUB_SECONDS = 60;
+export const WEREWOLF_SECONDS = 45;
 /* How long the counter has their mouth full */
 export const LUNCH_SECONDS = 30;
 export const ROBOT_QUESTIONS = 3;
@@ -518,7 +531,7 @@ export const REQUESTS = [
 ];
 
 /* Who pays nothing at full moon */
-export const NIGHT_SPECIES = ['vampire', 'ghost', 'witch'];
+export const NIGHT_SPECIES = ['vampire', 'ghost', 'witch', 'werewolf'];
 
 /* The motto of a shift is one special rule for all of its cases. "applicant" changes what the rules get
    to see, "result" changes the result, before any circulars. */

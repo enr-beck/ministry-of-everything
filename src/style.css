@@ -359,6 +359,10 @@ svg {
   align-items: center;
   gap: 8px;
 }
+/* What Medusa hands in can only be read in a mirror */
+.mirrored {
+  transform: scaleX(-1);
+}
 fieldset {
   border: 0;
   margin: 0 0 12px;
@@ -450,6 +454,10 @@ legend {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 8px;
+}
+/* So that the longest word still fits on a phone */
+#quirk .buttons button {
+  padding: 8px 4px;
 }
 #quirk .questions {
   display: grid;

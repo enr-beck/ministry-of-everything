@@ -176,6 +176,12 @@ export default {
           'The two heads contradict each other about age and signature. The archive knows how to recognise the honest one.',
         shapeshifter:
           'Pretends to be a vampire or a witch and even copies their quirk. Only one detail is wrong. Whoever misses it charges the wrong fee.',
+        medusa:
+          'May only be looked at in a mirror, so the whole form is in mirror writing. Read slowly, a b looks like a d.',
+        mermaid:
+          'Sits in a leaking bathtub. If it is empty after 60 seconds, you have to refill it before you can stamp. The archive knows which water belongs in it.',
+        werewolf:
+          'Wants a bone, a brush or a ball, depending on the phase of the moon. If they get nothing for 45 seconds, or the wrong thing, they eat the form.',
       },
       fax: 'Twice in every shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
       powerCut:
@@ -368,6 +374,34 @@ export default {
         monocle: 'Monocle',
       },
     },
+    medusa: {
+      title: 'Everything in mirror writing',
+      text: 'Looking straight at them would be unhealthy, so you only get a reflection. Read from right to left, and spell the name very slowly.',
+    },
+    mermaid: {
+      title: 'The bathtub is empty in',
+      text: (who) =>
+        `It is leaking. Tell ${who.toThe} what is floating in it, and you will hear which water to refill it with.`,
+      emptyTitle: 'The bathtub is empty',
+      emptyText: (who) =>
+        `No stamping on dry land. Tell ${who.toThe} what is lying in the bathtub, and refill it with the right water.`,
+      waters: ['Sea water', 'Rainwater', 'Sparkling water', 'Tap water'],
+      fits: (water) => `${water} is just right. The bathtub is full again, but still leaking.`,
+      wrong: (water) => `${water}? That gives them scales in all the wrong places. Out it goes.`,
+      lost: ' 10 seconds lost.',
+    },
+    werewolf: {
+      title: 'They will eat the form in',
+      text: (who) =>
+        `Unless they get the right thing. That depends on the moon in the window above the door. Describe it to ${who.toThe}.`,
+      treats: ['Bone', 'Brush', 'Ball'],
+      fits: (treat) => `${treat}: that was right. Their tail is wagging.`,
+      wrong: (treat) => `${treat}: that was wrong.`,
+      calmTitle: 'Such a good werewolf',
+      eatenTitle: 'They have eaten the form',
+      eatenText: 'Have a new one filled in. They will still be hungry afterwards.',
+      refill: 'New form',
+    },
   },
   end: {
     stamp: { done: 'Closing time', time: 'Office closed', complaints: 'Under review' },
@@ -394,6 +428,8 @@ export default {
       answer: (parts) => `Stamped wrong: ${parts}`,
       grips: 'Wrong steps at the fax machine',
       stool: (stool) => `Wrong stool: ${stool}`,
+      water: (water) => `Wrong water: ${water}`,
+      treat: (treat) => `Form eaten, the wrong thing was: ${treat}`,
       ashes: 'Crumbled to ashes',
     },
     noMistakes: 'No mistakes.',
@@ -540,6 +576,26 @@ export default {
       alien: 'Alien: dictionary of digits',
       alienText: 'One digit has been torn out. If no sign fits, it is that one.',
       alienHead: ['Sign', 'Digit'],
+      mermaid: 'Mermaid: the right water',
+      mermaidText:
+        'The bathtub is empty after 60 seconds, and again after every refill. Ask what is floating in it.',
+      mermaidHead: ['In the bathtub', 'Water'],
+      floats: {
+        duck: 'Rubber duck',
+        boat: 'Paper boat',
+        bottle: 'Message in a bottle',
+        lily: 'Water lily',
+      },
+      werewolf: 'Werewolf: the moon decides',
+      werewolfText:
+        'They eat the form after 45 seconds, or right away if they get the wrong thing. Ask what the moon in the window above the door looks like. It stays the same for the whole shift.',
+      werewolfHead: ['Moon', 'They want'],
+      moons: {
+        new: 'New moon, all dark',
+        waxing: 'Waxing, right half bright',
+        full: 'Full moon, all bright',
+        waning: 'Waning, left half bright',
+      },
       troll: 'Troll: the honest head',
       trollText:
         'There are two answers for age and signature, but only one head is honest. Have both described to you and go through the list from top to bottom. Whoever has the first feature that comes up is telling the truth.',
@@ -550,6 +606,9 @@ export default {
       dragon: 'Dragon: holes in the form',
       dragonText:
         'Have every letter and every hole of the name read out to you. A hole is exactly one letter. Only one file ever fits.',
+      medusa: 'Medusa: mirror writing',
+      medusaText:
+        'The whole form is reversed. Have the name spelt out, and better ask again about b and d, p and q.',
       robot: 'Robot: only yes or no',
       robotText:
         'The counter may ask three questions, about age, signature and queue number. Three are always enough if you agree first on what matters.',
@@ -586,6 +645,9 @@ export default {
       'Shapeshifter',
       'Grey and smooth like putty, or a vampire or a witch with one wrong feature',
     ],
+    medusa: ['Medusa', 'Snakes instead of hair, only seen in a mirror'],
+    mermaid: ['Mermaid', 'Sits in a bathtub, with a fish tail'],
+    werewolf: ['Werewolf', 'Brown fur, pointed ears, snout'],
   },
   hats: { none: 'none', topHat: 'Top hat', hardHat: 'Hard hat', flowers: 'Flower crown' },
   items: { umbrella: 'Umbrella', chicken: 'Chicken', suitcase: 'Suitcase', plant: 'Potted plant' },
@@ -648,7 +710,7 @@ export default {
   mottos: {
     fullMoon: {
       title: 'Full moon',
-      rule: 'The night is theirs: vampires, ghosts and witches pay 0 crowns.',
+      rule: 'The night is theirs: vampires, ghosts, witches and werewolves pay 0 crowns.',
     },
     openDay: {
       title: 'Open day',
@@ -1550,6 +1612,120 @@ export default {
         'As a piggy bank I’m full. Now the gold has to go into a deep hole, and there’ll be a cross on the map.',
       treasureDig:
         'I stood next to it as a tree for years, so I wouldn’t forget the spot. Now I want the chest of gold out again.',
+    },
+    medusa: {
+      coffinParking:
+        'Oak, two metres long, with a lid. The lid matters most, because of people peering in at night. May it stand between the cars like that?',
+      coffinReturn:
+        'My bed with the lid has been towed away. The driver gave me one last look. You can keep him, but not the bed.',
+      hauntingPermit:
+        'I’d like to stand behind the bathroom mirror in other people’s flats at night and hiss. I’ll keep my eyes shut, promise.',
+      hauntingComplaint:
+        'Something rattles its chains in my flat at night. I give it a hard stare, but it won’t turn to stone, it’s see-through. Please make it stop.',
+      dragonUpstairs:
+        'My hair wanted a big brother. He breathes fire, lives with us on the third floor and takes off from the balcony.',
+      dragonGroundFloor:
+        'He’s like my hair, only bigger and with wings. They don’t fit up the stairs, so he lies right at the bottom by the patio door and smokes.',
+      curseRenewal:
+        'My neighbour has looked very decorative in the garden for a year. Next week he’ll go soft again. Could we extend that?',
+      curseFirst:
+        'The man next door wears sunglasses, so my stare doesn’t work. I’ve never tried anything else. What does one start with, warts?',
+      gravityExemption:
+        'My hair loves to float, but the rest of me keeps falling down. I’d like all of us to stay up together.',
+      gravityReturn:
+        'I’m stuck to the ceiling, and everyone looks up at me. That isn’t healthy for anybody. I’d like to stand on the floor again.',
+      shadowExchange:
+        'Mine wriggles so much at the top that children cry. Do you have one with straight hair?',
+      shadowLoss:
+        'There was always such lovely wriggling on the wall behind me. Now the wall is empty, and the lamp is on.',
+      mondayAbolition:
+        'On the day after Sunday I have to wake eight heads at once, and each wants five more minutes. Just strike that day out.',
+      weekendExtension:
+        'I need Saturday to wash my hair and Sunday to comfort it. That leaves nothing for me. I need one more day off.',
+      timeTravelPast:
+        'Three thousand years ago someone dropped by with a very shiny shield. I’d like to get there first and lock the door.',
+      timeTravelFuture:
+        'In five hundred years, all my acquaintances will be in a museum. I’d like to go there and visit them. I’ll pay for the ticket.',
+      treasureBurial:
+        'My hair has been sitting on the gold, and nothing has hatched. Now it should go deep into the ground, with a cross on the map.',
+      treasureDig:
+        'I’m afraid I looked at the man with the treasure map. The map is still readable. I’d like to bring up the chest under the oak now.',
+    },
+    mermaid: {
+      coffinParking:
+        'By day I lie in the tub, but at night I prefer it dry, in oak with a lid. A spot by the kerb would be nice, ideally near a drain.',
+      coffinReturn:
+        'I only popped into the fountain. When I came back, your people had towed my bed with the lid. And I can hardly run after it.',
+      hauntingPermit:
+        'I’d like to sing out of other people’s plugholes at night and rattle my anchor chain. The tenants should be scared, but with a permit.',
+      hauntingComplaint:
+        'At night somebody comes through my bathroom wall and pulls the plug. They’re see-through, and they giggle. This has to stop.',
+      dragonUpstairs:
+        'He heats my bathwater, up on the third floor. From the balcony he flies to the sea and brings me back some seaweed.',
+      dragonGroundFloor:
+        'He heats my bathwater. His wings won’t fit up any stairs, and I can’t climb them either, having no legs. So we live right at the bottom.',
+      curseRenewal:
+        'My neighbour has had gills for a year, and we get on splendidly. They’re about to drop off. Another twelve months, please.',
+      curseFirst:
+        'The man next door goes fishing in my garden pond. So far I’ve only splashed, but now he should croak. How does one begin?',
+      gravityExemption:
+        'In the water I’m fine. As soon as I’m out, everything pulls me down. I’d like to simply float on land as well.',
+      gravityReturn:
+        'My bathwater has risen to the ceiling, and so have I. It drips far worse from up here. Please let everything down again.',
+      shadowExchange:
+        'Mine has two legs all of a sudden. I find that tactless. I’d like to swap it for one with a fin.',
+      shadowLoss:
+        'It always used to lie beneath me on the seabed. Now there’s only bright sand. Perhaps the current took it.',
+      mondayAbolition:
+        'Every week it’s the same: after Sunday everyone goes to the office, and the pool shuts for cleaning. That day can go.',
+      weekendExtension:
+        'By the time the tub is full it’s Saturday evening, and on Sunday it’s empty again. I need one more day off for my bath.',
+      timeTravelPast:
+        'In 1492 I fell asleep just as the three ships went by. I’d like to go back and wave this time.',
+      timeTravelFuture:
+        'They say all this will be under water in two hundred years. I’d like to go there now and choose a flat.',
+      treasureBurial:
+        'There’s so much gold lying in the sea that anyone can find some. Mine should go into a deep hole on land. Somebody else would have to dig, though.',
+      treasureDig:
+        'There was a map in a bottle, with a cross in the city park. For once a chest isn’t under water. I’d like to raise it.',
+    },
+    werewolf: {
+      coffinParking:
+        'When I turn round three times before lying down, I bump into everything at home. My oak box with the lid should stand outside at night.',
+      coffinReturn:
+        'I only stopped at a lamp post, and my bed was towed away. Oak, with a lid and tooth marks. I can smell that you have it.',
+      hauntingPermit:
+        'I howl once a month anyway. I’d like to do it in other people’s hallways at night, with chains. I could bring a lead, too.',
+      hauntingComplaint:
+        'Something rattles in my wall at night. I growl, I bark, and it walks straight through me. Make it stop.',
+      dragonUpstairs:
+        'He does bring the stick back, but by then it’s on fire. We live on the third floor, and he takes himself for walks from the balcony.',
+      dragonGroundFloor:
+        'We love going into the garden together, I dig and he scorches. His wings don’t do stairs, so we live right at the bottom.',
+      curseRenewal:
+        'My neighbour has had fleas for a year, and they’re mine. It’s about to run out, and I don’t want them back. Another year, please.',
+      curseFirst:
+        'The man next door has bought a dog whistle. So far I’ve only growled. Now he should get something itchy. It would be my first time.',
+      gravityExemption:
+        'I jump for the moon and land in the flower bed every time. Without all this falling down I’d finally reach it.',
+      gravityReturn:
+        'I jumped for a ball and stayed up here. The ball came down ages ago. I’d like to do the same, please.',
+      shadowExchange:
+        'I’ve been chasing mine for years, and it won’t be caught. Please give me a slower one.',
+      shadowLoss:
+        'I chased it until it was gone. Now there’s nothing on the ground beside me, not even at noon. I didn’t mean it like that.',
+      mondayAbolition:
+        'At the weekend I’m allowed on the sofa, and the day after Sunday everyone moans about the hair. Abolish that day.',
+      weekendExtension:
+        'On Saturday I run through the woods, on Sunday I look for my trousers. I need another day off after that, to rest.',
+      timeTravelPast:
+        'In 1974 something bit me in the woods. I’d like to be there just before and suggest a different path.',
+      timeTravelFuture:
+        'In eighty years there will be hotels on the moon, they say. I can’t wait that long. Take me straight to that year.',
+      treasureBurial:
+        'It works with bones: dig a hole, drop it in, cover it up. Now I’d like to do that with my gold, but with a map.',
+      treasureDig:
+        'I was digging for a bone in the city park and hit a chest. Something is shining in there. I’d like to get it all the way out.',
     },
   },
 };
