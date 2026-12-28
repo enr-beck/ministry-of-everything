@@ -4,6 +4,9 @@ export const REJECTED = 1;
 export const ROOM_404 = 2;
 
 export const FEES = [0, 5, 13, 40];
+/* One step up or down, as far as there is one */
+export const stepUp = (fee) => Math.min(FEES.length - 1, fee + 1);
+export const stepDown = (fee) => Math.max(0, fee - 1);
 export const PINK = 0;
 export const YELLOW = 1;
 export const BLUE = 2;
@@ -508,13 +511,66 @@ export const REQUESTS = [
   },
 ];
 
-/* Circulars change the result, in the order in which they arrive */
+/* What a circular "changes" says how it works. Those for the stamp, the fee or the paper get the finished
+   result and the case. Those for the case change what the rules get to see. "previous" cancels the circular
+   before it, so it only ever comes second. The two circulars of a shift never change the same thing.
+   None of them may ask for age, signature or number, because the robot only answers three questions. */
 export const CIRCULARS = [
-  { id: 'stampsSwapped', apply: (r) => ({ ...r, stamp: [REJECTED, APPROVED, ROOM_404][r.stamp] }) },
-  { id: 'coffeePrice', apply: (r) => ({ ...r, fee: Math.min(FEES.length - 1, r.fee + 1) }) },
-  { id: 'noPink', apply: (r) => ({ ...r, paper: r.paper === PINK ? BLUE : r.paper }) },
-  { id: 'no404', apply: (r) => ({ ...r, stamp: r.stamp === ROOM_404 ? REJECTED : r.stamp }) },
-  { id: 'noYellow', apply: (r) => ({ ...r, paper: r.paper === YELLOW ? PINK : r.paper }) },
+  {
+    id: 'stampsSwapped',
+    changes: 'stamp',
+    apply: (r) => ({ ...r, stamp: [REJECTED, APPROVED, ROOM_404][r.stamp] }),
+  },
+  { id: 'coffeePrice', changes: 'fee', apply: (r) => ({ ...r, fee: stepUp(r.fee) }) },
+  {
+    id: 'noPink',
+    changes: 'paper',
+    apply: (r) => ({ ...r, paper: r.paper === PINK ? BLUE : r.paper }),
+  },
+  {
+    id: 'no404',
+    changes: 'stamp',
+    apply: (r) => ({ ...r, stamp: r.stamp === ROOM_404 ? REJECTED : r.stamp }),
+  },
+  {
+    id: 'noYellow',
+    changes: 'paper',
+    apply: (r) => ({ ...r, paper: r.paper === YELLOW ? PINK : r.paper }),
+  },
+  {
+    id: 'secondSignature',
+    changes: 'stamp',
+    apply: (r) => ({ ...r, stamp: r.stamp === APPROVED ? ROOM_404 : r.stamp }),
+  },
+  {
+    id: 'plantsWelcome',
+    changes: 'stamp',
+    apply: (r, c) => ({ ...r, stamp: c.item === 'plant' ? APPROVED : r.stamp }),
+  },
+  { id: 'sale', changes: 'fee', apply: (r) => ({ ...r, fee: stepDown(r.fee) }) },
+  {
+    id: 'rejectionFee',
+    changes: 'fee',
+    apply: (r) => ({ ...r, fee: r.stamp === REJECTED ? stepUp(r.fee) : r.fee }),
+  },
+  {
+    id: 'chickenFee',
+    changes: 'fee',
+    apply: (r, c) => ({ ...r, fee: c.item === 'chicken' ? stepUp(r.fee) : r.fee }),
+  },
+  {
+    id: 'blueWashed',
+    changes: 'paper',
+    apply: (r) => ({ ...r, paper: r.paper === BLUE ? PINK : r.paper }),
+  },
+  {
+    id: 'approvedYellow',
+    changes: 'paper',
+    apply: (r) => ({ ...r, paper: r.stamp === APPROVED ? YELLOW : r.paper }),
+  },
+  { id: 'hatsOff', changes: 'case', apply: (c) => ({ ...c, hat: 'none' }) },
+  { id: 'warningsExpired', changes: 'case', apply: (c) => ({ ...c, warnings: 0 }) },
+  { id: 'joke', changes: 'previous' },
 ];
 
 /* What the robot answers. Three of these are always enough. */

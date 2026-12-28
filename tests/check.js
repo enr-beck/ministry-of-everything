@@ -101,7 +101,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'b3631f5e2fe4',
+    '81be5decc1f9',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -294,6 +294,8 @@ const faultHits = Object.fromEntries(
   levels.map((k) => [k, Object.fromEntries(R.LEVELS[k].faults.map((id) => [id, new Set()]))]),
 );
 const dayHits = new Set();
+/* For each circular the shifts it comes in, and the cases whose result it changes */
+const circularHits = R.CIRCULARS.map(() => ({ shifts: 0, cases: 0 }));
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
   const players = PLAYERS[n % PLAYERS.length];
@@ -310,6 +312,17 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
+  const [first, second] = shift.circulars.map((x) => R.CIRCULARS[x.id].changes);
+  assert.notEqual(first, 'previous', `${code}: there is no circular to cancel`);
+  assert.notEqual(first, second, `${code}: both circulars change the same`);
+  shift.circulars.forEach(({ id }, at) => {
+    const without = { ...shift, circulars: shift.circulars.filter((_, i) => i !== at) };
+    circularHits[id].shifts++;
+    shift.cases.forEach((_, i) => {
+      if (JSON.stringify(solve(without, i)) !== JSON.stringify(solve(shift, i)))
+        circularHits[id].cases++;
+    });
+  });
   assert.deepEqual(
     Object.keys(shift.faults).map(Number),
     expected.map((_, i) => i + 1),
@@ -381,6 +394,10 @@ for (const [level, faults] of Object.entries(faultHits))
       R.LEVELS[level].cases - 1,
       `${level}, ${id}: never comes in some cases`,
     );
+R.CIRCULARS.forEach(({ id }, i) => {
+  assert.ok(circularHits[i].shifts, `circular ${id} never comes`);
+  assert.ok(circularHits[i].cases, `circular ${id} never changes anything`);
+});
 assert.equal(dayHits.size, R.DAYS.length);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
@@ -389,11 +406,67 @@ for (const [k, counts] of Object.entries(results))
     `${k}: too rare: ${counts}`,
   );
 
+/* ---------- Circulars: what exactly the trickier ones do ---------- */
+{
+  const base = makeShift(newCode('en', 2, 'internship'));
+  const applicant = {
+    ...base.cases[0],
+    species: 'dwarf',
+    request: R.REQUESTS.findIndex((r) => r.id === 'treasureDig'),
+    hat: 'hardHat',
+    item: 'chicken',
+    age: 34,
+    signature: 'blue',
+    warnings: 2,
+  };
+  /* The expected stamps belong to the first version of the rules */
+  const versions = R.REQUESTS.map(() => 0);
+  const fees = { ...base.fees, dwarf: 1, alien: 1 };
+  const papers = { ...base.papers, chicken: R.BLUE };
+  const answer = (ids, changes = {}) => {
+    const circulars = ids.map((id) => ({
+      id: R.CIRCULARS.findIndex((x) => x.id === id),
+      from: 0,
+    }));
+    const cases = [{ ...applicant, ...changes }];
+    return Object.values(solve({ ...base, cases, versions, fees, papers, circulars }, 0));
+  };
+  const alien = { species: 'alien', warnings: 0 };
+  assert.deepEqual(answer([]), [R.APPROVED, 2, R.BLUE]);
+  assert.deepEqual(answer(['joke']), answer([]));
+  assert.deepEqual(answer(['stampsSwapped', 'joke']), answer([]));
+  assert.deepEqual(answer(['hatsOff', 'joke'], alien), answer([], alien));
+  assert.deepEqual(answer(['warningsExpired']), [R.APPROVED, 1, R.BLUE]);
+  assert.deepEqual(answer([], alien), [R.APPROVED, 1, R.BLUE]);
+  assert.deepEqual(answer(['hatsOff'], alien), [R.ROOM_404, 1, R.BLUE]);
+  /* From top to bottom: a later circular sees what the earlier one has changed */
+  assert.deepEqual(answer(['stampsSwapped', 'rejectionFee']), [R.REJECTED, 3, R.BLUE]);
+  assert.deepEqual(answer(['rejectionFee', 'stampsSwapped']), [R.REJECTED, 2, R.BLUE]);
+  assert.deepEqual(answer(['secondSignature', 'approvedYellow']), [R.ROOM_404, 2, R.BLUE]);
+  assert.deepEqual(answer(['approvedYellow', 'secondSignature']), [R.ROOM_404, 2, R.YELLOW]);
+}
+
 /* ---------- Robot: three questions are enough for every version of every request ---------- */
 /* Whatever is not covered by three answers must not change the result */
 {
   const base = makeShift(newCode('en'));
   base.circulars = [];
+  /* Circulars do not ask for more, so the check below works without them */
+  const { age, signature, number, ...known } = base.cases[0];
+  const secret = Object.fromEntries(
+    Object.keys({ age, signature, number }).map((k) => [
+      k,
+      {
+        get() {
+          assert.fail(`a circular depends on ${k}`);
+        },
+      },
+    ]),
+  );
+  for (const { changes, apply } of R.CIRCULARS)
+    if (!['case', 'previous'].includes(changes))
+      for (const stamp of [R.APPROVED, R.REJECTED, R.ROOM_404])
+        apply({ stamp, fee: 0, paper: R.PINK }, Object.defineProperties({ ...known }, secret));
   const pickThree = R.QUESTIONS.flatMap((a, i) =>
     R.QUESTIONS.slice(i + 1).flatMap((b, j) => R.QUESTIONS.slice(i + j + 2).map((c) => [a, b, c])),
   );

@@ -2,7 +2,7 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.16] - 2026-12-28 22:34 UTC - Rules that keep changing
+## [0.1.17] - 2026-12-28 22:39 UTC - Rules that keep changing
 
 ### Added
 
@@ -11,6 +11,17 @@ What players notice in Ministry of Everything, newest version first. The game sh
 ### Changed
 
 - Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#18](https://github.com/enr-beck/ministry-of-everything/pull/18))
+
+## [0.1.16] - 2026-12-28 22:33 UTC - More circulars
+
+### Added
+
+- Ten more circulars. With 15 instead of 5, you will rarely know in advance what the post brings. ([#16](https://github.com/enr-beck/ministry-of-everything/pull/16))
+
+### Changed
+
+- The two circulars of a shift never change the same thing any more. ([#16](https://github.com/enr-beck/ministry-of-everything/pull/16))
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#16](https://github.com/enr-beck/ministry-of-everything/pull/16))
 
 ## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
 
