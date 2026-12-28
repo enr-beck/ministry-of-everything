@@ -8,7 +8,7 @@
       content="Ideenseite für das kooperative Partyspiel Amt für Alles. Zeigt eine Beispielrunde mit dem, was Schalter und Archiv jeweils sehen, samt Gespräch, dazu Karten für Antragsteller, Vorschriften, Störungen und Rundschreiben. Gezeichnete Behörde in Rosa, Holzbraun und Stempelblau, ähnlich Papers Please."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="stylesheet" href="/src/fonts.css" />
+    <link rel="stylesheet" href="../fonts.css" />
     <style>
       :root {
         color-scheme: light;
@@ -356,7 +356,7 @@
       <div class="karten" id="rollen"></div>
     </section>
     <script type="module">
-      import { faxMachine, scene, signatureArt } from '../src/art.js';
+      import { faxMachine, scene, signatureArt } from '../art.js';
       const $ = (i) => document.getElementById(i),
         D = '#2a1014';
       $('titel').innerHTML = scene('vampire', 'hardHat', 'chicken', 'Vampir am Schalter');

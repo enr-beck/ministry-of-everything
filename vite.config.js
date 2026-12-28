@@ -32,13 +32,18 @@ const serviceWorker = {
 
 /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /ministry-of-everything/). */
 export default defineConfig({
+  /* The pages live in src, their folders become the addresses. The paths below are relative to it. */
+  root: path.join(import.meta.dirname, 'src'),
   base: './',
+  publicDir: '../public',
   plugins: [serviceWorker],
   build: {
+    outDir: '../dist',
+    emptyOutDir: true,
     rolldownOptions: {
       input: {
-        game: path.join(import.meta.dirname, 'index.html'),
-        ideas: path.join(import.meta.dirname, 'ideas/index.html'),
+        game: path.join(import.meta.dirname, 'src/index.html'),
+        ideas: path.join(import.meta.dirname, 'src/ideas/index.html'),
       },
     },
   },

@@ -69,8 +69,11 @@ npm run dev
 
 Every push is checked. On `main`, the checked build is then published.
 
+The conventions for branches and names are in [CLAUDE.md](CLAUDE.md).
+
 | File | Content |
 |---|---|
+| `src/index.html`, `src/ideas/index.html` | The game and the ideas page |
 | `src/rules.js` | Requests, circulars and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
