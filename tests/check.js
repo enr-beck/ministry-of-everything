@@ -13,6 +13,7 @@ import * as R from '../src/rules.js';
 import {
   compareVersion,
   fallFor,
+  linesOf,
   makeShift,
   matchingFiles,
   newCode,
@@ -94,11 +95,13 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
     const { stamps, papers, grips, quirks } = LANGUAGES[k];
     return { stamps, papers, grips, curses: quirks.witch.words, stools: quirks.dwarf.stools };
   });
-  const shared = JSON.stringify({ shifts, words, DESKS, FEES: R.FEES, CIRCULARS: R.CIRCULARS });
+  const stamps = R.REQUESTS.map((r) => r.versions.map((lines) => lines.map(([, stamp]) => stamp)));
+  const { FEES, CIRCULARS } = R;
+  const shared = JSON.stringify({ shifts, words, stamps, DESKS, FEES, CIRCULARS });
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'd6bc712022bc',
+    'b3631f5e2fe4',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -149,8 +152,12 @@ for (const k of languages) {
   );
 
   const stories = [];
-  for (const { id, lines } of R.REQUESTS) {
-    assert.equal(t.requests[id].lines.length, lines.length, `${k}: lines of ${id}`);
+  for (const { id, versions } of R.REQUESTS) {
+    assert.deepEqual(
+      t.requests[id].versions.map((lines) => lines.length),
+      versions.map((lines) => lines.length),
+      `${k}: lines of ${id}`,
+    );
     assert.equal(t.requests[id].stories.length, 3, `${k}: stories of ${id}`);
     stories.push(...t.requests[id].stories);
   }
@@ -278,7 +285,9 @@ for (const { src } of manifests[0].icons)
 }
 
 /* ---------- Shifts ---------- */
-const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
+const lineHits = R.REQUESTS.map((r) => r.versions.map((lines) => lines.map(() => 0)));
+/* For each request, how often two of its versions lead to different stamps */
+const differences = R.REQUESTS.map((r) => r.versions.map(() => r.versions.map(() => 0)));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
 const tellHits = {};
 const faultHits = Object.fromEntries(
@@ -311,7 +320,14 @@ for (let n = 0; n < SHIFTS; n++) {
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
     assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);
-    lineHits[c.request][R.REQUESTS[c.request].lines.findIndex(([fits]) => fits(c))]++;
+    const version = shift.versions[c.request];
+    lineHits[c.request][version][linesOf(shift, c.request).findIndex(([fits]) => fits(c))]++;
+    const stamps = R.REQUESTS[c.request].versions.map(
+      (lines) => lines.find(([fits]) => fits(c))[1],
+    );
+    stamps.forEach((a, x) =>
+      stamps.forEach((b, y) => (differences[c.request][x][y] += a === b ? 0 : 1)),
+    );
     storyHits[c.request][c.story]++;
     const result = solve(shift, i);
     for (const k of Object.keys(results)) results[k][result[k]]++;
@@ -342,7 +358,20 @@ for (let n = 0; n < SHIFTS; n++) {
   });
 }
 R.REQUESTS.forEach((r, i) => {
-  assert.ok(lineHits[i].every(Boolean), `${r.id}: a line never applies: ${lineHits[i]}`);
+  assert.ok(r.versions.length >= 2, `${r.id}: needs several versions`);
+  r.versions.forEach((lines, x) => {
+    const hits = lineHits[i][x];
+    assert.ok(hits.every(Boolean), `${r.id}, version ${x}: a line never applies: ${hits}`);
+    /* Otherwise the last condition would make no difference */
+    assert.notEqual(lines.at(-2)[1], lines.at(-1)[1], `${r.id}, version ${x}: a needless line`);
+    /* Whoever remembers the rules from another shift has to be wrong often enough */
+    const cases = lineHits[i].flat().reduce((a, b) => a + b);
+    for (let y = 0; y < x; y++)
+      assert.ok(
+        differences[i][x][y] > cases * 0.3,
+        `${r.id}: versions ${y} and ${x} are too similar: ${differences[i][x][y]} of ${cases}`,
+      );
+  });
   assert.ok(storyHits[i].every(Boolean), `${r.id}: a story never appears`);
 });
 for (const [level, faults] of Object.entries(faultHits))
@@ -360,7 +389,7 @@ for (const [k, counts] of Object.entries(results))
     `${k}: too rare: ${counts}`,
   );
 
-/* ---------- Robot: three questions are enough for every request ---------- */
+/* ---------- Robot: three questions are enough for every version of every request ---------- */
 /* Whatever is not covered by three answers must not change the result */
 {
   const base = makeShift(newCode('en'));
@@ -368,7 +397,11 @@ for (const [k, counts] of Object.entries(results))
   const pickThree = R.QUESTIONS.flatMap((a, i) =>
     R.QUESTIONS.slice(i + 1).flatMap((b, j) => R.QUESTIONS.slice(i + j + 2).map((c) => [a, b, c])),
   );
-  for (let request = 0; request < R.REQUESTS.length; request++)
+  const all = R.REQUESTS.flatMap((r, request) =>
+    r.versions.map((_, version) => [request, version]),
+  );
+  for (const [request, version] of all) {
+    base.versions[request] = version;
     for (const hat of R.HATS)
       for (const item of R.ITEMS)
         for (const warnings of [0, 1, 2])
@@ -400,9 +433,10 @@ for (const [k, counts] of Object.entries(results))
               });
               assert.ok(
                 enough,
-                `${R.REQUESTS[request].id}, ${hat}, ${item}, ${day}: needs more questions`,
+                `${R.REQUESTS[request].id}, version ${version}, ${hat}, ${item}, ${day}: needs more questions`,
               );
             }
+  }
 }
 
 console.log(

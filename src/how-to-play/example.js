@@ -31,6 +31,7 @@ export function makeExample(texts) {
   };
   return {
     files,
+    versions: R.REQUESTS.map(() => 0),
     cases: [applicant],
     fees: { witch: R.FEES.indexOf(13) },
     papers: { chicken: R.BLUE },

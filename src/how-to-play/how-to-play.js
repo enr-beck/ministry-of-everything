@@ -6,7 +6,7 @@ import { DESKS, PLAYERS } from '../desks.js';
 import { bold, list, table } from '../html.js';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from '../i18n.js';
 import * as R from '../rules.js';
-import { solve } from '../shift.js';
+import { linesOf, solve } from '../shift.js';
 import { makeExample } from './example.js';
 
 const $ = (id) => document.getElementById(id);
@@ -76,10 +76,13 @@ const EXCERPTS = {
     ]);
     return [['files', table(t.head, rows)]];
   },
-  stamp({ cases: [c] }) {
-    const { id, lines } = R.REQUESTS[c.request];
-    const words = texts.requests[id];
-    const rules = lines.map(([, stamp], i) => `${words.lines[i]}: ${bold(texts.stamps[stamp])}`);
+  stamp(example) {
+    const { request } = example.cases[0];
+    const words = texts.requests[R.REQUESTS[request].id];
+    const lines = words.versions[example.versions[request]];
+    const rules = linesOf(example, request).map(
+      ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp])}`,
+    );
     return [['rules', `<h4>${words.title}</h4>${list(rules)}`]];
   },
   feeAndPaper({ cases: [c], fees, papers }) {

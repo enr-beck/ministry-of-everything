@@ -73,172 +73,437 @@ const wears = (hat) => (c) => c.hat === hat;
 const brings = (item) => (c) => c.item === item;
 const on = (day) => (c) => c.day === day;
 
-/* The first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
-   so every story in src/lang may only fit one of the two. */
+/* Every request has several versions of its rules, and the shift code decides which one applies. The
+   first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
+   so every story in src/lang may only fit one of the two. The example on the page "How to play" uses
+   the first version. */
 export const REQUESTS = [
   {
     id: 'coffinParking',
-    lines: [
-      [banned, REJECTED],
-      [is('vampire'), APPROVED],
-      [(c) => !old(c), ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [banned, REJECTED],
+        [is('vampire'), APPROVED],
+        [(c) => !old(c), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), ROOM_404],
+        [is('vampire'), REJECTED],
+        [redInk, APPROVED],
+        [evenNumber, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [old, APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [wears('hardHat'), APPROVED],
+        [always, ROOM_404],
+      ],
     ],
   },
   {
     id: 'coffinReturn',
-    lines: [
-      [(c) => c.warnings > 1, REJECTED],
-      [unsigned, ROOM_404],
-      [brings('plant'), ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [(c) => c.warnings > 1, REJECTED],
+        [unsigned, ROOM_404],
+        [brings('plant'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('vampire'), ROOM_404],
+        [banned, REJECTED],
+        [unsigned, APPROVED],
+        [wears('topHat'), REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), APPROVED],
+        [warned, ROOM_404],
+        [old, REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'hauntingPermit',
-    lines: [
-      [(c) => c.species === 'ghost' && unsigned(c), APPROVED],
-      [unsigned, REJECTED],
-      [wears('topHat'), ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [(c) => c.species === 'ghost' && unsigned(c), APPROVED],
+        [unsigned, REJECTED],
+        [wears('topHat'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('ghost'), REJECTED],
+        [wears('flowers'), REJECTED],
+        [old, APPROVED],
+        [warned, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [wears('none'), ROOM_404],
+        [redInk, APPROVED],
+        [banned, REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'hauntingComplaint',
-    lines: [
-      [is('ghost'), REJECTED],
-      [old, REJECTED],
-      [wears('hardHat'), APPROVED],
-      [always, ROOM_404],
+    versions: [
+      [
+        [is('ghost'), REJECTED],
+        [old, REJECTED],
+        [wears('hardHat'), APPROVED],
+        [always, ROOM_404],
+      ],
+      [
+        [brings('chicken'), REJECTED],
+        [is('ghost'), APPROVED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [banned, ROOM_404],
+        [old, APPROVED],
+        [evenNumber, REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'dragonUpstairs',
-    lines: [
-      [wears('hardHat'), APPROVED],
-      [brings('chicken'), REJECTED],
-      [warned, REJECTED],
-      [always, ROOM_404],
+    versions: [
+      [
+        [wears('hardHat'), APPROVED],
+        [brings('chicken'), REJECTED],
+        [warned, REJECTED],
+        [always, ROOM_404],
+      ],
+      [
+        [is('dragon'), APPROVED],
+        [wears('hardHat'), ROOM_404],
+        [brings('plant'), REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('chicken'), APPROVED],
+        [redInk, REJECTED],
+        [byThree, ROOM_404],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'dragonGroundFloor',
-    lines: [
-      [brings('chicken'), APPROVED],
-      [wears('flowers'), REJECTED],
-      [evenNumber, ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [brings('chicken'), APPROVED],
+        [wears('flowers'), REJECTED],
+        [evenNumber, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('dragon'), ROOM_404],
+        [brings('chicken'), REJECTED],
+        [brings('umbrella'), APPROVED],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('flowers'), APPROVED],
+        [wears('none'), REJECTED],
+        [unsigned, ROOM_404],
+        [always, REJECTED],
+      ],
     ],
   },
   {
     id: 'curseRenewal',
-    lines: [
-      [(c) => c.species === 'witch' && c.warnings < 2, APPROVED],
-      [redInk, ROOM_404],
-      [banned, REJECTED],
-      [evenNumber, APPROVED],
-      [always, REJECTED],
+    versions: [
+      [
+        [(c) => c.species === 'witch' && c.warnings < 2, APPROVED],
+        [redInk, ROOM_404],
+        [banned, REJECTED],
+        [evenNumber, APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [is('witch'), REJECTED],
+        [(c) => c.warnings > 1, ROOM_404],
+        [brings('chicken'), APPROVED],
+        [redInk, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [old, APPROVED],
+        [unsigned, ROOM_404],
+        [wears('topHat'), APPROVED],
+        [always, REJECTED],
+      ],
     ],
   },
   {
     id: 'curseFirst',
-    lines: [
-      [is('witch'), ROOM_404],
-      [redInk, APPROVED],
-      [warned, REJECTED],
-      [always, APPROVED],
+    versions: [
+      [
+        [is('witch'), ROOM_404],
+        [redInk, APPROVED],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [is('witch'), APPROVED],
+        [wears('flowers'), REJECTED],
+        [banned, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [redInk, REJECTED],
+        [brings('plant'), ROOM_404],
+        [evenNumber, APPROVED],
+        [always, REJECTED],
+      ],
     ],
   },
   {
     id: 'gravityExemption',
-    lines: [
-      [brings('umbrella'), APPROVED],
-      [(c) => c.species === 'ghost' || c.species === 'alien', REJECTED],
-      [old, ROOM_404],
-      [always, REJECTED],
+    versions: [
+      [
+        [brings('umbrella'), APPROVED],
+        [(c) => c.species === 'ghost' || c.species === 'alien', REJECTED],
+        [old, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [brings('suitcase'), REJECTED],
+        [is('alien'), APPROVED],
+        [wears('none'), APPROVED],
+        [warned, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [is('dragon'), REJECTED],
+        [brings('umbrella'), ROOM_404],
+        [unsigned, REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'gravityReturn',
-    lines: [
-      [brings('suitcase'), APPROVED],
-      [is('robot'), REJECTED],
-      [wears('none'), ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [brings('suitcase'), APPROVED],
+        [is('robot'), REJECTED],
+        [wears('none'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), ROOM_404],
+        [(c) => c.species === 'ghost' || c.species === 'alien', REJECTED],
+        [byThree, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('hardHat'), APPROVED],
+        [brings('chicken'), REJECTED],
+        [old, ROOM_404],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'shadowExchange',
-    lines: [
-      [is('vampire'), REJECTED],
-      [brings('suitcase'), APPROVED],
-      [byThree, ROOM_404],
-      [always, REJECTED],
+    versions: [
+      [
+        [is('vampire'), REJECTED],
+        [brings('suitcase'), APPROVED],
+        [byThree, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [is('vampire'), APPROVED],
+        [wears('topHat'), REJECTED],
+        [(c) => !old(c), APPROVED],
+        [always, ROOM_404],
+      ],
+      [
+        [is('ghost'), REJECTED],
+        [redInk, ROOM_404],
+        [brings('umbrella'), APPROVED],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'shadowLoss',
-    lines: [
-      [is('vampire'), ROOM_404],
-      [wears('topHat'), REJECTED],
-      [(c) => !old(c), APPROVED],
-      [always, REJECTED],
+    versions: [
+      [
+        [is('vampire'), ROOM_404],
+        [wears('topHat'), REJECTED],
+        [(c) => !old(c), APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [is('vampire'), REJECTED],
+        [brings('umbrella'), ROOM_404],
+        [evenNumber, APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [is('shapeshifter'), ROOM_404],
+        [brings('plant'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'mondayAbolition',
-    lines: [
-      [on('monday'), ROOM_404],
-      [wears('flowers'), APPROVED],
-      [is('robot'), REJECTED],
-      [always, APPROVED],
+    versions: [
+      [
+        [on('monday'), ROOM_404],
+        [wears('flowers'), APPROVED],
+        [is('robot'), REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [on('monday'), APPROVED],
+        [brings('suitcase'), ROOM_404],
+        [old, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [on('friday'), REJECTED],
+        [is('robot'), APPROVED],
+        [wears('hardHat'), ROOM_404],
+        [always, REJECTED],
+      ],
     ],
   },
   {
     id: 'weekendExtension',
-    lines: [
-      [on('friday'), APPROVED],
-      [banned, REJECTED],
-      [brings('suitcase'), ROOM_404],
-      [always, REJECTED],
+    versions: [
+      [
+        [on('friday'), APPROVED],
+        [banned, REJECTED],
+        [brings('suitcase'), ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [on('friday'), REJECTED],
+        [is('vampire'), ROOM_404],
+        [wears('flowers'), APPROVED],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [on('monday'), APPROVED],
+        [brings('umbrella'), ROOM_404],
+        [(c) => !old(c), REJECTED],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'timeTravelPast',
-    lines: [
-      [is('troll'), ROOM_404],
-      [old, REJECTED],
-      [wears('topHat'), APPROVED],
-      [unsigned, ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [is('troll'), ROOM_404],
+        [old, REJECTED],
+        [wears('topHat'), APPROVED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('robot'), REJECTED],
+        [old, APPROVED],
+        [brings('chicken'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('topHat'), REJECTED],
+        [brings('plant'), APPROVED],
+        [redInk, ROOM_404],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'timeTravelFuture',
-    lines: [
-      [is('shapeshifter'), ROOM_404],
-      [old, APPROVED],
-      [brings('plant'), REJECTED],
-      [byThree, ROOM_404],
-      [always, APPROVED],
+    versions: [
+      [
+        [is('shapeshifter'), ROOM_404],
+        [old, APPROVED],
+        [brings('plant'), REJECTED],
+        [byThree, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('robot'), APPROVED],
+        [old, REJECTED],
+        [brings('suitcase'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('plant'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [wears('none'), ROOM_404],
+        [always, APPROVED],
+      ],
     ],
   },
   {
     id: 'treasureBurial',
-    lines: [
-      [is('dragon'), REJECTED],
-      [brings('chicken'), ROOM_404],
-      [warned, REJECTED],
-      [always, APPROVED],
+    versions: [
+      [
+        [is('dragon'), REJECTED],
+        [brings('chicken'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [is('dwarf'), REJECTED],
+        [brings('chicken'), APPROVED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [is('dragon'), APPROVED],
+        [brings('suitcase'), REJECTED],
+        [wears('hardHat'), APPROVED],
+        [evenNumber, ROOM_404],
+        [always, REJECTED],
+      ],
     ],
   },
   {
     id: 'treasureDig',
-    lines: [
-      [is('dwarf'), APPROVED],
-      [(c) => c.warnings > 1, REJECTED],
-      [wears('hardHat'), APPROVED],
-      [always, ROOM_404],
+    versions: [
+      [
+        [is('dwarf'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [wears('hardHat'), APPROVED],
+        [always, ROOM_404],
+      ],
+      [
+        [is('dwarf'), ROOM_404],
+        [brings('chicken'), APPROVED],
+        [old, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('hardHat'), REJECTED],
+        [wears('flowers'), ROOM_404],
+        [byThree, APPROVED],
+        [always, REJECTED],
+      ],
     ],
   },
 ];
