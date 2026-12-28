@@ -45,6 +45,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Circulars that change the rules in the middle of the shift
 - Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
 - New fees, files, paper colours and codes in every shift
+- A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
 
 Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
 
