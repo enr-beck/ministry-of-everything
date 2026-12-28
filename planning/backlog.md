@@ -17,9 +17,9 @@ Each one brings a quirk that does not exist in the game yet.
 - **Mermaid** (*Nixe*): sits in a leaking bathtub. The counter has to refill it, and the archive knows the right kind of water.
 - **Werewolf** (*Werwolf*): needs a bone, a brush or a ball depending on the phase of the moon, or else eats the form.
 
-## Stories and requests per applicant
+## Requests per applicant
 
-So far the stories do not depend on the applicant, so even a robot may want to park a coffin. Every applicant could get stories of their own for the existing requests, or requests that only they make. That gives more variety once players know all requests.
+Every kind of applicant has stories of its own, but all of them make the same requests. Some could get requests that only they make.
 
 ## Faults
 
