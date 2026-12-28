@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 4;
+export const SHIFT_VERSION = 5;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -144,7 +144,8 @@ export function makeShift(code) {
   };
   const shift = { cases, files, fees, papers, circulars, fax, faults: {}, quirks };
 
-  /* The other quirks depend on the case. Every species comes at most once in a shift. */
+  /* The other quirks depend on the case. So far every species comes at most once, and whoever comes back
+     at the end of this function keeps everything that the quirks depend on. */
   const indexOf = (kind) => cases.findIndex((c) => c.species === kind);
 
   /* Places of the burnt letters. What is left of the name still fits only one file. */
@@ -197,6 +198,51 @@ export function makeShift(code) {
   /* What calms the werewolf in each phase of the moon */
   shift.moon = pick(R.MOONS);
   quirks.treats = byKey(R.MOONS, shuffle([0, 1, 2, below(3)]));
+  return bringBack(shift, { below, pick, shuffle });
+}
+
+/* Somebody who was rejected takes the place of a later case, with the same request and one more warning
+   than in the file. The counter only gets on with the right stamp, so every device knows from the code
+   alone who was rejected. In some shifts there is nobody suitable. */
+function bringBack(shift, { below, pick, shuffle }) {
+  const { cases } = shift;
+  const visits = cases.flatMap((_, first) =>
+    cases.flatMap((_, again) => (again >= first + R.RETURN_AFTER ? [{ first, again }] : [])),
+  );
+  for (const { first, again } of shuffle(visits)) {
+    const c = cases[first];
+    const back = {
+      ...c,
+      item: pick(R.ITEMS.filter((x) => x !== c.item)),
+      number: 100 + below(900),
+      /* Another story than the first time, see src/stories.js */
+      story: c.story ? 0 : 1,
+      grumble: below(R.GRUMBLES),
+      firstVisit: first,
+    };
+    /* With one warning in the file, the second one raises the fee */
+    for (const warnings of [c.warnings, 1]) {
+      const withBack = (warningsNow) => ({
+        ...shift,
+        cases: cases.map((x, i) => {
+          if (i === first) return { ...c, warnings };
+          return i === again ? { ...back, warnings: warningsNow } : x;
+        }),
+        files: shift.files.map((f) => (f.name === c.name ? { ...f, warnings } : f)),
+      });
+      const result = withBack(warnings + 1);
+      const rejected = solve(result, first).stamp === R.REJECTED;
+      /* Whoever forgets the new warning has to get something wrong */
+      const [right, forgotten] = [result, withBack(warnings)].map((x) => solve(x, again));
+      const matters = Object.keys(right).some((k) => right[k] !== forgotten[k]);
+      /* The disguise still has to matter, both times */
+      const fooled = fallFor(result);
+      const disguised =
+        c.species !== 'shapeshifter' ||
+        [first, again].every((i) => solve(result, i).fee !== solve(fooled, i).fee);
+      if (rejected && matters && disguised) return result;
+    }
+  }
   return shift;
 }
 

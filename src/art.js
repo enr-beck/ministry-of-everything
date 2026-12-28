@@ -110,23 +110,26 @@ const MOON_ART = {
 };
 /* The moon in a small window above the door */
 const moonWindow = (moon) =>
-  `<rect x="30" y="29" width="50" height="38" rx="3" fill="#1d2747" stroke="#74291f" stroke-width="3"/><circle cx="55" cy="48" r="13" fill="#33406b" stroke="#6d7cab"/>${MOON_ART[moon]}`;
+  `<g transform="translate(-7)"><rect x="30" y="29" width="50" height="38" rx="3" fill="#1d2747" stroke="#74291f" stroke-width="3"/><circle cx="55" cy="48" r="13" fill="#33406b" stroke="#6d7cab"/>${MOON_ART[moon]}</g>`;
 /* Everything is dark except where the torch points. The outlines are only just visible. */
 const darkness = ({ x, y }) =>
   `<mask id="torch"><rect width="360" height="290" fill="#fff"/><circle id="torch-light" cx="${x}" cy="${y}" r="42"/></mask><rect width="360" height="290" fill="#0c0a14" fill-opacity=".985" mask="url(#torch)"/>`;
+/* Floats next to the head of somebody who was rejected before */
+const OFFENDED = `<g transform="translate(101 45) rotate(-12)" fill="none" stroke="#e01f2f" stroke-width="6" stroke-linecap="round"><path d="M-6 -18Q-6 -6 -18 -6M6 -18Q6 -6 18 -6M-6 18Q-6 6 -18 6M6 18Q6 6 18 6"/></g>`;
 /* mode: 'ashes' for the crumbled vampire, 'hidden' for the dwarf without a stool
    day: the word on the calendar, moon: its phase, without them there is none
    float: what is in the mermaid's bathtub, chewing: the werewolf has the form in its mouth
    tell: the wrong detail of a disguised shapeshifter, marks: one for each head of the troll
+   offended: for somebody who comes back after being rejected
    torch: where it points during a power cut */
 export const scene = (
   species,
   hat,
   item,
   label,
-  { mode = '', day = '', moon = '', torch, ...details } = {},
+  { mode = '', day = '', moon = '', offended = false, torch, ...details } = {},
 ) =>
-  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}${offended ? OFFENDED : ''}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
 export const faxMachine = (lamp, symbol, label) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {
