@@ -486,7 +486,10 @@ for (const [id, { shifts, changed }] of Object.entries(mottoHits))
 assert.equal(moonHits.size, R.MOONS.length);
 assert.equal(floatHits.size, R.FLOATS.length);
 /* A little more than half of them do, except on an open day, when hardly anybody is rejected */
-assert.ok(returns > SHIFTS * 0.45, `only ${returns} of ${SHIFTS} shifts have somebody who comes back`);
+assert.ok(
+  returns > SHIFTS * 0.45,
+  `only ${returns} of ${SHIFTS} shifts have somebody who comes back`,
+);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
   assert.ok(
