@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.19] - 2026-12-28 22:44 UTC - Medusa, Nixe und Werwolf
+## [0.1.20] - 2026-12-28 22:46 UTC - Medusa, Nixe und Werwolf
 
 ### Neu
 
@@ -10,6 +10,16 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Die Nixe sitzt in einer undichten Badewanne. Der Schalter muss nachfüllen, und das Archiv kennt das richtige Wasser.
 - Der Werwolf frisst das Formular, wenn er nicht bekommt, was der Mond verlangt. Ein kleines Fenster über der Tür zeigt die Mondphase.
 - Alle drei erzählen auch eigene Geschichten, eine für jeden Antrag.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
+## [0.1.19] - 2026-12-28 22:44 UTC - Vorschriften, die sich ändern
+
+### Neu
+
+- Zu jedem Antrag gibt es jetzt drei Fassungen der Vorschriften, und jede Schicht sucht sich eine aus. Was gestern richtig war, kann heute falsch sein, also schlagt lieber nach.
 
 ### Geändert
 
