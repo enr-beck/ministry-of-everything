@@ -159,13 +159,15 @@ function draw() {
     mode,
     day: texts.days[c.day],
     tell: inDisguise() ? shift.quirks.disguise.tell : '',
+    offended: c.firstVisit !== undefined && !state.quirk.ashes,
     marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
     torch: dark ? torch : undefined,
   });
   $('window').classList.toggle('dark', dark);
   $('window').tabIndex = dark ? 0 : -1;
+  const story = texts.requests[R.REQUESTS[c.request].id].stories[c.story];
   $('speech').textContent = texts.counter.quote(
-    texts.requests[R.REQUESTS[c.request].id].stories[c.story],
+    c.firstVisit === undefined ? story : `${texts.counter.grumbles[c.grumble]} ${story}`,
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');
@@ -543,6 +545,7 @@ function reviewCase(entry, i) {
   const fault = { fire: texts.fax, ...texts.faults }[shift.faults[i]?.id];
   const notes = [
     t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title),
+    c.firstVisit !== undefined && t.cameBack(c.firstVisit + 1),
     inDisguise(c) && t.shapeshifter(texts.species[shift.quirks.disguise.as][0]),
     fault && t.fault(fault.title),
   ];

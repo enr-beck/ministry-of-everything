@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.16] - 2026-12-28 22:33 UTC - Stammgäste
+
+### Neu
+
+- Wen ihr ablehnt, der steht vielleicht später in derselben Schicht noch einmal da, beleidigt und mit einer Mahnung mehr als in der Akte.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.15] - 2026-12-28 22:22 UTC - Neue Gesichter am Schalter
 
 ### Neu
