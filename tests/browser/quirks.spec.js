@@ -28,7 +28,7 @@ test('the vampire crumbles once', async ({ page }) => {
 
 test('without a clock the sun does not rise', async ({ page }) => {
   await page.clock.install();
-  await openCounter(page, { code: first('vampire'), clock: false });
+  await openCounter(page, { code: first('vampire'), time: 'none' });
   await page.clock.fastForward(300_000);
   await expect(page.locator('#complaints')).toHaveText('Beschwerden 0 von 3');
 });

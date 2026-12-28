@@ -27,13 +27,13 @@ export function codeWith(language, fits) {
 /* Opens the counter and calls in the first applicant. With a code, that shift is played. */
 export async function openCounter(
   page,
-  { code, clock = true, quirks = true, players = 2, level = 'clerk' } = {},
+  { code, time = 'normal', quirks = true, players = 2, level = 'clerk' } = {},
 ) {
   watchErrors(page);
   await page.goto('./');
   await page.locator(`#players${players}`).check();
   await page.locator(`#level-${level}`).check();
-  await page.locator('#with-clock').setChecked(clock);
+  await page.locator(`#time-${time}`).check();
   await page.locator('#with-quirks').setChecked(quirks);
   await page.locator('#counter-form button').click();
   if (code) {

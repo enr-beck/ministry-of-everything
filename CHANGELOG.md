@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.22] - 2026-12-28 23:01 UTC - Choose your time
+
+### Added
+
+- The counter now chooses how much time you have: tight, normal, plenty or no clock at all. How many minutes that is depends on the difficulty. ([#22](https://github.com/enr-beck/ministry-of-everything/pull/22))
+
 ## [0.1.21] - 2026-12-28 22:52 UTC - Every shift has a theme
 
 ### Added

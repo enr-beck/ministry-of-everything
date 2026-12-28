@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.22] - 2026-12-28 23:01 UTC - Zeit nach Wahl
+
+### Neu
+
+- Der Schalter wählt jetzt, wie viel Zeit ihr habt: knapp, normal, viel oder ganz ohne Uhr. Wie viele Minuten das sind, hängt von der Schwierigkeit ab.
+
 ## [0.1.21] - 2026-12-28 22:52 UTC - Schichten mit Motto
 
 ### Neu

@@ -18,19 +18,20 @@ export default {
     levels: {
       internship: {
         name: 'Internship',
-        text: (cases, minutes) =>
-          `${cases} cases in ${minutes} minutes, without faults. Good for your first round.`,
+        text: (cases) => `${cases} cases without faults. Good for your first round.`,
       },
       clerk: {
         name: 'Clerk',
-        text: (cases, minutes) => `${cases} cases in ${minutes} minutes, with faults.`,
+        text: (cases) => `${cases} cases with faults.`,
       },
       headOfOffice: {
         name: 'Head of office',
-        text: (cases, minutes) => `${cases} cases in ${minutes} minutes, with even more faults.`,
+        text: (cases) => `${cases} cases in less time and with even more faults.`,
       },
     },
-    withClock: 'With a clock',
+    time: 'How much time do you want?',
+    times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
+    minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
@@ -70,7 +71,7 @@ export default {
       title: 'Getting started',
       steps: [
         'Everyone opens the game on their own device. Sit at the same table or join a voice chat, and don’t show each other your screens.',
-        'One of you opens the counter, sets the number of players and the difficulty, and reads out the shift code.',
+        'One of you opens the counter, sets the number of players, the difficulty and the time, and reads out the shift code.',
         'The others enter the code. With three or more players, everyone then chooses a desk.',
         'When everyone is ready, the counter calls in the first applicant. Only then does the clock start.',
         'Each case needs three things: a stamp, a fee and a paper colour. The others work them out, the counter does the stamping.',

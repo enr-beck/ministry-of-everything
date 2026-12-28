@@ -134,7 +134,7 @@ for (const language of Object.keys(LANGUAGES)) {
     });
 
     test('everything fits', async ({ page, context }) => {
-      const code = await openCounter(page, { clock: false });
+      const code = await openCounter(page, { time: 'none' });
       await expectToFit(page);
       const archive = await context.newPage();
       await openArchive(archive, code);
@@ -237,6 +237,40 @@ test('the head of office has more cases and less time, also in the next shift', 
   await page.locator('#next').click();
   await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
   await expect(page.locator('#clock')).toHaveText('8:00');
+});
+
+test('the time can be chosen, and stays for the next shift', async ({ page }) => {
+  const { start, end, bar } = LANGUAGES.de;
+  await page.clock.install();
+  await page.goto('./');
+  const times = page.locator('#times label');
+  const labels = (...minutes) => [
+    ...['tight', 'normal', 'plenty'].map((k, i) => start.times[k] + start.minutes(minutes[i])),
+    start.times.none,
+  ];
+  await expect(times).toHaveText(labels(7, 10, 15));
+  await expect(page.locator('#time-normal')).toBeChecked();
+  await page.locator('#time-tight').check();
+  /* Another level changes the minutes, but not the choice */
+  await page.locator('#level-headOfOffice').check();
+  await expect(times).toHaveText(labels(6, 8, 12));
+  await expect(page.locator('#time-tight')).toBeChecked();
+  await expectToFit(page);
+
+  await page.locator('#counter-form button').click();
+  await expect(page.locator('#clock')).toHaveText('6:00');
+  await page.locator('#next').click();
+  await page.clock.fastForward('06:01');
+  await expect(page.locator('#end')).toContainText(end.title.time);
+  await page.locator('#again').click();
+  await expect(page.locator('#clock')).toHaveText('6:00');
+
+  /* Leaving needs a second click */
+  await page.locator('#counter .leave').click();
+  await page.locator('#counter .leave').click();
+  await page.locator('#time-none').check();
+  await page.locator('#counter-form button').click();
+  await expect(page.locator('#clock')).toHaveText(bar.noClock);
 });
 
 test('the review shows time, mistakes and the right answer of each case', async ({ page }) => {

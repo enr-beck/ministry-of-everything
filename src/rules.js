@@ -57,6 +57,10 @@ export const LEVELS = {
     faults: ['fire', 'fire', 'powerCut', 'powerCut', 'lunchBreak'],
   },
 };
+/* How much time there is, compared to the minutes of the level. Only the clock at the counter depends
+   on it, so it is not part of the code. 0 means that there is no clock. */
+export const TIMES = { tight: 0.7, normal: 1, plenty: 1.5, none: 0 };
+export const minutesFor = (level, time) => Math.round(LEVELS[level].minutes * TIMES[time]);
 export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
 export const VAMPIRE_SECONDS = 90;
