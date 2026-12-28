@@ -6,11 +6,11 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- Whoever you reject may turn up again later in the same shift, offended and with one more warning than in the file. ([#16](https://github.com/enr-beck/ministry-of-everything/pull/16))
+- Whoever you reject may turn up again later in the same shift, offended and with one more warning than in the file. ([#19](https://github.com/enr-beck/ministry-of-everything/pull/19))
 
 ### Changed
 
-- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#16](https://github.com/enr-beck/ministry-of-everything/pull/16))
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#19](https://github.com/enr-beck/ministry-of-everything/pull/19))
 
 ## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
 
