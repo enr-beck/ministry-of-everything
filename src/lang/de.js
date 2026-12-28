@@ -95,7 +95,7 @@ export default {
           lines: [
             [
               'counter',
-              'Grüne Haut, lange Nase, Warze. Blumenkranz auf dem Kopf, Huhn auf der Theke. Sie sagt, er mäht immer noch sonntags, und das vom letzten Jahr läuft jetzt aus.',
+              'Grüne Haut mit dunklen Flecken, lange Nase, Warze. Blumenkranz auf dem Kopf, Huhn auf der Theke. Sie sagt, er mäht immer noch sonntags, und das vom letzten Jahr läuft jetzt aus.',
             ],
             [
               'archive',
@@ -644,7 +644,7 @@ export default {
     vampire: ['Vampir', 'Sehr blass, spitze Eckzähne, hoher Kragen'],
     ghost: ['Geist', 'Weißes Laken, keine Füße, leicht durchsichtig'],
     robot: ['Roboter', 'Eckiger Kopf, Nieten, Gitter statt Mund'],
-    witch: ['Hexe', 'Grüne Haut, lange Nase, Warze'],
+    witch: ['Hexe', 'Grüne Haut mit dunklen Flecken, lange Nase, Warze'],
     dwarf: ['Zwerg', 'Kaum über der Theke, manchmal gar nicht zu sehen, riesiger Bart'],
     alien: ['Alien', 'Violett, drei Augen'],
     dragon: ['Drache', 'Türkise Schuppen, Hörner, Rauchwölkchen'],

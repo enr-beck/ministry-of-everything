@@ -95,7 +95,7 @@ export default {
           lines: [
             [
               'counter',
-              'Green skin, long nose, wart. A flower crown, and a chicken on the counter. They say he still mows on Sundays, and the one from last year is running out.',
+              'Green skin with dark blotches, long nose, wart. A flower crown, and a chicken on the counter. They say he still mows on Sundays, and the one from last year is running out.',
             ],
             [
               'archive',
@@ -637,7 +637,7 @@ export default {
     vampire: ['Vampire', 'Very pale, pointed fangs, high collar'],
     ghost: ['Ghost', 'White sheet, no feet, slightly see-through'],
     robot: ['Robot', 'Square head, rivets, grille for a mouth'],
-    witch: ['Witch', 'Green skin, long nose, wart'],
+    witch: ['Witch', 'Green skin with dark blotches, long nose, wart'],
     dwarf: ['Dwarf', 'Barely above the counter, sometimes out of sight, huge beard'],
     alien: ['Alien', 'Purple, three eyes'],
     dragon: ['Dragon', 'Turquoise scales, horns, little clouds of smoke'],

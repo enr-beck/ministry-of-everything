@@ -17,6 +17,9 @@ const NOSES = {
     `<circle cx="160" cy="146" r="9" fill="${colour}" stroke="${D}" stroke-width="2"/>`,
 };
 const WART = `<circle cx="140" cy="153" r="4" fill="#5b3a1d"/>`;
+/* Only on the real witch's skin, so that it can be told from the rosy one without seeing colours. Much
+   larger than the wart, never round and not right next to it, so that nobody mixes them up. */
+const BLOTCHES = `<g fill="#37521f"><path d="M147 104Q157 96 167 103T165 117Q157 112 150 117T147 104Z"/><path d="M190 107Q198 107 202 117T196 128Q194 119 189 117T190 107Z"/><path d="M181 141Q192 133 199 140T191 160Q186 153 178 157T181 141Z"/><path d="M136 172Q144 168 149 176T153 189Q144 186 139 180T136 172Z"/></g>`;
 /* What tells the heads of the troll apart */
 const MARK_ART = {
   noseRing: `<circle cx="160" cy="163" r="10" fill="none" stroke="${D}" stroke-width="8"/><circle cx="160" cy="163" r="10" fill="none" stroke="#ffd22e" stroke-width="5"/>`,
@@ -47,7 +50,8 @@ const HEADS = {
     const [light, dark, tip] = tell === 'skin' ? ROSY : ['#8fb850', '#6f973a', '#a7cf63'];
     const nose = tell === 'nose' ? NOSES.button : NOSES.long;
     const wart = tell === 'wart' ? '' : WART;
-    return `<path d="M104 116Q84 190 96 232H224Q236 190 216 116Z" fill="#c4561d"/><path d="M78 262Q86 192 160 192T242 262Z" fill="#4a2468"/><path d="M116 118Q116 78 160 78T204 118Q204 170 160 194Q116 170 116 118Z" fill="${light}"/><path d="M178 81Q204 90 204 118Q204 170 160 194Q196 150 178 81Z" fill="${dark}"/><path d="M112 126Q112 74 160 74T208 126Q190 92 160 92T112 126Z" fill="#c4561d"/><circle cx="142" cy="126" r="5" fill="${D}"/><circle cx="180" cy="126" r="5" fill="${D}"/>${nose(tip)}${wart}<path d="M150 172Q166 178 180 166" stroke="${D}" stroke-width="3" fill="none"/>`;
+    const blotches = tell === 'skin' ? '' : BLOTCHES;
+    return `<path d="M104 116Q84 190 96 232H224Q236 190 216 116Z" fill="#c4561d"/><path d="M78 262Q86 192 160 192T242 262Z" fill="#4a2468"/><path d="M116 118Q116 78 160 78T204 118Q204 170 160 194Q116 170 116 118Z" fill="${light}"/><path d="M178 81Q204 90 204 118Q204 170 160 194Q196 150 178 81Z" fill="${dark}"/>${blotches}<path d="M112 126Q112 74 160 74T208 126Q190 92 160 92T112 126Z" fill="#c4561d"/><circle cx="142" cy="126" r="5" fill="${D}"/><circle cx="180" cy="126" r="5" fill="${D}"/>${nose(tip)}${wart}<path d="M150 172Q166 178 180 166" stroke="${D}" stroke-width="3" fill="none"/>`;
   },
   dwarf: `<path d="M118 120Q118 78 160 78T202 120V150H118Z" fill="#eab08c"/><path d="M182 82Q202 92 202 120V150H186Z" fill="#cf8d69"/><path d="M104 128Q112 146 136 142Q160 132 184 142Q208 146 216 128Q240 210 200 262H120Q80 210 104 128Z" fill="#d9772b"/><path d="M196 144Q214 142 216 128Q240 210 200 262H176Q216 210 196 144Z" fill="#b2581a"/><circle cx="142" cy="116" r="5" fill="${D}"/><circle cx="178" cy="116" r="5" fill="${D}"/><path d="M130 104L150 108M190 104L170 108" stroke="#a04c14" stroke-width="7"/><ellipse cx="160" cy="132" rx="15" ry="11" fill="#e08f73"/><path d="M146 158Q160 166 174 158" stroke="${D}" stroke-width="4" fill="none"/>`,
   alien: `<path d="M100 262Q106 196 160 196T220 262Z" fill="#d8dde8"/><path d="M148 176h24v26h-24Z" fill="#7a55b8"/><path d="M100 124Q100 78 160 78T220 124Q214 172 160 188Q106 172 100 124Z" fill="#9d78d8"/><path d="M186 82Q220 92 220 124Q214 172 160 188Q208 150 186 82Z" fill="#7a55b8"/><g fill="#fff" stroke="${D}" stroke-width="3"><circle cx="128" cy="132" r="14"/><circle cx="160" cy="120" r="15"/><circle cx="192" cy="132" r="14"/></g><g fill="${D}"><circle cx="129" cy="134" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="191" cy="134" r="6"/></g><path d="M150 164Q160 170 170 164" stroke="${D}" stroke-width="3" fill="none"/>`,
