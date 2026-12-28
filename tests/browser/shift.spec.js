@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DESKS, helperDesk, PLAYERS } from '../../src/desks.js';
 import { LANGUAGES } from '../../src/lang/index.js';
 import * as R from '../../src/rules.js';
-import { makeShift, solve } from '../../src/shift.js';
+import { linesOf, makeShift, solve } from '../../src/shift.js';
 import {
   codeWith,
   expectToFit,
@@ -88,7 +88,7 @@ for (const language of Object.keys(LANGUAGES)) {
           if (c.age >= 100) fee = Math.max(0, fee - 1);
           if (seen.warnings >= 2) fee = Math.min(3, fee + 1);
           let result = {
-            stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(seen))[1],
+            stamp: linesOf(shift, c.request).find(([fits]) => fits(seen))[1],
             fee,
             paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
           };
@@ -136,6 +136,23 @@ for (const language of Object.keys(LANGUAGES)) {
     });
   });
 }
+
+test('the archive shows the rules of this shift, and other shifts have other ones', async ({
+  page,
+}) => {
+  const t = LANGUAGES.de;
+  const at = R.REQUESTS.findIndex((r) => r.id === 'coffinParking');
+  for (let version = 0; version < R.REQUESTS[at].versions.length; version++) {
+    const code = codeWith('de', (c, shift) => shift.versions[at] === version);
+    await openArchive(page, code);
+    await openTab(page, 'rules');
+    const lines = R.REQUESTS[at].versions[version].map(
+      ([, stamp], i) => `${t.requests.coffinParking.versions[version][i]}: ${t.stamps[stamp]}`,
+    );
+    await expect(page.locator('.rules details').nth(at).locator('li')).toHaveText(lines);
+    await page.evaluate(() => sessionStorage.clear());
+  }
+});
 
 test('the calendar at the counter shows the day that the rules need', async ({ page }) => {
   const request = R.REQUESTS.findIndex((r) => r.id === 'mondayAbolition');

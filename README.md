@@ -45,6 +45,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 ## What is in it
 
 - Eighteen requests in nine pairs that are easy to mix up, with 54 stories that fit anyone and one more for each kind of applicant, so a robot explains itself differently from a witch. Applicants never name their request, you have to work it out
+- Three versions of the rules for every request. The shift code decides which one applies, so nobody can learn them by heart
 - A calendar at the counter, because some rules only apply on a Monday or a Friday
 - Nine kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch
 - 48 applicants per language, two for every first letter except Q and X, each with three files whose names sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
@@ -52,7 +53,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Fifteen circulars that change the rules in the middle of the shift, two of them in every shift
 - Three levels of difficulty, from an internship to head of office
 - Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
-- New fees, files, paper colours and codes in every shift
+- New rules, fees, files, paper colours and codes in every shift
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
 
 What has changed so far is in the [changelog](CHANGELOG.md), which the game also shows under "What's new?" on the start screen, with the number of versions you have not read yet. Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).

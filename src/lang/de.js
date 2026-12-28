@@ -200,7 +200,7 @@ export default {
         'Ab drei Leuten sind Störungen, Rundschreiben und Macken nicht mehr Sache des Archivs. Wer sich kümmert, steht am Schalter dabei.',
         'Auf jedem Platz erklärt der Reiter „Ablauf“, was in welcher Reihenfolge zu tun ist.',
         'Nach der Schicht zeigt der Schalter zu jedem Fall die Dauer, eure Fehler und die richtige Lösung. Schaut euch gemeinsam an, wo es gehakt hat.',
-        'Tauscht nach jeder Schicht die Rollen. Gebühren, Akten und Störungen sind dann neu.',
+        'Tauscht nach jeder Schicht die Rollen. Vorschriften, Gebühren, Akten und Störungen sind dann neu.',
       ],
     },
   },
@@ -395,7 +395,7 @@ export default {
       ashes: 'Zu Asche zerfallen',
     },
     noMistakes: 'Keine Fehler.',
-    swap: 'Tauscht für die nächste Schicht die Rollen. Gebühren und Akten sind dann neu.',
+    swap: 'Tauscht für die nächste Schicht die Rollen. Vorschriften, Gebühren und Akten sind dann neu.',
     again: 'Nochmal am Schalter',
     home: 'Zur Rollenwahl',
   },
@@ -472,7 +472,8 @@ export default {
     },
     rules: {
       text: 'Die Leute sagen am Schalter nicht, wie ihr Antrag heißt. Wähl den, der zu ihrer Geschichte passt. Zu jedem gibt es einen ähnlichen, also achtet auf die Einzelheiten.',
-      order: 'Geh die Liste von oben nach unten durch. Die erste Zeile, die passt, gilt.',
+      order:
+        'Geh die Liste von oben nach unten durch. Die erste Zeile, die passt, gilt. In der nächsten Schicht können andere Vorschriften gelten, also verlass dich nicht auf dein Gedächtnis.',
     },
     files: {
       text: 'Achte auf die genaue Schreibweise.',
@@ -677,7 +678,22 @@ export default {
         'Mein Bett steht nachts zwischen zwei Kombis. Ich will nur, dass es da stehen bleiben darf.',
         'Er ist aus Eiche, zwei Meter lang, und tagsüber brauche ich den Platz nicht.',
       ],
-      lines: ['Hausverbot in der Akte', 'Vampir', 'Jünger als 100 Jahre', 'Alle anderen'],
+      versions: [
+        ['Hausverbot in der Akte', 'Vampir', 'Jünger als 100 Jahre', 'Alle anderen'],
+        [
+          'Hat einen Koffer dabei (will wohl länger bleiben)',
+          'Vampir (hat einen Stellplatz in der Gruft)',
+          'Rote Unterschrift',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          '100 Jahre oder älter (Stammparker)',
+          'Mindestens zwei Mahnungen in der Akte (parkt in zweiter Reihe)',
+          'Trägt Bauhelm (stellt das Schild selbst auf)',
+          'Alle anderen',
+        ],
+      ],
     },
     coffinReturn: {
       title: 'Herausgabe eines abgeschleppten Sargs',
@@ -686,11 +702,26 @@ export default {
         'Ihre Leute haben ihn mitgenommen. Ich lag drin! Ich bin zu Fuß zurückgekommen.',
         'Eiche, zwei Meter lang, mit Kissen. Ich muss vor Sonnenaufgang wieder rein, wo steht er?',
       ],
-      lines: [
-        'Mindestens zwei Mahnungen in der Akte',
-        'Unterschrift fehlt',
-        'Hat eine Topfpflanze dabei (Grabschmuck)',
-        'Alle anderen',
+      versions: [
+        [
+          'Mindestens zwei Mahnungen in der Akte',
+          'Unterschrift fehlt',
+          'Hat eine Topfpflanze dabei (Grabschmuck)',
+          'Alle anderen',
+        ],
+        [
+          'Vampir (muss ihn erst wiedererkennen)',
+          'Hausverbot in der Akte',
+          'Unterschrift fehlt (der Stift liegt noch im Sarg)',
+          'Trägt Zylinder (das ist der Bestatter)',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (hat lange genug daraus gelebt)',
+          'Mindestens eine Mahnung in der Akte (erst zahlen)',
+          '100 Jahre oder älter (hat die Abholfrist verschlafen)',
+          'Alle anderen',
+        ],
       ],
     },
     hauntingPermit: {
@@ -700,11 +731,26 @@ export default {
         'Ich rassle nur mit den Ketten, und das auch erst nach 22 Uhr. Dritter Stock, Altbau.',
         'Ich will nachts durch fremde Wände gehen, aber bitte ganz legal.',
       ],
-      lines: [
-        'Geist ohne Unterschrift (kann keinen Stift halten)',
-        'Unterschrift fehlt',
-        'Trägt Zylinder',
-        'Alle anderen',
+      versions: [
+        [
+          'Geist ohne Unterschrift (kann keinen Stift halten)',
+          'Unterschrift fehlt',
+          'Trägt Zylinder',
+          'Alle anderen',
+        ],
+        [
+          'Geist (soll erst einmal Miete zahlen)',
+          'Trägt Blumenkranz (erschreckt niemanden)',
+          '100 Jahre oder älter (spukt schon länger, als es Mieter gibt)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Trägt keinen Hut (Spuken nur mit Kopfbedeckung)',
+          'Rote Unterschrift (gruselig genug)',
+          'Hausverbot in der Akte (käme durch die Wand trotzdem herein)',
+          'Alle anderen',
+        ],
       ],
     },
     hauntingComplaint: {
@@ -714,11 +760,25 @@ export default {
         'Über mir rasselt es ab 22 Uhr mit Ketten. Da wohnt seit 1890 keiner mehr.',
         'Meine Teller fliegen. Ich habe sie nicht geworfen, und ich will, dass das aufhört.',
       ],
-      lines: [
-        'Geist (befangen)',
-        '100 Jahre oder älter (hört ohnehin schlecht)',
-        'Trägt Bauhelm (wegen der Teller)',
-        'Alle anderen',
+      versions: [
+        [
+          'Geist (befangen)',
+          '100 Jahre oder älter (hört ohnehin schlecht)',
+          'Trägt Bauhelm (wegen der Teller)',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (das war das Geräusch)',
+          'Geist (zeigt sich selbst an)',
+          'Unterschrift fehlt (zittert noch)',
+          'Alle anderen',
+        ],
+        [
+          'Hausverbot in der Akte',
+          '100 Jahre oder älter (kannte den Geist noch persönlich)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
       ],
     },
     dragonUpstairs: {
@@ -728,11 +788,25 @@ export default {
         'Haustiere sind erlaubt, von Flügeln stand da nichts. Er startet vom Balkon, unten erschrecken sich die Leute.',
         'Er braucht nur einen Balkon zum Starten, möglichst weit oben. Und einen Feuerlöscher.',
       ],
-      lines: [
-        'Trägt Bauhelm (vorbildlich)',
-        'Hat ein Huhn dabei (Lebendfutter)',
-        'Mindestens eine Mahnung in der Akte',
-        'Alle anderen',
+      versions: [
+        [
+          'Trägt Bauhelm (vorbildlich)',
+          'Hat ein Huhn dabei (Lebendfutter)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Drache (zieht selbst ein)',
+          'Trägt Bauhelm (gehört zur Baustelle im vierten Stock)',
+          'Hat eine Topfpflanze dabei (brennt sofort)',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (die beiden verstehen sich)',
+          'Rote Unterschrift (sieht nach Bisswunde aus)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
       ],
     },
     dragonGroundFloor: {
@@ -742,11 +816,26 @@ export default {
         'Treppen mag er nicht, da bleibt er mit den Flügeln hängen. Deshalb wohnen wir ganz unten.',
         'Die Post kommt nicht mehr. Er liegt direkt hinter der Haustür und raucht durch den Briefschlitz.',
       ],
-      lines: [
-        'Hat ein Huhn dabei (Futter ist gesichert)',
-        'Trägt Blumenkranz (Brandgefahr)',
-        'Wartenummer gerade',
-        'Alle anderen',
+      versions: [
+        [
+          'Hat ein Huhn dabei (Futter ist gesichert)',
+          'Trägt Blumenkranz (Brandgefahr)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Drache (meint vielleicht sich selbst)',
+          'Hat ein Huhn dabei (zu gefährlich für das Huhn)',
+          'Hat einen Regenschirm dabei (hilft gegen Funken)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Blumenkranz (hat also einen Garten)',
+          'Trägt keinen Hut (ist wohl schon verbrannt)',
+          'Unterschrift fehlt (verkohlt)',
+          'Alle anderen',
+        ],
       ],
     },
     curseRenewal: {
@@ -756,12 +845,27 @@ export default {
         'Die Warzen gehen bei ihm schon zurück. Ich brauche noch mal zwölf Monate.',
         'Der von nebenan quakt seit gestern nicht mehr. Das muss weitergehen.',
       ],
-      lines: [
-        'Hexe mit höchstens einer Mahnung',
-        'Rote Unterschrift',
-        'Hausverbot in der Akte',
-        'Wartenummer gerade',
-        'Alle anderen',
+      versions: [
+        [
+          'Hexe mit höchstens einer Mahnung',
+          'Rote Unterschrift',
+          'Hausverbot in der Akte',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Hexe (kann das selbst verlängern)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Hat ein Huhn dabei (das war einmal der Nachbar)',
+          'Rote Unterschrift',
+          'Alle anderen',
+        ],
+        [
+          '100 Jahre oder älter (will das Ende noch erleben)',
+          'Unterschrift fehlt',
+          'Trägt Zylinder (flucht mit Stil)',
+          'Alle anderen',
+        ],
       ],
     },
     curseFirst: {
@@ -771,11 +875,25 @@ export default {
         'Er mäht sonntags. Ich dachte an Warzen, aber ich habe so etwas noch nie gemacht.',
         'Der von nebenan soll quaken. Geht das bis Freitag?',
       ],
-      lines: [
-        'Hexe (darf das ohne Antrag)',
-        'Rote Unterschrift (ist es ernst)',
-        'Mindestens eine Mahnung in der Akte',
-        'Alle anderen',
+      versions: [
+        [
+          'Hexe (darf das ohne Antrag)',
+          'Rote Unterschrift (ist es ernst)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Hexe (endlich jemand vom Fach)',
+          'Trägt Blumenkranz (viel zu nett)',
+          'Hausverbot in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Rote Unterschrift (bitte nicht mit Blut)',
+          'Hat eine Topfpflanze dabei (war das schon ein Nachbar?)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
       ],
     },
     gravityExemption: {
@@ -785,11 +903,26 @@ export default {
         'Ich möchte an der Decke schlafen, aber ich komme immer wieder unten an.',
         'Seit Newton wird man ja zu allem gezwungen. Ich will da raus.',
       ],
-      lines: [
-        'Hat einen Regenschirm dabei',
-        'Geist oder Alien (schwebt schon)',
-        '100 Jahre oder älter',
-        'Alle anderen',
+      versions: [
+        [
+          'Hat einen Regenschirm dabei',
+          'Geist oder Alien (schwebt schon)',
+          '100 Jahre oder älter',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (zieht wieder nach unten)',
+          'Alien (ist es so gewohnt)',
+          'Trägt keinen Hut (es kann keiner herunterfallen)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Drache (hat schon Flügel)',
+          'Hat einen Regenschirm dabei (hat das aus einem Film)',
+          'Unterschrift fehlt (der Stift ist heruntergefallen)',
+          'Alle anderen',
+        ],
       ],
     },
     gravityReturn: {
@@ -799,11 +932,25 @@ export default {
         'Meine Suppe bleibt nicht mehr im Teller. Früher ging das doch.',
         'Wenn ich hochspringe, komme ich nicht mehr runter. Machen Sie das bitte rückgängig.',
       ],
-      lines: [
-        'Hat einen Koffer dabei (schwer genug)',
-        'Roboter (zu teuer für den Boden)',
-        'Trägt keinen Hut',
-        'Alle anderen',
+      versions: [
+        [
+          'Hat einen Koffer dabei (schwer genug)',
+          'Roboter (zu teuer für den Boden)',
+          'Trägt keinen Hut',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (muss erst gewogen werden)',
+          'Geist oder Alien (war noch nie richtig unten)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Bauhelm (ist auf die Landung vorbereitet)',
+          'Hat ein Huhn dabei (das will oben bleiben)',
+          '100 Jahre oder älter (Landung nur mit Attest)',
+          'Alle anderen',
+        ],
       ],
     },
     shadowExchange: {
@@ -813,11 +960,26 @@ export default {
         'Er ist mir zu lang, vor allem abends. Den Kassenzettel habe ich nicht mehr.',
         'Er macht mir alles nach, auch das Peinliche. Ich will einen mit mehr Taktgefühl.',
       ],
-      lines: [
-        'Vampir (hat gar keinen)',
-        'Hat einen Koffer dabei (Schatten liegt bei)',
-        'Wartenummer durch 3 teilbar',
-        'Alle anderen',
+      versions: [
+        [
+          'Vampir (hat gar keinen)',
+          'Hat einen Koffer dabei (Schatten liegt bei)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
+        [
+          'Vampir (bekommt einen zum Üben)',
+          'Trägt Zylinder (macht ihn selbst so lang)',
+          'Jünger als 100 Jahre (hat noch Garantie)',
+          'Alle anderen',
+        ],
+        [
+          'Geist (war schon immer durchsichtig)',
+          'Rote Unterschrift',
+          'Hat einen Regenschirm dabei (macht sich selbst Schatten)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
       ],
     },
     shadowLoss: {
@@ -827,11 +989,26 @@ export default {
         'Ich stehe in der Sonne, und neben mir passiert nichts.',
         'Vielleicht ist er mit jemand anderem mitgegangen. Er ist dunkel und so groß wie ich, meistens.',
       ],
-      lines: [
-        'Vampir (hatte nie einen)',
-        'Trägt Zylinder (nachsehen, ob er darunter ist)',
-        'Jünger als 100 Jahre',
-        'Alle anderen',
+      versions: [
+        [
+          'Vampir (hatte nie einen)',
+          'Trägt Zylinder (nachsehen, ob er darunter ist)',
+          'Jünger als 100 Jahre',
+          'Alle anderen',
+        ],
+        [
+          'Vampir (netter Versuch)',
+          'Hat einen Regenschirm dabei (soll ihn erst einmal zuklappen)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Gestaltwandler (welche Form hatte er denn?)',
+          'Hat eine Topfpflanze dabei (hat alles gesehen)',
+          'Mindestens zwei Mahnungen in der Akte (verliert ständig etwas)',
+          'Unterschrift fehlt',
+          'Alle anderen',
+        ],
       ],
     },
     mondayAbolition: {
@@ -841,11 +1018,25 @@ export default {
         'Sechs Tage pro Woche reichen völlig. Den einen, an dem alle so gucken wie Sie gerade, brauche ich nicht.',
         'Auf Sonntag könnte doch gleich Dienstag folgen. Das merkt keiner, und alle wären netter.',
       ],
-      lines: [
-        'Heute ist Montag (steht auf dem Kalender am Schalter)',
-        'Trägt Blumenkranz',
-        'Roboter (merkt keinen Unterschied)',
-        'Alle anderen (gilt ab Dienstag)',
+      versions: [
+        [
+          'Heute ist Montag (steht auf dem Kalender am Schalter)',
+          'Trägt Blumenkranz',
+          'Roboter (merkt keinen Unterschied)',
+          'Alle anderen (gilt ab Dienstag)',
+        ],
+        [
+          'Heute ist Montag (steht auf dem Kalender am Schalter)',
+          'Hat einen Koffer dabei (will nur länger verreisen)',
+          '100 Jahre oder älter (hat schon Tausende überstanden)',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Freitag (steht auf dem Kalender am Schalter)',
+          'Roboter (hat ihn schon gelöscht)',
+          'Trägt Bauhelm (Abriss nur mit Gutachten)',
+          'Alle anderen',
+        ],
       ],
     },
     weekendExtension: {
@@ -855,11 +1046,26 @@ export default {
         'Der Sonntag war gerade so schön. Kann man da hinten nicht noch etwas dranhängen?',
         'Ich will niemandem einen Tag wegnehmen. Ich will nur einen mehr, an dem ich nichts muss.',
       ],
-      lines: [
-        'Heute ist Freitag (steht auf dem Kalender am Schalter)',
-        'Hausverbot in der Akte',
-        'Hat einen Koffer dabei (ist schon halb weg)',
-        'Alle anderen',
+      versions: [
+        [
+          'Heute ist Freitag (steht auf dem Kalender am Schalter)',
+          'Hausverbot in der Akte',
+          'Hat einen Koffer dabei (ist schon halb weg)',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Freitag (steht auf dem Kalender am Schalter)',
+          'Vampir (der Sonntag hat ihm zu viel Sonne)',
+          'Trägt Blumenkranz (sieht schon nach Sonntag aus)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Montag (steht auf dem Kalender am Schalter)',
+          'Hat einen Regenschirm dabei (am Wochenende regnet es sowieso)',
+          'Jünger als 100 Jahre (hat noch genug Wochenenden vor sich)',
+          'Alle anderen',
+        ],
       ],
     },
     timeTravelPast: {
@@ -869,12 +1075,27 @@ export default {
         'Meine Uroma hat das Kuchenrezept nie aufgeschrieben. Ich frage sie schnell, 1912 war sie noch gut zu Fuß.',
         'Gestern habe ich etwas Dummes gesagt. Ich möchte vorher da sein und mir den Mund zuhalten.',
       ],
-      lines: [
-        'Troll (die Köpfe wollen in verschiedene Jahre)',
-        '100 Jahre oder älter (war schon dort)',
-        'Trägt Zylinder (fällt dort nicht auf)',
-        'Unterschrift fehlt',
-        'Alle anderen',
+      versions: [
+        [
+          'Troll (die Köpfe wollen in verschiedene Jahre)',
+          '100 Jahre oder älter (war schon dort)',
+          'Trägt Zylinder (fällt dort nicht auf)',
+          'Unterschrift fehlt',
+          'Alle anderen',
+        ],
+        [
+          'Roboter (dort gibt es keine Steckdosen)',
+          '100 Jahre oder älter (kennt sich dort aus)',
+          'Hat ein Huhn dabei (war dort noch ein Dinosaurier)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Zylinder (kommt offenbar gerade von dort)',
+          'Hat eine Topfpflanze dabei (war dort noch ein Samenkorn)',
+          'Rote Unterschrift',
+          'Alle anderen',
+        ],
       ],
     },
     timeTravelFuture: {
@@ -884,12 +1105,26 @@ export default {
         'Mein anderer Antrag dauert noch neun Jahre. Ich würde gern gleich dorthin, wo er fertig ist.',
         'Ich habe heute einen Baum gepflanzt und will in seinem Schatten sitzen. Am liebsten noch vor dem Abendessen.',
       ],
-      lines: [
-        'Gestaltwandler (dort erkennt ihn keiner wieder)',
-        '100 Jahre oder älter (hat Übung mit der Zeit)',
-        'Hat eine Topfpflanze dabei (wer gießt sie so lange?)',
-        'Wartenummer durch 3 teilbar',
-        'Alle anderen',
+      versions: [
+        [
+          'Gestaltwandler (dort erkennt ihn keiner wieder)',
+          '100 Jahre oder älter (hat Übung mit der Zeit)',
+          'Hat eine Topfpflanze dabei (wer gießt sie so lange?)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
+        [
+          'Roboter (kommt von dort)',
+          '100 Jahre oder älter (hat schon genug Zukunft hinter sich)',
+          'Hat einen Koffer dabei (will wohl dort bleiben)',
+          'Alle anderen',
+        ],
+        [
+          'Hat eine Topfpflanze dabei (ist dort schon ein Baum)',
+          'Mindestens zwei Mahnungen in der Akte (dort sind es noch mehr)',
+          'Trägt keinen Hut (dort ist Hutpflicht)',
+          'Alle anderen',
+        ],
       ],
     },
     treasureBurial: {
@@ -899,11 +1134,26 @@ export default {
         'Ich brauche ein tiefes Loch im Stadtpark und jemanden, der nicht fragt, was hineinkommt.',
         'Die Karte mit dem Kreuz habe ich schon gezeichnet. Jetzt muss nur noch die Truhe an die Stelle.',
       ],
-      lines: [
-        'Drache (legt sich lieber obendrauf)',
-        'Hat ein Huhn dabei (scharrt alles wieder frei)',
-        'Mindestens eine Mahnung in der Akte',
-        'Alle anderen',
+      versions: [
+        [
+          'Drache (legt sich lieber obendrauf)',
+          'Hat ein Huhn dabei (scharrt alles wieder frei)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Zwerg (gräbt ihn gleich wieder aus)',
+          'Hat ein Huhn dabei (verwischt die Spuren)',
+          'Unterschrift fehlt',
+          'Alle anderen',
+        ],
+        [
+          'Drache (bewacht ihn selbst)',
+          'Hat einen Koffer dabei (das ist die Beute)',
+          'Trägt Bauhelm',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
       ],
     },
     treasureDig: {
@@ -913,11 +1163,25 @@ export default {
         'Mein Urgroßvater hat im Stadtpark eine Truhe gelassen. Ich habe seine Karte und einen Spaten.',
         'Es liegt seit Jahren unter der alten Eiche, einen Meter tief. Jetzt hätte ich es gern wieder.',
       ],
-      lines: [
-        'Zwerg (gräbt ohnehin schon)',
-        'Mindestens zwei Mahnungen in der Akte',
-        'Trägt Bauhelm (vorschriftsmäßig)',
-        'Alle anderen',
+      versions: [
+        [
+          'Zwerg (gräbt ohnehin schon)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Trägt Bauhelm (vorschriftsmäßig)',
+          'Alle anderen',
+        ],
+        [
+          'Zwerg (findet sonst nicht mehr heraus)',
+          'Hat ein Huhn dabei (scharrt kostenlos)',
+          '100 Jahre oder älter (hat ihn wohl selbst vergraben)',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Bauhelm (will wohl das ganze Parkhaus)',
+          'Trägt Blumenkranz (das Blumenbeet ist nebenan)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
       ],
     },
   },

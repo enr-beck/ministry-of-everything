@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.19] - 2026-12-28 22:44 UTC - Vorschriften, die sich ändern
+
+### Neu
+
+- Zu jedem Antrag gibt es jetzt drei Fassungen der Vorschriften, und jede Schicht sucht sich eine aus. Was gestern richtig war, kann heute falsch sein, also schlagt lieber nach.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.18] - 2026-12-28 22:42 UTC - Stammgäste
 
 ### Neu
