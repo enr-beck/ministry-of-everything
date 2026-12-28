@@ -6,11 +6,11 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- Every request now has three versions of its rules, and each shift picks one. What was right yesterday may be wrong today, so look it up instead of trusting your memory. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
+- Every request now has three versions of its rules, and each shift picks one. What was right yesterday may be wrong today, so look it up instead of trusting your memory. ([#18](https://github.com/enr-beck/ministry-of-everything/pull/18))
 
 ### Changed
 
-- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#18](https://github.com/enr-beck/ministry-of-everything/pull/18))
 
 ## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
 
