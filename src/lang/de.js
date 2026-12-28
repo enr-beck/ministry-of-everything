@@ -907,4 +907,352 @@ export default {
       ],
     },
   },
+  /* One story per species and request, told in the voice of that species. A species may be missing here,
+     then it tells the stories above. The same rule applies: every story fits only one of two similar
+     requests. No story names the species, because in a power cut the counter has to find that out. */
+  ownStories: {
+    vampire: {
+      coffinParking:
+        'Während ich nachts zu Tisch bin, muss mein Bett irgendwo stehen. Am liebsten direkt vor der Blutbank.',
+      coffinReturn:
+        'Ich komme satt vom Essen, und mein Bett ist weg. An der Stelle klebt nur noch Ihr Zettel. Und es wird bald hell!',
+      hauntingPermit:
+        'Ich möchte nachts in fremden Fluren mit den Türen knarren. Nur knarren, gebissen wird dort niemand.',
+      hauntingComplaint:
+        'Seit Wochen heult es nachts in meiner Wohnung, und ich bin es nicht. Ich esse um diese Zeit, da möchte ich Ruhe.',
+      dragonUpstairs:
+        'Meine Fledermäuse haben ihm den Balkon im dritten Stock überlassen. Er startet dort abends und macht unterwegs das Licht an.',
+      dragonGroundFloor:
+        'Er wohnt bei mir ganz unten, gleich neben der Kellertreppe. Niemand sonst zündet mir die Kerzen so schön aus der Ferne an.',
+      curseRenewal:
+        'Seit einem Jahr niest mein Nachbar, sobald er Knoblauch anfasst. Das läuft bald ab, und er kocht schon wieder italienisch.',
+      curseFirst:
+        'Nebenan hängt jetzt Knoblauch am Zaun. Ich habe mich noch nie mit Nachbarn angelegt, aber Haarausfall fände ich angemessen.',
+      gravityExemption:
+        'Als Fledermaus geht es ja. Aber kaum bin ich wieder ich, falle ich in die Rosen. Ich möchte oben bleiben.',
+      gravityReturn:
+        'Ich hänge kopfüber an der Decke und komme nicht mehr los. Früher war das freiwillig. Ich will wieder runter.',
+      shadowExchange:
+        'Meiner ist neulich ohne mich die Treppe hochgeschlichen, mit ganz langen Fingern. Das ist mir zu theatralisch. Haben Sie einen schlichteren?',
+      shadowLoss:
+        'Im Spiegel war ich ja noch nie zu sehen. Aber jetzt fehlt auch an der Wand etwas, sogar bei Kerzenlicht.',
+      mondayAbolition:
+        'Ich habe die Ewigkeit vor mir, und jede siebte Nacht davon ist die nach dem Sonntag. Streichen Sie die bitte.',
+      weekendExtension:
+        'Samstag und Sonntag verschlafe ich bis zur Dämmerung, da bleibt kaum etwas übrig. Hängen Sie bitte noch eine freie Nacht hintendran.',
+      timeTravelPast:
+        'Auf einem Ball im Jahr 1756 gab es angeblich das beste Buffet aller Zeiten. Ich möchte hin, solange die Gäste noch warm sind.',
+      timeTravelFuture:
+        'Meine Wohnung hat Fenster nach Osten. Ich möchte gleich in das Jahrhundert, in dem die endlich jemand zugemauert hat.',
+      treasureBurial:
+        'Vom Familiensilber bekomme ich Ausschlag. Es soll in die Erde, ganz tief. Auf die Karte kommt ein Kreuz, aber bitte ein kleines.',
+      treasureDig:
+        'Unter der alten Eiche liegt das Gold meiner Familie. Ich hole es selbst herauf, aber nur nachts und nicht mit einem Holzspaten.',
+    },
+    ghost: {
+      coffinParking:
+        'Ich bin längst ausgezogen, aber ich hänge an dem Ding. Nachts soll es am Straßenrand stehen dürfen: zwei Meter lang, Eiche, mit Griffen.',
+      coffinReturn:
+        'Meine letzte Ruhestätte stand im Halteverbot, und Ihre Leute haben sie mitgenommen. Mich haben sie glatt übersehen.',
+      hauntingPermit:
+        'Huhu machen kann ich, durch Wände gehen auch. Mir fehlt nur noch das Papier, falls der Vermieter fragt.',
+      hauntingComplaint:
+        'Da rasselt nachts noch jemand in meiner Wohnung, und zwar falsch. Ich war zuerst da. Sorgen Sie bitte für Ruhe.',
+      dragonUpstairs:
+        'Er ist der Einzige im dritten Stock, der sich nicht vor mir erschreckt. Und wenn er vom Balkon startet, fliege ich ein Stück mit.',
+      dragonGroundFloor:
+        'Ich passe durch alles, er nicht mal durchs Treppenhaus. Also wohnen wir ganz unten, und er raucht in den Vorgarten.',
+      curseRenewal:
+        'Dem Nachbarn ist seit einem Jahr kalt im Nacken, sogar im August. Nächste Woche ist es vorbei. Bitte noch ein Jahr.',
+      curseFirst:
+        'Der Nachbar wollte mich mit dem Staubsauger wegsaugen. Bisher habe ich nur geseufzt, aber jetzt soll er Warzen kriegen.',
+      gravityExemption:
+        'Schweben kann ich, aber die Ketten ziehen mich immer wieder runter. Dieses Gewicht hätte ich gern amtlich gestrichen.',
+      gravityReturn:
+        'Ich bin im Schlaf durch die Decke getrieben und über den Wolken aufgewacht. Ich möchte wieder unten bleiben, so wie früher.',
+      shadowExchange:
+        'Meiner ist viel dunkler als ich, das wirkt neben mir so aufdringlich. Haben Sie einen in Hellgrau?',
+      shadowLoss:
+        'Durch mich scheint die Sonne einfach durch. Früher lag da wenigstens noch etwas Graues neben mir auf dem Boden. Wo ist es hin?',
+      mondayAbolition:
+        'Sonntags sind alle zu Hause und kreischen so schön. Am Tag darauf sind sie im Büro, und ich heule vor leeren Stühlen. Der Tag kann weg.',
+      weekendExtension:
+        'Samstags und sonntags sind die Leute zu Hause, da habe ich Publikum. Zwei Tage reichen mir nicht, hängen Sie bitte einen dran.',
+      timeTravelPast:
+        'Ich möchte noch einmal kurz vor meinem Treppensturz da sein. Nur um das Licht anzumachen.',
+      timeTravelFuture:
+        'Irgendwann zieht jemand ein, der an mich glaubt. Ich mag nicht mehr warten, ich möchte gleich in das Jahr, in dem es so weit ist.',
+      treasureBurial:
+        'Ausgeben kann ich mein Gold nicht mehr, die Münzen fallen durch mich durch. Es soll in die Erde, dann fällt es wenigstens nicht weiter.',
+      treasureDig:
+        'Ich bewache schon lange eine Truhe unter der Eiche. Jetzt soll sie rauf, aber ich greife immer durch den Spaten.',
+    },
+    robot: {
+      coffinParking:
+        'Objekt: Holz, zwei Meter, mit Deckel und Kissen. Standzeit: 22 bis 6 Uhr. Motor: nicht gefunden. Erlaubnis: nicht gefunden.',
+      coffinReturn:
+        'Objekt: Holz, zwei Meter, mit Deckel und Kissen. Gestern: vorhanden. Heute: abgeschleppt. Bitte Vorgang rückgängig machen.',
+      hauntingPermit:
+        'Funktion ‚Huhu‘ wurde installiert. Einsatzort: fremde Wohnungen, nachts. Es fehlt: Berechtigung.',
+      hauntingComplaint:
+        'Nachts fliegen in meiner Wohnung Teller ohne Antrieb. Geräusch: Ketten. Verursacher: durchsichtig. Bitte abstellen.',
+      dragonUpstairs:
+        'Haustier: fliegt, 900 Grad. Etage: 3. Startrampe: Balkon. Rauchmelder: hat gekündigt.',
+      dragonGroundFloor:
+        'Haustier: 900 Grad, Flügel breiter als Treppenhaus. Etage: 0. Haustür: Asche. Garten: ebenfalls.',
+      curseRenewal:
+        'Nachbar quakt seit 364 Tagen wie bestellt. Morgen endet das Abo. Gewünscht: weitere 365 Tage.',
+      curseFirst:
+        'Nachbar hat ‚Blechbüchse‘ gesagt. Erfahrung mit Rache: 0. Gewünschtes Ergebnis: Nachbar quakt.',
+      gravityExemption:
+        'Fallhöhe: Tischkante. Stürze heute: 14. Bitte die Funktion ‚Runterfallen‘ für mich abschalten.',
+      gravityReturn:
+        'Die Funktion ‚Runterfallen‘ wurde abgeschaltet. Das war ein Fehler. Standort: Zimmerdecke. Bitte wieder einschalten.',
+      shadowExchange:
+        'Dunkles Zubehör am Boden folgt mir mit 0,2 Sekunden Verspätung. Garantiefall. Bitte Ersatzgerät.',
+      shadowLoss:
+        'Dunkles Zubehör am Boden: nicht gefunden. Lampe: an. Suche unter dem Sofa: erfolglos.',
+      mondayAbolition:
+        'Der Fehler tritt alle sieben Tage auf, immer direkt nach Sonntag. Lösung: Tag löschen.',
+      weekendExtension:
+        'Volle Ladung dauert drei Tage. Arbeitsfrei sind nur Samstag und Sonntag. Bitte einen Tag anfügen.',
+      timeTravelPast:
+        'Gestern wurde versehentlich ‚Alles löschen‘ gedrückt. Bitte mich nach vorgestern schicken. Ich halte dann den Finger fest.',
+      timeTravelFuture:
+        'Mein nächstes Update erscheint in 40 Jahren. Warten: ineffizient. Bitte direkt dorthin.',
+      treasureBurial:
+        'Goldmünzen: 4096. Sicherster Speicherort: ein Meter unter dem Stadtpark. Bitte Loch bereitstellen. Koordinaten: geheim.',
+      treasureDig:
+        'Koordinaten: Stadtpark, alte Eiche, minus ein Meter. Inhalt: Goldmünzen. Status: unten. Gewünschter Status: oben.',
+    },
+    witch: {
+      coffinParking:
+        'Der Besen passt in den Schirmständer, mein Bett leider nicht. Eiche, mit Deckel, für eine Person. Darf es nachts am Straßenrand stehen?',
+      coffinReturn:
+        'Ihr Abschleppwagen war schneller als mein Besen. Hinten drauf lag mein Bett, das mit dem Deckel. Her damit!',
+      hauntingPermit:
+        'Ich möchte nachts bei fremden Leuten die Töpfe klappern lassen, die Katze macht das Heulen. Alles ist geprobt, es fehlt nur der Zettel.',
+      hauntingComplaint:
+        'Nachts rührt jemand in meinem Kessel, und durch ihn hindurch sehe ich die Tapete. Der soll ausziehen.',
+      dragonUpstairs:
+        'Er heizt mir den Kessel, drei Treppen hoch. Und vom Balkon aus fliegen wir um die Wette, ich auf dem Besen.',
+      dragonGroundFloor:
+        'Er heizt mir den Kessel, und zwar ganz unten, weil er mit den Flügeln nicht um die Treppe kommt. Eine Haustür haben wir nicht mehr.',
+      curseRenewal:
+        'Der von nebenan war jetzt zwölf Monate ein sehr ordentlicher Frosch. Nächste Woche hält das nicht mehr, und der Teich steht ihm so gut.',
+      curseFirst:
+        'Bisher habe ich es immer mit Kuchen versucht. Aber der von nebenan hat meine Katze nass gespritzt, und jetzt probiere ich es mal mit Warzen.',
+      gravityExemption:
+        'Der Besen ist in der Werkstatt, und ohne ihn falle ich wie alle anderen. Das ist mir peinlich. Ich möchte auch so oben bleiben.',
+      gravityReturn:
+        'Ein Löffel zu viel im Trank, und jetzt klebt mein Frühstück an der Decke. Ich daneben. Holen Sie uns bitte wieder runter.',
+      shadowExchange:
+        'Meiner hat einen Buckel, dabei stehe ich kerzengerade. So gehe ich nicht unter Leute. Ich nehme auch einen gebrauchten.',
+      shadowLoss:
+        'Meine Katze hat ihren noch, mein Besen auch. Nur bei mir bleibt abends die Wand leer.',
+      mondayAbolition:
+        'Ich habe den Tag nach dem Sonntag schon in Krötenschleim ertränkt, und er kommt trotzdem jede Woche wieder. Jetzt sind Sie dran.',
+      weekendExtension:
+        'Samstagfrüh setze ich den Trank auf, Sonntagabend ist er halb gar. Er braucht noch einen freien Tag, und ich auch.',
+      timeTravelPast:
+        'Jemand hat 1812 das Dach vom Lebkuchenhaus gegessen. Ich möchte hin, mich danebensetzen und sehen, wer es war.',
+      timeTravelFuture:
+        'Meine Kristallkugel zeigt nur das Wetter in hundert Jahren. Es wird herrlich. Ich möchte hin.',
+      treasureBurial:
+        'Aus Blei Gold machen, das kann ich jetzt. Nur aufhören kann ich nicht. Die Truhen müssen unter die Erde, bevor es jemand merkt.',
+      treasureDig:
+        'Meine Großmutter hat ihr Gold unter drei Fliegenpilzen versteckt. Die Karte habe ich, den Spaten auch. Jetzt soll es ans Licht.',
+    },
+    dwarf: {
+      coffinParking:
+        'Selbst gezimmert, massive Eiche, mit Deckel. Nachts will ich mich damit an den Straßenrand legen. Ich brauche nur eine halbe Parklücke.',
+      coffinReturn:
+        'Drei Wochen habe ich gezimmert, Eiche, mit Deckel und Kissen. Einmal steht er im Halteverbot, schon ist er weg. Ich will ihn wieder.',
+      hauntingPermit:
+        'Ich passe in jeden Küchenschrank. Da möchte ich nachts bei fremden Leuten drinsitzen und mit Ketten rasseln. Aber ordentlich, mit Schein.',
+      hauntingComplaint:
+        'Nachts geht einer durch meine Wand. Die habe ich selbst gemauert, da geht man nicht einfach durch!',
+      dragonUpstairs:
+        'Er schmilzt mir das Erz, gleich neben dem Sofa. Dritter Stock, weil er einen Balkon zum Losfliegen braucht. Den Amboss habe ich schon hochgetragen.',
+      dragonGroundFloor:
+        'Er schmilzt mir das Erz, gleich neben dem Sofa. Treppen kann er nicht, und mir sind die Stufen zu hoch. Also wohnen wir ganz unten.',
+      curseRenewal:
+        'Dem Nachbarn wächst seit letztem Jahr kein Bart mehr. Das lässt jetzt nach, ich habe Stoppeln gesehen. Bitte noch mal ein Jahr.',
+      curseFirst:
+        'Der Nachbar hat mich in sein Blumenbeet gestellt, neben das Reh. Bisher war ich friedlich, aber jetzt soll ihm der Bart ausfallen.',
+      gravityExemption:
+        'Das obere Regal ist mein Feind. Wenn ich nicht mehr runterfallen kann, brauche ich auch keine Leiter.',
+      gravityReturn:
+        'Ich arbeite unter Tage, was soll ich an der Decke? Das Schweben war ein Versehen. Holen Sie mich wieder runter.',
+      shadowExchange:
+        'Meiner ist kürzer als ich. Das muss man erst mal schaffen! Ich gebe ihn zurück und will einen großen.',
+      shadowLoss:
+        'Im Stollen habe ich es nicht gemerkt, da ist es ja dunkel. Aber hier oben in der Sonne ist neben mir nichts. Er muss noch unten sein.',
+      mondayAbolition:
+        'Sechs Tage graben, gern. Aber nicht an dem, an dem der Kopf noch vom Sonntag brummt. Den Tag brauchen wir nicht.',
+      weekendExtension:
+        'Das Fass ist groß, und zwei freie Tage sind kurz. Bis Sonntagabend schaffe ich nur die Hälfte. Geben Sie mir noch einen.',
+      timeTravelPast:
+        'Mein Urgroßvater ist 1820 falsch abgebogen, seitdem ist der Stollen krumm. Ich will kurz hin und ihm den Weg zeigen.',
+      timeTravelFuture:
+        'Unser Tunnel ist in hundertzwanzig Jahren fertig. Ich möchte nur schon mal durchlaufen.',
+      treasureBurial:
+        'Gold rausholen kann jeder. Ich will mal eine volle Truhe runterbringen, schön tief, und dann bleibt sie da.',
+      treasureDig:
+        'Ich rieche Gold, genau unter Ihrem Parkplatz. Da ist auch das Kreuz auf meiner Karte. Es muss rauf, und der Parkplatz muss weg.',
+    },
+    alien: {
+      coffinParking:
+        'Auf meinem Planeten schläft man in Holzkisten mit Deckel. Meine möchte nachts bei Ihren Autos stehen. Sie kommt in Frieden.',
+      coffinReturn:
+        'Ihre Leute haben meine Schlafkiste entführt! Eiche, mit Deckel, sie stand brav zwischen zwei Autos. Normalerweise entführen wir.',
+      hauntingPermit:
+        'Ich möchte Erdlinge nachts erschrecken, aber ganz traditionell: Laken, Ketten, durch die Wand. Braucht man dafür einen Schein?',
+      hauntingComplaint:
+        'In meiner Mietwohnung wohnt etwas Durchsichtiges. Es rasselt nachts und grüßt nicht. Von uns ist es nicht. Bitte entfernen.',
+      dragonUpstairs:
+        'Man sagte mir, Erdlinge halten Haustiere. Meins speit Feuer und landet auf dem Balkon im dritten Stock. Mache ich es richtig?',
+      dragonGroundFloor:
+        'Mein Haustier hat Flügel und blieb damit im Treppenhaus stecken. Nun wohnen wir ganz unten. Der Garten ist jetzt schwarz, gehört das so?',
+      curseRenewal:
+        'Mein Nachbar leuchtet seit einem Erdenjahr grün. Nun wird er blasser, und ich finde nachts nicht mehr nach Hause. Bitte noch ein Jahr.',
+      curseFirst:
+        'Der Erdling nebenan hat meine Antenne abgesägt. Zu Hause würde ich ihn verdampfen. Hier fängt man eher mit Warzen an, oder?',
+      gravityExemption:
+        'Auf meinem Planeten fällt man nur, wenn man möchte. Hier wird man gar nicht gefragt. Ich möchte nicht mehr.',
+      gravityReturn:
+        'Ich wollte es wie zu Hause haben, alles schwebend. Aber Erdsuppe ist dafür nicht gebaut. Bitte wieder alles nach unten.',
+      shadowExchange:
+        'Bei der Landung hat man mir einen flachen, dunklen Erdling zugeteilt. Er spricht kein Wort. Ich hätte gern einen gesprächigeren.',
+      shadowLoss:
+        'Seit der Landung klebte ein flacher, dunkler Erdling an meinen Füßen. Er kam überallhin mit. Jetzt ist er fort, und ich mache mir Sorgen.',
+      mondayAbolition:
+        'Wir haben Ihre Woche untersucht. Sechs Tage sind harmlos. Der nach dem Sonntag macht Erdlinge krank und sollte entfernt werden.',
+      weekendExtension:
+        'Zwei Tage lang tun Erdlinge nichts, das möchte ich erforschen. Kaum fange ich an, ist der Sonntag vorbei. Ich brauche einen dritten.',
+      timeTravelPast:
+        '1969 war endlich mal ein Erdling auf dem Mond, und wir waren gerade einkaufen. Ich möchte hin und winken.',
+      timeTravelFuture:
+        'Ich habe nach Hause gefunkt. Die Antwort kommt in 800 Jahren an. Ich möchte gleich dorthin, wo sie schon da ist.',
+      treasureBurial:
+        'Das gelbe Metall macht Erdlinge so unruhig. Ich möchte meins tief in den Boden legen und ein Kreuz auf eine Karte malen. So macht man das hier?',
+      treasureDig:
+        'Auf dieser Karte ist ein Kreuz. Wir haben von oben nachgemessen: eine Truhe voll Gold, einen Meter tief. Ich möchte sie hochholen.',
+    },
+    dragon: {
+      coffinParking:
+        'Mein Bett ist aus Eiche, mit Deckel, und fast gar nicht angekokelt. Nachts würde ich es gern am Straßenrand stehen lassen.',
+      coffinReturn:
+        'Ich habe nur kurz geniest, da war das Halteverbotsschild weg. Und jetzt ist auch mein Bett weg, das mit dem Deckel. Wo haben Sie es hingeschleppt?',
+      hauntingPermit:
+        'Rauch unter der Tür, Fauchen im Kamin, das kann ich alles. Ich möchte es nachts bei fremden Mietern machen, aber mit Stempel.',
+      hauntingComplaint:
+        'Nachts stöhnt es in meiner Wand. Wenn ich hinpuste, ist nur die Tapete weg, und der Durchsichtige lacht. Das soll aufhören.',
+      dragonUpstairs:
+        'Mein Neffe zieht zu mir in den dritten Stock. Er lernt gerade fliegen und braucht den Balkon. Schreiben Sie ‚Haustier‘, das geht schneller.',
+      dragonGroundFloor:
+        'Mein Neffe zieht zu mir, ganz nach unten. Im Treppenhaus blieb er mit den Flügeln stecken. Schreiben Sie ‚Haustier‘, das geht schneller.',
+      curseRenewal:
+        'Beim Nachbarn geht seit einem Jahr der Grill nicht mehr an. So ein ruhiger Sommer! Das endet jetzt, und ich hätte gern noch einen.',
+      curseFirst:
+        'Der Nachbar grillt jeden Abend und sagt, ich soll mal eben pusten. Ich habe noch nie jemandem etwas Böses gewünscht. Geht Frosch?',
+      gravityExemption:
+        'Ich bin zu schwer zum Fliegen geworden. Es waren die Kekse. Statt einer Diät hätte ich lieber, dass mich nichts mehr nach unten zieht.',
+      gravityReturn:
+        'Seit Neuestem hänge ich in der Luft, ganz ohne Flügelschlag, und komme nicht mehr runter. Ich will wieder richtig landen können.',
+      shadowExchange:
+        'Wenn meiner aufs Dorf fällt, rennen alle weg. Dabei fliege ich nur spazieren. Haben Sie einen in Schmetterlingsform?',
+      shadowLoss:
+        'Früher wurde es auf der Wiese dunkel, wenn ich drüberflog. Jetzt bleiben die Schafe einfach in der Sonne liegen. Da fehlt doch etwas.',
+      mondayAbolition:
+        'Sonntags schlafe ich so schön, und am Morgen danach klingelt der Wecker. Elf Stück habe ich schon verbrannt. Nehmen Sie lieber den Tag weg.',
+      weekendExtension:
+        'Ein ordentliches Nickerchen dauert bei mir drei Tage. Samstag und Sonntag sind nur zwei. Da muss noch einer dran.',
+      timeTravelPast:
+        'Im Jahr 1234 gab es hier noch Ritter, frisch in der Dose. Ich möchte einmal zum Mittagessen hin.',
+      timeTravelFuture:
+        'Ich habe ein Ei im Backofen, das schlüpft in dreihundert Jahren. Ich möchte schon mal hin und Hallo sagen.',
+      treasureBurial:
+        'Auf dem Gold liegt es sich hart, und mein Rücken macht das nicht mehr mit. Es soll unter die Erde, mit Karte, damit ich es besuchen kann.',
+      treasureDig:
+        'Im Stadtpark habe ich so gut geschlafen, da muss Gold darunter liegen. Auf der Karte ist genau dort ein Kreuz. Ich will es raufholen.',
+    },
+    troll: {
+      coffinParking:
+        'Betten für zwei Köpfe gibt es nicht, also schlafen wir in Eiche mit Deckel. Darf das nachts am Straßenrand stehen? Einer von uns passt auch auf.',
+      coffinReturn:
+        'Ich habe gesagt, da ist Halteverbot. Er hat gesagt, das merkt keiner. Jetzt ist unser Bett mit dem Deckel abgeschleppt, und wir wollen es wieder.',
+      hauntingPermit:
+        'Er macht Huh, ich mache Buh, nachts, in fremden Wohnungen. Zu zweit klingt das richtig gut. Uns fehlt nur noch die Erlaubnis.',
+      hauntingComplaint:
+        'Nachts flüstert es in der Wohnung. Ich dachte, er ist es, und er dachte, ich bin es. Dann ging es durch die Wand. Das soll aufhören.',
+      dragonUpstairs:
+        'Er wollte einen Vogel, ich einen Kamin. Jetzt haben wir beides in einem. Es wohnt mit uns im dritten Stock und startet vom Balkon.',
+      dragonGroundFloor:
+        'Er wollte eine Katze, ich einen Ofen. Jetzt haben wir beides in einem, mit Flügeln. Die Treppe hat es nicht überlebt, also wohnen wir ganz unten.',
+      curseRenewal:
+        'Der Nachbar redet seit einem Jahr nur noch rückwärts. Darüber lachen wir beide, und das kommt selten vor. Bitte noch ein Jahr.',
+      curseFirst:
+        'Der Nachbar grüßt immer nur einen von uns. Bisher haben wir das geschluckt. Jetzt haben wir abgestimmt, und er bekommt Warzen.',
+      gravityExemption:
+        'Zwei Köpfe wiegen doppelt, und die Schultern teilen wir uns. Ab sofort soll uns nichts mehr nach unten ziehen.',
+      gravityReturn:
+        'Er findet es an der Decke schön, ich stoße mir da ständig den Kopf. Und seinen. Wir möchten wieder auf den Boden.',
+      shadowExchange:
+        'Unserer hat nur einen Kopf, und jeden Abend streiten wir, wem er gehört. Wir geben ihn zurück und möchten einen mit zwei.',
+      shadowLoss:
+        'Neben uns liegt nichts Dunkles mehr auf dem Boden, auch nicht in der Sonne. Ich glaube, es ist noch unter der Brücke. Er glaubt, ich bin schuld.',
+      mondayAbolition:
+        'Wir sind uns nie einig, nur bei einem: Was da jede Woche nach dem Sonntag kommt, muss weg. Lieber gleich Dienstag.',
+      weekendExtension:
+        'Samstags darf er bestimmen, sonntags ich. Was wir beide wollen, kommt nie dran. Dafür brauchen wir noch einen freien Tag.',
+      timeTravelPast:
+        'Er sagt, unsere Brücke war 1650 aus Holz. Ich sage, aus Stein. Wir möchten hin und nachsehen, damit endlich Ruhe ist.',
+      timeTravelFuture:
+        'Wir haben gewettet, wer von uns zuerst eine Glatze bekommt. Wir möchten dreißig Jahre nach vorn und nachsehen.',
+      treasureBurial:
+        'Er gibt unser Gold immer für Unsinn aus. Es soll tief in die Erde, und beim Zuschaufeln muss er die Augen zumachen.',
+      treasureDig:
+        'Er hat unser Gold im Stadtpark vergraben und vergessen, wo. Ich habe heimlich hingesehen: alte Eiche, einen Meter tief. Es soll wieder rauf.',
+    },
+    /* Only without quirks, when it comes undisguised */
+    shapeshifter: {
+      coffinParking:
+        'Gestern habe ich als Kombi am Straßenrand übernachtet, heute wäre ich lieber eine Eichenkiste mit Deckel. Darf ich so stehen bleiben?',
+      coffinReturn:
+        'Ich habe mich nur kurz als Parkuhr ausgegeben. Als ich fertig war, hatten Ihre Leute mein Bett mit dem Deckel schon am Haken.',
+      hauntingPermit:
+        'Ich kann ein Laken sein, das nachts durch fremde Wohnungen weht. Oder ein Sessel, der seufzt. Ich möchte nur, dass es erlaubt ist.',
+      hauntingComplaint:
+        'Ich war nachts ganz in Ruhe eine Stehlampe, da kam jemand durch die Wand und hat mich ausgeknipst. Das soll aufhören.',
+      dragonUpstairs:
+        'Diesmal bin ich es nicht selbst. Er ist echt, speit Feuer und startet vom Balkon im dritten Stock.',
+      dragonGroundFloor:
+        'Ich habe ihm eine Tür nachgemacht, die breit genug für seine Flügel ist. Wir wohnen ganz unten. Den Ruß im Garten mache ich nicht nach, der ist echt.',
+      curseRenewal:
+        'Der von nebenan ist seit einem Jahr ein Frosch, und endlich bin ich nicht mehr allein damit. Bald ist es vorbei. Bitte noch mal zwölf Monate.',
+      curseFirst:
+        'Der von nebenan sagt, ich soll mich mal für ein Gesicht entscheiden. So etwas habe ich noch nie gemacht, aber seins dürfte jetzt Warzen haben.',
+      gravityExemption:
+        'Als Wolke sehe ich schon ganz gut aus. Ich falle nur immer noch runter. Das müsste aufhören.',
+      gravityReturn:
+        'Ich war einen Nachmittag lang ein Luftballon. Jetzt bin ich wieder ich und hänge trotzdem an der Decke. Bitte runterlassen.',
+      shadowExchange:
+        'Ich ändere mich, er nicht. Seit März sieht er aus wie eine Gießkanne. Haben Sie einen, der mitmacht?',
+      shadowLoss:
+        'Bei jeder neuen Gestalt kam er hinterher. Bei der letzten wohl nicht. Der Boden neben mir ist leer, sogar mittags in der Sonne.',
+      mondayAbolition:
+        'Ich kann alles sein, sogar ausgeschlafen. Nur an dem Tag nach dem Sonntag klappt es nie. Schaffen Sie den bitte ab.',
+      weekendExtension:
+        'Samstag bin ich ein Sofa, Sonntag ein Kissen. Für die Decke bleibt nie Zeit. Ich brauche noch einen freien Tag.',
+      timeTravelPast:
+        'Ich weiß nicht mehr, wie ich am Anfang ausgesehen habe. Ich möchte kurz zu meiner Einschulung und nachsehen.',
+      timeTravelFuture:
+        'Ich möchte wissen, was man in zweihundert Jahren trägt. Dann ziehe ich es heute schon an.',
+      treasureBurial:
+        'Als Sparschwein bin ich voll. Das Gold soll jetzt in ein tiefes Loch, und auf die Karte kommt ein Kreuz.',
+      treasureDig:
+        'Ich habe mich jahrelang als Baum danebengestellt, um die Stelle nicht zu vergessen. Jetzt soll die Truhe mit dem Gold wieder raus.',
+    },
+  },
 };
