@@ -17,6 +17,10 @@ Each one brings a quirk that does not exist in the game yet.
 - **Mermaid** (*Nixe*): sits in a leaking bathtub. The counter has to refill it, and the archive knows the right kind of water.
 - **Werewolf** (*Werwolf*): needs a bone, a brush or a ball depending on the phase of the moon, or else eats the form.
 
+## Stories and requests per applicant
+
+So far the stories do not depend on the applicant, so even a robot may want to park a coffin. Every applicant could get stories of their own for the existing requests, or requests that only they make. That gives more variety once players know all requests.
+
 ## Faults
 
 - **Blocked tube post** (*Rohrpost verstopft*): the next file is stuck. Two players have to press at the same time, so they count down out loud. Two seconds apart is fine, in case the sound lags.
