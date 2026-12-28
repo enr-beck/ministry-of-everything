@@ -8,11 +8,12 @@ export function watchErrors(page) {
   });
 }
 
-/* A code whose first applicant fits */
+/* A code whose first applicant fits. "fits" also gets the whole shift. */
 export function codeWith(language, fits) {
   for (;;) {
     const code = newCode(language);
-    if (fits(makeShift(code).cases[0])) return code;
+    const shift = makeShift(code);
+    if (fits(shift.cases[0], shift)) return code;
   }
 }
 

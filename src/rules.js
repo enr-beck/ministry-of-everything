@@ -8,7 +8,17 @@ export const PINK = 0;
 export const YELLOW = 1;
 export const BLUE = 2;
 
-export const SPECIES = ['vampire', 'ghost', 'robot', 'witch', 'dwarf', 'alien'];
+export const SPECIES = [
+  'vampire',
+  'ghost',
+  'robot',
+  'witch',
+  'dwarf',
+  'alien',
+  'dragon',
+  'troll',
+  'shapeshifter',
+];
 export const HATS = ['none', 'topHat', 'hardHat', 'flowers'];
 export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'];
 export const AGES = [7, 34, 61, 99, 100, 212, 481];
@@ -25,6 +35,16 @@ export const MAX_COMPLAINTS = 3;
 export const VAMPIRE_SECONDS = 90;
 export const GHOST_SECONDS = 20;
 export const ROBOT_QUESTIONS = 3;
+/* Most letters of the name that the dragon burns */
+export const BURNT_LETTERS = 7;
+/* Every head of the troll has one of these, and they show which one is honest */
+export const TROLL_MARKS = ['noseRing', 'eyePatch', 'plaster', 'monocle'];
+/* Who the shapeshifter pretends to be, and the detail that is wrong. They are the ones listed for the
+   real vampire and witch under "species" in src/lang. */
+export const DISGUISES = {
+  vampire: ['skin', 'fangs', 'collar'],
+  witch: ['skin', 'nose', 'wart'],
+};
 
 const always = () => true;
 const old = (c) => c.age >= 100;

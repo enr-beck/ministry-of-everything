@@ -325,6 +325,22 @@ svg {
   width: 130px;
   height: 30px;
 }
+/* A burnt letter. The gap in between makes them easy to count. */
+.hole {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.95em;
+  margin: 0 1px;
+  border: 2px solid #b2581a;
+  border-radius: 48% 52% 45% 55%;
+  background: var(--ink);
+  vertical-align: -0.12em;
+}
+.claim {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 fieldset {
   border: 0;
   margin: 0 0 12px;

@@ -83,7 +83,7 @@ export function makeShift(code) {
   files.sort((a, b) => a.name.localeCompare(b.name, locale));
 
   const byKey = (keys, values) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
-  const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 2, 2, 3]));
+  const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 1, 2, 2, 2, 3, below(4)]));
   const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
   const circularIds = shuffle([...R.CIRCULARS.keys()]).slice(0, 2);
   const words = shuffle(passwords);
@@ -108,8 +108,67 @@ export function makeShift(code) {
     digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
     missingDigit: below(10),
   };
-  return { cases, files, fees, papers, circulars, fax, fires, quirks };
+  const shift = { cases, files, fees, papers, circulars, fax, fires, quirks };
+
+  /* The other quirks depend on the case. Every species comes at most once in a shift. */
+  const indexOf = (kind) => cases.findIndex((c) => c.species === kind);
+
+  /* Places of the burnt letters. What is left of the name still fits only one file. */
+  quirks.burnt = [];
+  const dragon = cases[indexOf('dragon')];
+  if (dragon) {
+    const { name } = dragon;
+    for (const at of shuffle([...name].flatMap((x, i) => (x === ' ' ? [] : [i])))) {
+      const burnt = [...quirks.burnt, at];
+      if (burnt.length <= R.BURNT_LETTERS && matchingFiles(files, name, burnt).length === 1)
+        quirks.burnt = burnt;
+    }
+  }
+
+  /* The mark that comes first in "honesty" belongs to the honest head */
+  quirks.honesty = shuffle(R.TROLL_MARKS);
+  quirks.heads = [];
+  const troll = cases[indexOf('troll')];
+  if (troll) {
+    const { age, signature } = troll;
+    const marks = shuffle(R.TROLL_MARKS).slice(0, 2);
+    const honest = quirks.honesty.find((mark) => marks.includes(mark));
+    const lie = {
+      age: pick(R.AGES.filter((x) => x >= 100 !== age >= 100)),
+      signature: pick(R.SIGNATURES.filter((x) => x !== signature)),
+    };
+    quirks.heads = marks.map((mark) => ({ mark, ...(mark === honest ? { age, signature } : lie) }));
+  }
+
+  const as = pick(Object.keys(R.DISGUISES));
+  quirks.disguise = { as, tell: pick(R.DISGUISES[as]) };
+  const shapeshifter = indexOf('shapeshifter');
+  if (shapeshifter >= 0) {
+    /* Whoever falls for the disguise has to get the wrong fee. If both would pay the same in the end,
+       the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works. */
+    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as)]) {
+      shift.fees = { ...fees, [other]: fees.shapeshifter, shapeshifter: fees[other] };
+      if (solve(shift, shapeshifter).fee !== solve(fallFor(shift), shapeshifter).fee) break;
+    }
+  }
+  return shift;
 }
+
+/* All files that fit what is left of a name. A hole is exactly one letter. */
+export const matchingFiles = (files, name, burnt) =>
+  files.filter(
+    (f) =>
+      f.name.length === name.length &&
+      [...f.name].every((x, i) => (burnt.includes(i) ? x !== ' ' : x === name[i])),
+  );
+
+/* The same shift for players who take the shapeshifter for what it pretends to be */
+export const fallFor = (shift) => ({
+  ...shift,
+  cases: shift.cases.map((c) =>
+    c.species === 'shapeshifter' ? { ...c, species: shift.quirks.disguise.as } : c,
+  ),
+});
 
 export function solve(shift, i) {
   const c = shift.cases[i];

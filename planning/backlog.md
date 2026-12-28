@@ -4,12 +4,11 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 
 ## Suggested order
 
-1. [New applicants](#applicants): dragon, two-headed troll and shapeshifter first, because they make players talk to each other the most
-2. [Power cut](#faults)
-3. [More requests](#requests)
-4. [Difficulty levels](#difficulty-levels)
-5. [Service certificate](#service-certificate)
-6. [Sounds](#sounds)
+1. [Power cut](#faults)
+2. [More requests](#requests)
+3. [Difficulty levels](#difficulty-levels)
+4. [Service certificate](#service-certificate)
+5. [Sounds](#sounds)
 
 Everything else has no order yet.
 
@@ -17,9 +16,6 @@ Everything else has no order yet.
 
 Each one brings a quirk that does not exist in the game yet.
 
-- **Dragon** (*Drache*): sneezes and burns holes into the form. Letters of the name are missing, and the archive has to work out the right file from what is left.
-- **Two-headed troll** (*Zweiköpfiger Troll*): the heads contradict each other about age and signature. The archive knows how to recognise the honest one.
-- **Shapeshifter** (*Gestaltwandler*): pretends to be a vampire or a witch, but one detail is wrong. Whoever misses it charges the wrong fee.
 - **Medusa** (*Medusa*): may only be looked at in a mirror, so the whole form is in mirror writing.
 - **Mermaid** (*Nixe*): sits in a leaking bathtub. The counter has to refill it, and the archive knows the right kind of water.
 - **Werewolf** (*Werwolf*): needs a bone, a brush or a ball depending on the phase of the moon, or else eats the form.

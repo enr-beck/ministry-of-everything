@@ -15,6 +15,7 @@ const freshQuirk = () => ({
   questionsLeft: R.ROBOT_QUESTIONS,
   hasStool: false,
   ashes: false,
+  unharmed: false,
   note: '',
 });
 
@@ -65,8 +66,11 @@ const players = () => readCode(state.code).players;
 /* Whoever helps with circulars, fires and quirks, as words for the texts */
 const helper = () => texts.desks[helperDesk(players())];
 const currentCase = () => shift.cases[state.case];
+const inDisguise = () => state.quirks && currentCase().species === 'shapeshifter';
+/* What the counter gets to see. The shapeshifter even copies the quirk of whoever it pretends to be. */
+const apparentSpecies = () => (inDisguise() ? shift.quirks.disguise.as : currentCase().species);
 /* The species if it is up to its tricks in this shift */
-const activeQuirk = () => (state.quirks ? currentCase().species : '');
+const activeQuirk = () => (state.quirks ? apparentSpecies() : '');
 
 function tickClock() {
   if (!state.minutes) {
@@ -135,7 +139,11 @@ function draw() {
     : quirk === 'dwarf' && !state.quirk.hasStool
       ? 'hidden'
       : '';
-  $('window').innerHTML = scene(c.species, c.hat, c.item, texts.counter.scene, mode);
+  $('window').innerHTML = scene(apparentSpecies(), c.hat, c.item, texts.counter.scene, {
+    mode,
+    tell: inDisguise() ? shift.quirks.disguise.tell : '',
+    marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
+  });
   $('speech').textContent = texts.counter.quote(
     texts.requests[R.REQUESTS[c.request].id].stories[c.story],
   );
@@ -158,13 +166,28 @@ function drawFields(c, quirk) {
     `<span class="signs">${[...String(n)].map((d) => signArt(shift.quirks.digits[d], texts.quirks.alien.sign)).join('')}</span>`;
   const number = (n) => (quirk === 'alien' ? digits(n) : n);
   const unlessRobot = (value) => (quirk === 'robot' ? texts.quirks.robot.error : value);
+  const signature = (kind) => signatureArt(kind, t.signature[kind]);
+  const name = [...c.name].map((x, i) =>
+    shift.quirks.burnt.includes(i)
+      ? `<span class="hole" role="img" aria-label="${texts.quirks.dragon.hole}"></span>`
+      : x,
+  );
+  /* What each head of the troll claims */
+  const claims = (claim) =>
+    shift.quirks.heads
+      .map((head, i) => `<span class="claim">${texts.quirks.troll.heads[i]}: ${claim(head)}</span>`)
+      .join('');
   const values = {
     request: t.requestAnswer,
-    name: c.name,
+    name: quirk === 'dragon' ? name.join('') : c.name,
     number: unlessRobot(number(c.number)),
-    age: unlessRobot(t.years(number(c.age))),
+    age:
+      quirk === 'troll' ? claims((head) => t.years(head.age)) : unlessRobot(t.years(number(c.age))),
     species: t.speciesAnswer,
-    signature: unlessRobot(signatureArt(c.signature, t.signature[c.signature])),
+    signature:
+      quirk === 'troll'
+        ? claims((head) => signature(head.signature) || texts.quirks.troll.unsigned)
+        : unlessRobot(signature(c.signature)),
   };
   $('fields').innerHTML = Object.entries(values)
     .map(([k, v]) => `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${v}</dd></div>`)
@@ -205,6 +228,7 @@ const QUIRK_BOXES = {
   vampire() {
     const t = texts.quirks.vampire;
     if (state.quirk.ashes) return `<h2>${t.ashesTitle}</h2><p>${t.ashesText}</p>`;
+    if (state.quirk.unharmed) return `<h2>${t.unharmedTitle}</h2><p>${t.unharmedText}</p>`;
     if (!state.minutes) return `<h2>${t.noClockTitle}</h2><p>${t.noClockText}</p>`;
     return `<h2>${t.title} <span id="sunrise"></span></h2><p>${t.text}</p>`;
   },
@@ -238,6 +262,14 @@ const QUIRK_BOXES = {
     const t = texts.quirks.alien;
     return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
   },
+  dragon() {
+    const t = texts.quirks.dragon;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
+  },
+  troll() {
+    const t = texts.quirks.troll;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
+  },
 };
 
 function drawQuirk(c, quirk) {
@@ -248,11 +280,16 @@ function drawQuirk(c, quirk) {
 /* The two quirks that depend on time */
 function tickQuirk() {
   if (state.case < 0 || state.end || !state.quirks || !state.quirk.start) return;
-  const { species } = currentCase();
+  const species = activeQuirk();
   const seconds = (Date.now() - state.quirk.start) / 1000;
-  if (species === 'vampire' && state.minutes && !state.quirk.ashes) {
+  if (species === 'vampire' && state.minutes && !state.quirk.ashes && !state.quirk.unharmed) {
     if (seconds < R.VAMPIRE_SECONDS) {
       $('sunrise').textContent = minutes(Math.ceil(R.VAMPIRE_SECONDS - seconds));
+      return;
+    }
+    if (inDisguise()) {
+      state.quirk.unharmed = true;
+      draw();
       return;
     }
     state.quirk.ashes = true;
@@ -378,7 +415,7 @@ function drawEnd() {
   const solution =
     how === 'done'
       ? ''
-      : `<p>${t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title)} ${t.correct(texts.stamps[right.stamp], R.FEES[right.fee], texts.papers[right.paper])}</p>`;
+      : `<p>${t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title)} ${t.correct(texts.stamps[right.stamp], R.FEES[right.fee], texts.papers[right.paper])}${inDisguise() ? ' ' + t.shapeshifter : ''}</p>`;
   $('end').innerHTML =
     `<div class="verdict">${t.stamp[how]}</div><h2>${t.title[how]}</h2>` +
     `<p>${how === 'done' ? '' : t.solved(state.case, R.CASES) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
