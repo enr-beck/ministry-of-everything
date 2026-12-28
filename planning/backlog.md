@@ -27,11 +27,6 @@ Every kind of applicant has stories of its own, but all of them make the same re
 - **The intern has tidied up** (*Der Praktikant hat sortiert*): for the rest of the shift all files are sorted by eye colour, so the counter has to look more closely.
 - **The boss walks by** (*Der Chef geht durch*): for ten seconds both have to look busy. Keep typing, but do not stamp anything.
 
-## Circulars
-
-- Hats count as taken off inside the building.
-- The circular before last was a joke and no longer applies.
-
 ## Service certificate
 
 At the end of a shift there is a grade (*Dienstzeugnis*) with a silly title such as "Stamping assistant on probation" (*Stempelkraft auf Probe*), which can be shared as a picture.
