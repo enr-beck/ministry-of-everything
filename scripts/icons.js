@@ -11,6 +11,9 @@ const ICONS = [
   ['apple-touch-icon.png', 180, 210, false],
 ];
 
+/* A shade stronger than the wall in src/style.css, so that the icon stands out: --tab of the default colours */
+const BACKGROUND = '#a3b3a1';
+
 const browser = await chromium.launch();
 for (const [name, size, section, round] of ICONS) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
@@ -21,7 +24,7 @@ for (const [name, size, section, round] of ICONS) {
     <svg width="${size}" height="${size}" viewBox="${x} ${y} ${section} ${section}">
       <clipPath id="c"><rect x="${x}" y="${y}" width="${section}" height="${section}" rx="${corner}"/></clipPath>
       <g clip-path="url(#c)">
-        <rect x="${x}" y="${y}" width="${section}" height="${section}" fill="#f1919f"/>
+        <rect x="${x}" y="${y}" width="${section}" height="${section}" fill="${BACKGROUND}"/>
         ${portrait('vampire', 'hardHat')}
       </g>
     </svg>`,
