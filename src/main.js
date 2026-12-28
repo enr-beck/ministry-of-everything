@@ -4,7 +4,7 @@ import { newCounter, openCounter } from './counter.js';
 import { chosenLanguage, language, rememberLanguage, texts, useLanguage } from './i18n.js';
 import { LANGUAGES } from './lang/index.js';
 import { $, leave, savedState, state } from './session.js';
-import { languageOf, newCode } from './shift.js';
+import { newCode, readCode } from './shift.js';
 
 function drawStart() {
   $('language').value = language;
@@ -23,18 +23,20 @@ $('language').onchange = (e) => {
 
 $('counter-form').onsubmit = (e) => {
   e.preventDefault();
-  const minutes = Number(new FormData(e.target).get('minutes'));
-  openCounter(newCounter(newCode(language), minutes, $('with-quirks').checked));
+  const data = new FormData(e.target);
+  const minutes = Number(data.get('minutes'));
+  const code = newCode(language, Number(data.get('players')));
+  openCounter(newCounter(code, minutes, $('with-quirks').checked));
 };
 
 $('archive-form').onsubmit = (e) => {
   e.preventDefault();
   const code = $('code').value.toUpperCase().trim();
-  const valid = languageOf(code) !== undefined;
+  const valid = readCode(code) !== undefined;
   $('code-error').textContent = valid ? '' : texts.start.badCode;
   if (!valid) return;
   $('code').value = '';
-  openArchive({ role: 'archive', code, tab: 0, opened: [] });
+  openArchive({ role: 'archive', code, desk: null, tab: 'steps', opened: [] });
 };
 
 /* Leaving needs a second click, except when the shift is over */

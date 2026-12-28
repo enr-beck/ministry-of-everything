@@ -1,9 +1,10 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
 import { faxMachine, scene, signArt, signatureArt } from './art.js';
+import { DESKS, helperDesk } from './desks.js';
 import { language, texts } from './i18n.js';
 import * as R from './rules.js';
 import { $, enter, leave, save, shift, state } from './session.js';
-import { newCode, solve } from './shift.js';
+import { newCode, readCode, solve } from './shift.js';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
 let timer = 0;
@@ -60,6 +61,9 @@ const lose = (seconds) => {
   if (state.minutes) state.endsAt -= seconds * 1000;
 };
 const price = (seconds) => (state.minutes ? texts.quirks.price(seconds) : '');
+const players = () => readCode(state.code).players;
+/* Whoever helps with circulars, fires and quirks, as words for the texts */
+const helper = () => texts.desks[helperDesk(players())];
 const currentCase = () => shift.cases[state.case];
 /* The species if it is up to its tricks in this shift */
 const activeQuirk = () => (state.quirks ? currentCase().species : '');
@@ -112,6 +116,9 @@ function draw() {
   $('complaints').textContent = texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS);
   $('case-number').textContent = state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, R.CASES);
   $('waiting').hidden = state.case >= 0;
+  $('others').textContent = texts.waiting.others(
+    Object.keys(DESKS[players()]).map((k) => texts.desks[k].name),
+  );
   $('desk').hidden = state.case < 0 || !!state.end;
   $('end').hidden = !state.end;
   tickClock();
@@ -168,7 +175,7 @@ function drawCirculars() {
   const list = shift.circulars.filter((x) => state.case >= x.from);
   $('circulars').hidden = !list.length;
   $('circulars').innerHTML =
-    `<h3>${texts.counter.circulars[list.length]}</h3><p>` +
+    `<h3>${list.length ? texts.counter.circulars[list.length - 1](helper()) : ''}</h3><p>` +
     list
       .map(
         (x, i) =>
@@ -185,7 +192,7 @@ function drawFire() {
   if (burning) {
     const t = texts.fax;
     $('fire').innerHTML =
-      `<h2>${t.title}</h2><p>${t.text}</p>${faxMachine(fire.lamp, fire.symbol, t.label)}` +
+      `<h2>${t.title}</h2><p>${t.text(helper())}</p>${faxMachine(fire.lamp, fire.symbol, t.label)}` +
       `<div class="buttons">${texts.grips.map((g, i) => `<button data-grip="${i}">${g}</button>`).join('')}</div>` +
       `<p role="status" class="status">${state.grips.length ? t.first(texts.grips[state.grips[0]]) : state.fireNote}</p>`;
   }
@@ -218,18 +225,18 @@ const QUIRK_BOXES = {
   },
   witch() {
     const t = texts.quirks.witch;
-    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
   },
   dwarf() {
     const t = texts.quirks.dwarf;
     const note = `<p role="status" class="status">${state.quirk.note}</p>`;
     if (state.quirk.hasStool) return `<h2>${t.doneTitle}</h2>${note}`;
     const stools = t.stools.map((s, i) => `<button data-stool="${i}">${s}</button>`).join('');
-    return `<h2>${t.title}</h2><p>${t.text}</p><div class="buttons">${stools}</div>${note}`;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p><div class="buttons">${stools}</div>${note}`;
   },
   alien() {
     const t = texts.quirks.alien;
-    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
   },
 };
 
@@ -378,7 +385,7 @@ function drawEnd() {
     `${solution}<p>${t.swap}</p>` +
     `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>`;
   $('again').onclick = () =>
-    openCounter(newCounter(newCode(language), state.minutes, state.quirks));
+    openCounter(newCounter(newCode(language, players()), state.minutes, state.quirks));
   $('home').onclick = () => {
     leave();
     dispatchEvent(new Event('left'));

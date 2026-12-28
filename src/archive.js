@@ -1,14 +1,19 @@
-/* The archive: everything the counter does not know, sorted into tabs. */
+/* Everything the counter does not know, sorted into tabs. With more than two players, several desks
+   share the tabs (src/desks.js). */
 import { SIGNS, signArt } from './art.js';
+import { DESKS } from './desks.js';
 import { texts } from './i18n.js';
 import * as R from './rules.js';
 import { $, enter, save, shift, state } from './session.js';
+import { readCode } from './shift.js';
+
+const players = () => readCode(state.code).players;
+const desks = () => DESKS[players()];
 
 export function openArchive(newState) {
   enter(newState);
-  $('tabs').innerHTML = texts.archive.tabs
-    .map((name, i) => `<button role="tab" data-tab="${i}">${name}</button>`)
-    .join('');
+  const names = Object.keys(desks());
+  if (names.length === 1) state.desk = names[0];
   draw();
 }
 
@@ -20,16 +25,18 @@ const table = (head, rows) =>
   rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('') +
   '</tbody></table>';
 
-/* In the order of texts.archive.tabs */
-const PAGES = [
-  function steps() {
+const PAGES = {
+  steps() {
     const t = texts.archive.steps;
-    return `<h2>${t.title}</h2>${list(t.list)}<h2>${t.speciesTitle}</h2><p>${t.speciesText}</p>${table(
+    const steps = `<h2>${t.title}</h2>${list(t.lists[players()][state.desk])}`;
+    if (state.desk !== 'archive') return steps;
+    const hint = players() === 2 ? `<p>${t.speciesText}</p>` : '';
+    return `${steps}<h2>${t.speciesTitle}</h2>${hint}${table(
       t.head,
       R.SPECIES.map((k) => [bold(texts.species[k][0]), texts.species[k][1]]),
     )}`;
   },
-  function rules() {
+  rules() {
     const t = texts.archive.rules;
     const requests = R.REQUESTS.map(({ id, lines }) => {
       const words = texts.requests[id];
@@ -38,7 +45,7 @@ const PAGES = [
     });
     return `<p>${t.text}</p><p>${t.order}</p><div class="rules">${requests.join('')}</div>`;
   },
-  function files() {
+  files() {
     const t = texts.archive.files;
     return `<p>${t.text}</p>${table(
       t.head,
@@ -49,17 +56,17 @@ const PAGES = [
       ]),
     )}`;
   },
-  function fees() {
+  fees() {
     const t = texts.archive.fees;
     const rows = R.SPECIES.map((k) => [texts.species[k][0], bold(R.FEES[shift.fees[k]])]);
     return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>${list(t.list)}`;
   },
-  function papers() {
+  papers() {
     const t = texts.archive.papers;
     const rows = R.ITEMS.map((k) => [texts.items[k], bold(texts.papers[shift.papers[k]])]);
     return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>`;
   },
-  function fax() {
+  fax() {
     const t = texts.archive.fax;
     const rows = R.LAMPS.flatMap((lamp) =>
       R.SYMBOLS.map((symbol) => [
@@ -70,7 +77,7 @@ const PAGES = [
     );
     return `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}`;
   },
-  function circulars() {
+  circulars() {
     const t = texts.archive.circulars;
     const notes = shift.circulars.map((x, i) =>
       state.opened.includes(i)
@@ -83,7 +90,7 @@ const PAGES = [
       `<p class="error" id="password-error" role="alert"></p>${notes.join('')}${state.opened.length > 1 ? `<p>${t.both}</p>` : ''}`
     );
   },
-  function quirks() {
+  quirks() {
     const t = texts.archive.quirks;
     const { stools, curse, digits, missingDigit } = shift.quirks;
     const stoolRows = R.HATS.map((k) => [
@@ -110,20 +117,44 @@ const PAGES = [
       `<h2>${t.vampire}</h2><p>${t.vampireText}</p>`
     );
   },
-];
+};
 
 function draw() {
   save();
   $('archive-code').textContent = state.code;
-  for (const button of $('tabs').children)
-    button.setAttribute('aria-selected', Number(button.dataset.tab) === state.tab);
-  $('folder').innerHTML = PAGES[state.tab]();
+  $('desk-name').textContent = state.desk ? texts.desks[state.desk].name : '';
+  $('choose-desk').hidden = !!state.desk;
+  $('folder').hidden = !state.desk;
+  $('tabs').innerHTML = (state.desk ? desks()[state.desk] : [])
+    .map(
+      (k) =>
+        `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${texts.archive.tabs[k]}</button>`,
+    )
+    .join('');
+  if (state.desk) $('folder').innerHTML = PAGES[state.tab]();
+  else drawDesks();
 }
+
+function drawDesks() {
+  const t = texts.archive.choose;
+  const buttons = Object.entries(desks()).map(([k, tabs]) => {
+    const folders = tabs.filter((x) => x !== 'steps').map((x) => texts.archive.tabs[x]);
+    return `<button data-desk="${k}"><strong>${texts.desks[k].name}</strong><span>${folders.join(', ')}</span></button>`;
+  });
+  $('choose-desk').innerHTML = `<h2>${t.title}</h2><p>${t.text(players())}</p>${buttons.join('')}`;
+}
+
+$('choose-desk').onclick = (e) => {
+  const button = e.target.closest('[data-desk]');
+  if (!button) return;
+  state.desk = button.dataset.desk;
+  draw();
+};
 
 $('tabs').onclick = (e) => {
   const button = e.target.closest('[data-tab]');
   if (!button) return;
-  state.tab = Number(button.dataset.tab);
+  state.tab = button.dataset.tab;
   draw();
 };
 

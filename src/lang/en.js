@@ -5,7 +5,8 @@ export default {
   title: 'Ministry of Everything',
   start: {
     intro:
-      'A game for two people on two devices. One of you sees who is standing at the counter. The other knows the rules. Talk to each other, at the same table or in a voice chat. Don’t show each other your screens.',
+      'A game for two to four people, each on their own device. One of you sees who is standing at the counter. The others know the rules. Talk to each other, at the same table or in a voice chat. Don’t show each other your screens.',
+    players: 'How many of you are playing?',
     language: 'Language',
     counter: 'Counter',
     counterIntro:
@@ -14,11 +15,11 @@ export default {
     noClock: 'No clock',
     quirks: 'Applicants have quirks',
     openCounter: 'Open the counter',
-    archive: 'Archive',
-    archiveIntro:
-      'You have the rules, files and fees. The counter tells you the shift code. It also sets the language.',
+    office: 'Archive, cashier and more',
+    officeIntro:
+      'You have the rules, files and fees. With three or more players you share them out. The counter tells you the shift code. It also sets the language.',
     code: 'Shift code',
-    enterArchive: 'Enter the archive',
+    enterOffice: 'Take a seat',
     badCode: 'There is no such code. Ask the counter to spell it again.',
   },
   bar: {
@@ -30,8 +31,9 @@ export default {
     noClock: 'No clock',
   },
   waiting: {
-    title: 'Tell your archive this code',
-    text: 'The clock only starts when you call in the first applicant. Wait until the archive is open.',
+    title: 'Pass on this code',
+    others: (desks) => `Besides you there is: ${desks.join(', ')}.`,
+    text: 'The clock only starts when you call in the first applicant. Wait until everyone is at their desk.',
     next: 'Next, please',
   },
   counter: {
@@ -63,15 +65,14 @@ export default {
     ],
     right: (request) => `Stamped correctly: ${request}.`,
     circulars: [
-      '',
-      'A circular has arrived. Only the archive can open it.',
-      'Two circulars apply. Only the archive can open them.',
+      (who) => `A circular has arrived. Only ${who.the} can open it.`,
+      (who) => `Two circulars apply. Only ${who.the} can open them.`,
     ],
     password: 'Password',
   },
   fax: {
     title: 'The fax machine is on fire',
-    text: 'Put it out first, then stamp. The archive knows the two steps and their order.',
+    text: (who) => `Put it out first, then stamp. ${who.The} knows the two steps and their order.`,
     label: 'Burning fax machine with a lamp and a symbol',
     first: (grip) => `First step: ${grip}.`,
     worse: 'The fire is bigger than before. Try again.',
@@ -91,13 +92,13 @@ export default {
     ghost: {
       fading: 'The form is fading',
       empty: 'The form is empty',
-      text: 'Pass on the form quickly. The archive should take notes.',
+      text: 'Pass on the form quickly. Whoever is listening should take notes.',
       refill: 'Have it filled in again',
     },
     robot: {
       title: 'Only answers yes or no',
       text: (n) =>
-        `Three questions, then it overheats. Ask the archive first what you really need to know. ${n} left.`,
+        `Three questions, then it overheats. Agree first on what you really need to know. ${n} left.`,
       error: 'ERROR 17',
       yes: 'YES',
       no: 'NO',
@@ -112,12 +113,14 @@ export default {
     },
     witch: {
       title: 'The stamps are cursed',
-      text: 'The stamps now have different words on them. The archive knows which is which.',
+      text: (who) =>
+        `The stamps now have different words on them. ${who.The} knows which is which.`,
       words: ['Toadstool', 'Toadstone', 'Toadspool'],
     },
     dwarf: {
       title: 'Somebody is behind the counter',
-      text: 'You can hardly see anything. Tell the archive what is sticking out, and it will tell you the right stool.',
+      text: (who) =>
+        `You can hardly see anything. Tell ${who.toThe} what is sticking out, and you will hear which stool fits.`,
       doneTitle: 'Now you can see them',
       stools: ['Tripod', 'Stepladder', 'Milking stool', 'Beer crate'],
       fits: (stool) => `${stool}: a perfect fit.`,
@@ -126,7 +129,7 @@ export default {
     },
     alien: {
       title: 'Alien numbers',
-      text: 'Every sign is a digit. Describe them to the archive, it has a dictionary.',
+      text: (who) => `Every sign is a digit. Describe them to ${who.toThe}, there is a dictionary.`,
       sign: 'Alien sign',
     },
   },
@@ -147,17 +150,72 @@ export default {
     home: 'Choose a role',
   },
   archive: {
-    tabs: ['Steps', 'Rules', 'Files', 'Fees', 'Paper', 'Faults', 'Circulars', 'Quirks'],
+    choose: {
+      title: 'Which desk is yours?',
+      text: (n) =>
+        `There are ${n === 3 ? 'three' : 'four'} of you. Agree on who sits where, there is only one of each desk.`,
+    },
+    tabs: {
+      steps: 'Steps',
+      rules: 'Rules',
+      files: 'Files',
+      fees: 'Fees',
+      papers: 'Paper',
+      fax: 'Faults',
+      circulars: 'Circulars',
+      quirks: 'Quirks',
+    },
     steps: {
       title: 'How to handle a case',
-      list: [
-        'Have the counter read out what the applicant says, and work out which request it is.',
-        'Find out what kind of being is at the counter.',
-        'Have the name spelled out and look up the file.',
-        'Work out the stamp, the fee and the paper.',
-        'Apply the circulars you have opened.',
-        'Tell the counter all three results.',
-      ],
+      lists: {
+        2: {
+          archive: [
+            'Have the counter read out what the applicant says, and work out which request it is.',
+            'Find out what kind of being is at the counter.',
+            'Have the name spelled out and look up the file.',
+            'Work out the stamp, the fee and the paper.',
+            'Apply the circulars you have opened.',
+            'Tell the counter all three results.',
+          ],
+        },
+        3: {
+          archive: [
+            'Have the counter read out what the applicant says, and work out which request it is.',
+            'Find out what kind of being is at the counter.',
+            'Have the name spelled out and look up the file.',
+            'Tell the cashier which being it is and how many warnings it has.',
+            'Work out the stamp and tell the cashier.',
+          ],
+          cashier: [
+            'Help the counter when a being causes trouble or the fax machine is on fire.',
+            'Ask the archive for the being and its warnings, and the counter for age, item and signature.',
+            'Work out the fee and the paper, and get the stamp from the archive.',
+            'Apply the circulars you have opened to all three results.',
+            'Tell the counter all three results.',
+          ],
+        },
+        4: {
+          archive: [
+            'Have the counter read out what the applicant says, and work out which request it is.',
+            'Find out what kind of being is at the counter.',
+            'Have the name spelled out and look up the file.',
+            'Tell the cashier which being it is and how many warnings it has.',
+            'Work out the stamp and tell the caretaker.',
+          ],
+          cashier: [
+            'Ask the archive for the being and its warnings.',
+            'Ask the counter for age, item and signature.',
+            'Work out the fee and the paper and tell the caretaker both.',
+          ],
+          caretaker: [
+            'Help the counter when a being causes trouble or the fax machine is on fire.',
+            'Open the circulars. The counter has the password.',
+            'Get the stamp from the archive, and the fee and paper from the cashier.',
+            'Apply the circulars to all three results.',
+            'Tell the counter all three results.',
+          ],
+        },
+      },
       speciesTitle: 'Who is who',
       speciesText: 'What they get up to is listed under Quirks.',
       head: ['Being', 'Looks like'],
@@ -214,12 +272,23 @@ export default {
       alienHead: ['Sign', 'Digit'],
       robot: 'Robot: only yes or no',
       robotText:
-        'The counter may ask three questions, about age, signature and queue number. Three are always enough if you look up first what matters.',
+        'The counter may ask three questions, about age, signature and queue number. Three are always enough if you agree first on what matters.',
       ghost: 'Ghost: fading form',
       ghostText:
         'It is empty after 20 seconds. Write down the name, age, queue number and signature right away.',
       vampire: 'Vampire: sunrise',
-      vampireText: 'You have 90 seconds, after that you get a complaint. Look for the file first.',
+      vampireText:
+        'You have 90 seconds, after that you get a complaint. It is best to look for the file first.',
+    },
+  },
+  desks: {
+    archive: { name: 'Archive', the: 'the archive', The: 'The archive', toThe: 'the archive' },
+    cashier: { name: 'Cashier', the: 'the cashier', The: 'The cashier', toThe: 'the cashier' },
+    caretaker: {
+      name: 'Caretaker',
+      the: 'the caretaker',
+      The: 'The caretaker',
+      toThe: 'the caretaker',
     },
   },
   stamps: ['Approved', 'Rejected', 'Room 404'],

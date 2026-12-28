@@ -538,3 +538,17 @@ select {
   font: inherit;
   font-weight: 700;
 }
+
+#choose-desk button {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 400;
+}
+#choose-desk strong {
+  font-size: 19px;
+}
+#start fieldset {
+  margin: 0;
+}

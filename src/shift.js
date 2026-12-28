@@ -1,27 +1,34 @@
 /* A shift is computed from its code alone. The two devices are not connected, so both have to get
    exactly the same result: any change to the order of the random numbers changes every shift. */
+import { PLAYERS } from './desks.js';
 import { LANGUAGES } from './lang/index.js';
 import * as R from './rules.js';
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
-/* The last letter checks the code and also says in which language the shift is played, because names
-   and passwords differ. Only ever add languages at the end, there is room for more. */
-const CODE_LANGUAGES = { de: 0, en: 8 };
+/* Only ever add at the end. The number of players is part of the code as well, 16 letters are enough
+   for five languages. */
+const CODE_LANGUAGES = ['de', 'en'];
+const CODE_MODES = CODE_LANGUAGES.flatMap((language) =>
+  PLAYERS.map((players) => ({ language, players })),
+);
 
-const checkLetter = (three, language) => {
-  const [a, b, c] = [...three].map((x) => LETTERS.indexOf(x));
-  return LETTERS[(a * 3 + b * 5 + c * 7 + 4 + CODE_LANGUAGES[language]) % 16];
-};
+/* A code is three random letters, one for language and number of players, and a check letter.
+   The check letter notices every single wrong letter. */
+const checkLetter = (four) =>
+  LETTERS[[...four].reduce((sum, x, i) => sum + LETTERS.indexOf(x) * [3, 5, 7, 9][i], 4) % 16];
 
-export function newCode(language, random = Math.random) {
+export function newCode(language, players = 2, random = Math.random) {
   const three = [0, 0, 0].map(() => LETTERS[Math.floor(random() * 16)]).join('');
-  return three + checkLetter(three, language);
+  const mode = CODE_MODES.findIndex((m) => m.language === language && m.players === players);
+  const four = three + LETTERS[mode];
+  return four + checkLetter(four);
 }
 
-/* The language of the shift, or undefined if there is no such code */
-export function languageOf(code) {
-  if (code.length !== 4 || [...code].some((x) => !LETTERS.includes(x))) return undefined;
-  return Object.keys(CODE_LANGUAGES).find((k) => checkLetter(code.slice(0, 3), k) === code[3]);
+/* Language and number of players of a code, or undefined if there is no such code */
+export function readCode(code) {
+  if (code.length !== 5 || [...code].some((x) => !LETTERS.includes(x))) return undefined;
+  if (checkLetter(code.slice(0, 4)) !== code[4]) return undefined;
+  return CODE_MODES[LETTERS.indexOf(code[3])];
 }
 
 function randomFrom(code) {
@@ -36,7 +43,8 @@ function randomFrom(code) {
 }
 
 export function makeShift(code) {
-  const { names, passwords, locale } = LANGUAGES[languageOf(code)];
+  const { language, players } = readCode(code);
+  const { names, passwords, locale } = LANGUAGES[language];
   const random = randomFrom(code);
   const below = (n) => Math.floor(random() * n);
   const pick = (list) => list[below(list.length)];
@@ -79,7 +87,9 @@ export function makeShift(code) {
   const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
   const circularIds = shuffle([...R.CIRCULARS.keys()]).slice(0, 2);
   const words = shuffle(passwords);
-  const circulars = circularIds.map((id, i) => ({ id, password: words[i], from: [1, 3][i] }));
+  /* With four players the first one comes right away, otherwise the caretaker has nothing to do */
+  const from = players === 4 ? [0, 3] : [1, 3];
+  const circulars = circularIds.map((id, i) => ({ id, password: words[i], from: from[i] }));
 
   const fax = {};
   for (const lamp of R.LAMPS)

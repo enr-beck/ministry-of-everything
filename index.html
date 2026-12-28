@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="A cooperative party game for two people on two devices. One sees the applicant at the counter, the other knows the rules. In English and German."
+      content="A cooperative party game for two to four people, each on their own device. One sees the applicant at the counter, the others know the rules. In English and German."
     />
     <link rel="stylesheet" href="/src/fonts.css" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -29,6 +29,16 @@
           <form class="paper" id="counter-form">
             <h2 data-t="start.counter"></h2>
             <p data-t="start.counterIntro"></p>
+            <fieldset>
+              <legend data-t="start.players"></legend>
+              <div class="opt">
+                <label
+                  ><input type="radio" name="players" id="players2" value="2" checked />2</label
+                >
+                <label><input type="radio" name="players" id="players3" value="3" />3</label>
+                <label><input type="radio" name="players" id="players4" value="4" />4</label>
+              </div>
+            </fieldset>
             <div class="choice">
               <label
                 ><input type="radio" name="minutes" id="minutes10" value="10" checked /><span
@@ -51,19 +61,19 @@
             <button class="go" data-t="start.openCounter"></button>
           </form>
           <form class="paper" id="archive-form">
-            <h2 data-t="start.archive"></h2>
-            <p data-t="start.archiveIntro"></p>
+            <h2 data-t="start.office"></h2>
+            <p data-t="start.officeIntro"></p>
             <label for="code" data-t="start.code"></label>
             <input
               type="text"
               id="code"
-              maxlength="4"
+              maxlength="5"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
             />
             <p class="error" id="code-error" role="alert"></p>
-            <button class="go" data-t="start.enterArchive"></button>
+            <button class="go" data-t="start.enterOffice"></button>
           </form>
         </div>
       </main>
@@ -83,6 +93,7 @@
         <div id="waiting" class="paper wait">
           <h2 data-t="waiting.title"></h2>
           <div id="big-code" class="big-code"></div>
+          <p id="others"></p>
           <p data-t="waiting.text"></p>
           <button class="go" id="next" data-t="waiting.next"></button>
         </div>
@@ -122,12 +133,13 @@
     <section id="archive" hidden>
       <div class="bar">
         <div>
-          <b data-t="start.archive"></b>
+          <b id="desk-name"></b>
           <span><span data-t="bar.code"></span> <b id="archive-code"></b></span>
           <button class="leave" data-t="bar.leave"></button>
         </div>
       </div>
       <main>
+        <div id="choose-desk" class="paper wait" hidden></div>
         <nav role="tablist" id="tabs"></nav>
         <div id="folder" class="paper" role="tabpanel"></div>
       </main>

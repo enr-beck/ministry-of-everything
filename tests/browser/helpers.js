@@ -17,9 +17,10 @@ export function codeWith(language, fits) {
 }
 
 /* Opens the counter and calls in the first applicant. With a code, that shift is played. */
-export async function openCounter(page, { code, clock = true, quirks = true } = {}) {
+export async function openCounter(page, { code, clock = true, quirks = true, players = 2 } = {}) {
   watchErrors(page);
   await page.goto('./');
+  await page.locator(`#players${players}`).check();
   if (!clock) await page.locator('#minutes0').check();
   await page.locator('#with-quirks').setChecked(quirks);
   await page.locator('#counter-form button').click();
@@ -34,25 +35,17 @@ export async function openCounter(page, { code, clock = true, quirks = true } = 
   return page.locator('#counter-code').textContent();
 }
 
-export async function openArchive(page, code) {
+/* With more than two players, a desk has to be chosen */
+export async function openArchive(page, code, desk) {
   watchErrors(page);
   await page.goto('./');
   await page.locator('#code').fill(code.toLowerCase());
   await page.locator('#archive-form button').click();
-  await expect(page.locator('#archive')).toBeVisible();
+  if (desk) await page.locator(`[data-desk=${desk}]`).click();
+  await expect(page.locator('#folder')).toBeVisible();
 }
 
-export const TABS = {
-  steps: 0,
-  rules: 1,
-  files: 2,
-  fees: 3,
-  papers: 4,
-  fax: 5,
-  circulars: 6,
-  quirks: 7,
-};
-export const openTab = (page, name) => page.locator(`[data-tab="${TABS[name]}"]`).click();
+export const openTab = (page, name) => page.locator(`[data-tab=${name}]`).click();
 
 /* The tables of a tab, as text */
 export async function readTables(page, name) {

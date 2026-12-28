@@ -1,35 +1,61 @@
 /* Checks codes, rules and texts without a browser: npm test */
 import assert from 'node:assert/strict';
 import { SIGNS } from '../src/art.js';
+import { DESKS, helperDesk, PLAYERS } from '../src/desks.js';
 import { preferredLanguage } from '../src/i18n.js';
 import { LANGUAGES } from '../src/lang/index.js';
 import * as R from '../src/rules.js';
-import { languageOf, makeShift, newCode, solve } from '../src/shift.js';
+import { makeShift, newCode, readCode, solve } from '../src/shift.js';
 
 const SHIFTS = 4000;
 const languages = Object.keys(LANGUAGES);
 
 /* ---------- Codes ---------- */
-for (const k of languages) {
-  for (let i = 0; i < 500; i++) assert.equal(languageOf(newCode(k)), k);
+for (const language of languages)
+  for (const players of PLAYERS)
+    for (let i = 0; i < 100; i++) {
+      const code = newCode(language, players);
+      assert.deepEqual(readCode(code), { language, players });
+      /* One wrong letter never leads to another shift */
+      for (let at = 0; at < code.length; at++)
+        for (const x of 'ABDEFHKLMNPRSTUW')
+          if (x !== code[at])
+            assert.equal(readCode(code.slice(0, at) + x + code.slice(at + 1)), undefined);
+    }
+for (const bad of ['', 'ABC', 'AAAAB', 'ABCDEF', 'XYZ1A', 'abdea', '<b>xx'])
+  assert.equal(readCode(bad), undefined, bad);
+
+/* ---------- Desks: together they have every tab exactly once, and texts for all of it ---------- */
+for (const players of PLAYERS) {
+  const desks = Object.entries(DESKS[players]);
+  assert.equal(desks.length, players - 1);
+  const tabs = desks.flatMap(([, list]) => list.filter((x) => x !== 'steps'));
+  assert.deepEqual([...tabs].sort(), DESKS[2].archive.filter((x) => x !== 'steps').sort());
+  const helper = DESKS[players][helperDesk(players)];
+  for (const tab of ['fax', 'circulars', 'quirks']) assert.ok(helper.includes(tab));
+  for (const k of languages) {
+    const { archive, desks: names } = LANGUAGES[k];
+    for (const [desk, list] of desks) {
+      assert.ok(names[desk] && archive.steps.lists[players][desk].length);
+      for (const tab of list) assert.ok(archive.tabs[tab], `${k}: tab ${tab}`);
+    }
+  }
 }
-for (const bad of ['', 'ABC', 'AAAA', 'ABCDE', 'XYZ1', 'abde', '<b>x'])
-  assert.equal(languageOf(bad), undefined, bad);
 
 assert.equal(preferredLanguage(['fr-FR', 'de-AT', 'en']), 'de');
 assert.equal(preferredLanguage(['fr', 'es']), 'en');
 
 /* Changing the order of the random numbers changes every shift. If that is intended, update this. */
 {
-  const [de] = makeShift('FFFA').cases;
-  const [en] = makeShift('FFFM').cases;
+  const [de] = makeShift('FFFAA').cases;
+  const [en] = makeShift('FFFER').cases;
   assert.deepEqual(
     [de.name, de.species, de.request, de.number],
-    ['Philip Huber', 'vampire', 0, 593],
+    ['Edeltraut Kohl', 'vampire', 8, 440],
   );
   assert.deepEqual(
     [en.name, en.species, en.request, en.number],
-    ['Stephen Smith', 'vampire', 8, 797],
+    ['Catherine Clark', 'alien', 5, 779],
   );
 }
 
@@ -86,12 +112,14 @@ const lineHits = R.REQUESTS.map((r) => r.lines.map(() => 0));
 const storyHits = R.REQUESTS.map(() => [0, 0, 0]);
 const results = { stamp: [0, 0, 0], fee: [0, 0, 0, 0], paper: [0, 0, 0] };
 for (let n = 0; n < SHIFTS; n++) {
-  const code = newCode(languages[n % languages.length]);
+  const players = PLAYERS[n % PLAYERS.length];
+  const code = newCode(languages[n % languages.length], players);
   const shift = makeShift(code);
   if (n < 100) assert.deepEqual(makeShift(code), shift, 'both devices get the same shift');
   assert.equal(new Set(shift.files.map((f) => f.name)).size, 15);
   assert.equal(new Set(shift.cases.map((c) => c.species)).size, R.CASES);
   assert.equal(new Set(shift.quirks.digits).size, 10);
+  assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name);
     assert.deepEqual([file.warnings, file.banned], [c.warnings, c.banned]);

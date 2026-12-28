@@ -28,9 +28,9 @@ test('remembers the chosen language', async ({ page }) => {
 
 test('the archive takes on the language of the code and gives it back', async ({ page }) => {
   await openArchive(page, newCode('en'));
-  await expect(page.locator('[data-tab="1"]')).toHaveText('Rules');
+  await expect(page.locator('[data-tab=rules]')).toHaveText('Rules');
   await page.reload();
-  await expect(page.locator('[data-tab="1"]')).toHaveText('Rules');
+  await expect(page.locator('[data-tab=rules]')).toHaveText('Rules');
   await page.locator('#archive .leave').click();
   await expect(page.locator('#archive .leave')).toHaveText('Really?');
   await page.locator('#archive .leave').click();
@@ -39,11 +39,11 @@ test('the archive takes on the language of the code and gives it back', async ({
 
 test('explains a wrong code and a wrong password', async ({ page }) => {
   await page.goto('./');
-  await page.locator('#code').fill('AAAA');
+  await page.locator('#code').fill('AAAAB');
   await page.locator('#archive-form button').click();
   await expect(page.locator('#code-error')).toContainText('Diesen Code gibt es nicht');
   await openArchive(page, newCode('de'));
-  await page.locator('[data-tab="6"]').click();
+  await page.locator('[data-tab=circulars]').click();
   await page.locator('#password').fill('Quatsch');
   await page.locator('#password-form button').click();
   await expect(page.locator('#password-error')).toContainText('Kennwort unbekannt');

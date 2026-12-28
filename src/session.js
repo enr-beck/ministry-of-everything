@@ -1,6 +1,6 @@
 /* What this device is doing right now. Survives a reload, for example after the phone was locked. */
 import { chosenLanguage, useLanguage } from './i18n.js';
-import { languageOf, makeShift } from './shift.js';
+import { makeShift, readCode } from './shift.js';
 
 const KEY = 'ministry-of-everything';
 
@@ -20,7 +20,7 @@ export function save() {
 export function savedState() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY));
-    return saved && languageOf(saved.code) ? saved : null;
+    return saved && readCode(saved.code) ? saved : null;
   } catch {
     return null;
   }
@@ -35,7 +35,7 @@ function show(id) {
 export function enter(newState) {
   state = newState;
   shift = makeShift(state.code);
-  useLanguage(languageOf(state.code));
+  useLanguage(readCode(state.code).language);
   save();
   show(state.role);
 }

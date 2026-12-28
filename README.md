@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/enr-beck/ministry-of-everything/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/ministry-of-everything/actions/workflows/ci.yml)
 
-A cooperative party game for two people on two devices. Together you are a hopelessly overworked public office. One of you sits at the **counter** and sees who is standing there. The other sits in the **archive** and knows the rules. Neither can stamp anything correctly alone, so you have to talk. A voice chat is enough, you never need to see each other.
+A cooperative party game for two to four people, each on their own device. Together you are a hopelessly overworked public office. One of you sits at the **counter** and sees who is standing there. The others know the rules. Nobody can stamp anything correctly alone, so you have to talk. A voice chat is enough, you never need to see each other.
 
 This is an early prototype. It is available in English and German and starts in the preferred language of your browser, or in English if there is no translation. The German title is *Amt für Alles*.
 
@@ -12,13 +12,20 @@ This is an early prototype. It is available in English and German and starts in 
 
 **<https://enr-beck.github.io/ministry-of-everything/>**
 
-Open the link on both devices, no account needed.
+Open the link on every device, no account needed.
 
-1. One person takes the counter and reads the four-letter shift code to the other.
-2. The other enters the code in the archive.
+1. One person takes the counter, sets the number of players and reads out the five-letter shift code.
+2. The others enter the code. With three or four players, everyone then chooses a desk.
 3. For each applicant, find the right stamp, fee and paper colour. Five cases in ten minutes, and three complaints end the shift.
 
 For a first round, turn off the clock and the quirks on the start screen.
+
+| Desk | Two players | Three players | Four players |
+|---|---|---|---|
+| Counter | Applicant, form, stamps | same | same |
+| Archive | Everything else | Rules, files | Rules, files |
+| Cashier | | Fees, paper, faults, circulars, quirks | Fees, paper |
+| Caretaker | | | Faults, circulars, quirks |
 
 ## What is in it
 
@@ -33,9 +40,9 @@ More ideas for cards and roles, and an example round, are on the [ideas page](ht
 
 ## How it works
 
-The two devices are not connected. Both compute the same shift from the code. That means both need the same version of the page.
+The devices are not connected. All of them compute the same shift from the code. That means all need the same version of the page.
 
-The last letter of the code is a check letter. It also says in which language the shift is played, because names and passwords differ. The archive switches to that language when the code is entered.
+A code consists of three random letters, one for the language and the number of players, and a check letter. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
 ## Development
 
@@ -60,7 +67,8 @@ Every push is checked. On `main`, the checked build is then published.
 | `src/rules.js` | Requests, circulars and all other rules, without any text |
 | `src/shift.js` | Computes a shift and the right answers from a code |
 | `src/lang/` | All texts, one file per language |
-| `src/counter.js`, `src/archive.js` | The two roles |
+| `src/desks.js` | Which desk has which tabs |
+| `src/counter.js`, `src/archive.js` | The counter, and all other desks |
 | `src/art.js` | All drawings |
 
-**Adding a language:** copy `src/lang/en.js`, translate it, add it in `src/lang/index.js` and give it a number in `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.
+**Adding a language:** copy `src/lang/en.js`, translate it, add it in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. Names should sound alike within each group of three, so they are better adapted than translated.

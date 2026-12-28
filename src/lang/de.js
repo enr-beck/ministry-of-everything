@@ -5,7 +5,8 @@ export default {
   title: 'Amt für Alles',
   start: {
     intro:
-      'Ein Spiel für zwei Leute an zwei Geräten. Einer sieht, wer vor dem Schalter steht. Der andere kennt die Vorschriften. Redet miteinander, am selben Tisch oder per Sprachchat. Zeigt euch nicht die Bildschirme.',
+      'Ein Spiel für zwei bis vier Leute, jeder an einem eigenen Gerät. Einer sieht, wer vor dem Schalter steht. Die anderen kennen die Vorschriften. Redet miteinander, am selben Tisch oder per Sprachchat. Zeigt euch nicht die Bildschirme.',
+    players: 'Wie viele spielt ihr?',
     language: 'Sprache',
     counter: 'Schalter',
     counterIntro:
@@ -14,11 +15,11 @@ export default {
     noClock: 'Ohne Uhr',
     quirks: 'Antragsteller haben Macken',
     openCounter: 'Schalter besetzen',
-    archive: 'Archiv',
-    archiveIntro:
-      'Du hast Vorschriften, Akten und Gebühren. Den Schichtcode sagt dir der Schalter. Er bestimmt auch die Sprache.',
+    office: 'Archiv, Kasse und mehr',
+    officeIntro:
+      'Du hast Vorschriften, Akten und Gebühren. Ab drei Leuten teilt ihr sie unter euch auf. Den Schichtcode sagt dir der Schalter. Er bestimmt auch die Sprache.',
     code: 'Schichtcode',
-    enterArchive: 'Archiv betreten',
+    enterOffice: 'Platz nehmen',
     badCode: 'Diesen Code gibt es nicht. Lass ihn dir noch einmal buchstabieren.',
   },
   bar: {
@@ -30,8 +31,9 @@ export default {
     noClock: 'Ohne Uhr',
   },
   waiting: {
-    title: 'Sag deinem Archiv diesen Code',
-    text: 'Die Uhr läuft erst, wenn du den Ersten hereinrufst. Wartet, bis das Archiv offen ist.',
+    title: 'Gib diesen Code weiter',
+    others: (desks) => `Außer dir gibt es: ${desks.join(', ')}.`,
+    text: 'Die Uhr läuft erst, wenn du den Ersten hereinrufst. Wartet, bis alle auf ihrem Platz sind.',
     next: 'Der Nächste, bitte',
   },
   counter: {
@@ -63,15 +65,15 @@ export default {
     ],
     right: (request) => `Richtig gestempelt: ${request}.`,
     circulars: [
-      '',
-      'Ein Rundschreiben ist da. Nur das Archiv kann es öffnen.',
-      'Zwei Rundschreiben gelten. Nur das Archiv kann sie öffnen.',
+      (who) => `Ein Rundschreiben ist da. Nur ${who.the} kann es öffnen.`,
+      (who) => `Zwei Rundschreiben gelten. Nur ${who.the} kann sie öffnen.`,
     ],
     password: 'Kennwort',
   },
   fax: {
     title: 'Das Faxgerät brennt',
-    text: 'Erst löschen, dann stempeln. Das Archiv kennt die zwei Handgriffe und ihre Reihenfolge.',
+    text: (who) =>
+      `Erst löschen, dann stempeln. ${who.The} kennt die zwei Handgriffe und ihre Reihenfolge.`,
     label: 'Brennendes Faxgerät mit Lampe und Symbol',
     first: (grip) => `Erster Handgriff: ${grip}.`,
     worse: 'Es brennt mehr als vorher. Nochmal.',
@@ -91,13 +93,13 @@ export default {
     ghost: {
       fading: 'Das Formular verblasst',
       empty: 'Das Formular ist leer',
-      text: 'Gib das Formular schnell durch. Das Archiv sollte mitschreiben.',
+      text: 'Gib das Formular schnell durch. Wer zuhört, schreibt am besten mit.',
       refill: 'Neu ausfüllen lassen',
     },
     robot: {
       title: 'Antwortet nur mit Ja und Nein',
       text: (n) =>
-        `Drei Fragen, dann überhitzt er. Klär vorher mit dem Archiv, was ihr wirklich wissen müsst. Noch ${n} übrig.`,
+        `Drei Fragen, dann überhitzt er. Klärt vorher gemeinsam, was ihr wirklich wissen müsst. Noch ${n} übrig.`,
       error: 'FEHLER 17',
       yes: 'JA',
       no: 'NEIN',
@@ -112,12 +114,14 @@ export default {
     },
     witch: {
       title: 'Die Stempel sind verflucht',
-      text: 'Auf den Stempeln stehen jetzt andere Wörter. Das Archiv weiß, welches wofür steht.',
+      text: (who) =>
+        `Auf den Stempeln stehen jetzt andere Wörter. ${who.The} weiß, welches wofür steht.`,
       words: ['Krötenschleim', 'Krötenbein', 'Krötenstein'],
     },
     dwarf: {
       title: 'Da steht jemand hinter der Theke',
-      text: 'Man sieht kaum etwas. Beschreib dem Archiv, was herausschaut, dann sagt es dir den passenden Hocker.',
+      text: (who) =>
+        `Man sieht kaum etwas. Beschreib ${who.toThe}, was herausschaut. Dort steht, welcher Hocker passt.`,
       doneTitle: 'Jetzt sieht man etwas',
       stools: ['Dreibein', 'Klapptritt', 'Melkschemel', 'Bierkasten'],
       fits: (stool) => `${stool} passt.`,
@@ -126,7 +130,8 @@ export default {
     },
     alien: {
       title: 'Fremde Zahlen',
-      text: 'Jedes Zeichen ist eine Ziffer. Beschreib sie dem Archiv, es hat ein Wörterbuch.',
+      text: (who) =>
+        `Jedes Zeichen ist eine Ziffer. Beschreib sie ${who.toThe}. Dort gibt es ein Wörterbuch.`,
       sign: 'Fremdes Zeichen',
     },
   },
@@ -147,26 +152,72 @@ export default {
     home: 'Zur Rollenwahl',
   },
   archive: {
-    tabs: [
-      'Ablauf',
-      'Vorschriften',
-      'Akten',
-      'Gebühr',
-      'Papier',
-      'Störung',
-      'Rundschreiben',
-      'Macken',
-    ],
+    choose: {
+      title: 'Welcher Platz ist deiner?',
+      text: (n) =>
+        `Ihr spielt zu ${n === 3 ? 'dritt' : 'viert'}. Sprecht euch ab, jeden Platz gibt es nur einmal.`,
+    },
+    tabs: {
+      steps: 'Ablauf',
+      rules: 'Vorschriften',
+      files: 'Akten',
+      fees: 'Gebühr',
+      papers: 'Papier',
+      fax: 'Störung',
+      circulars: 'Rundschreiben',
+      quirks: 'Macken',
+    },
     steps: {
       title: 'So wird ein Fall bearbeitet',
-      list: [
-        'Lass dir vorlesen, was die Person erzählt, und finde heraus, welchen Antrag sie stellen will.',
-        'Finde heraus, was für ein Wesen am Schalter steht.',
-        'Lass dir den Namen buchstabieren und such die Akte.',
-        'Bestimme Stempel, Gebühr und Papier.',
-        'Wende geöffnete Rundschreiben an.',
-        'Sag dem Schalter alle drei Ergebnisse.',
-      ],
+      lists: {
+        2: {
+          archive: [
+            'Lass dir vorlesen, was die Person erzählt, und finde heraus, welchen Antrag sie stellen will.',
+            'Finde heraus, was für ein Wesen am Schalter steht.',
+            'Lass dir den Namen buchstabieren und such die Akte.',
+            'Bestimme Stempel, Gebühr und Papier.',
+            'Wende geöffnete Rundschreiben an.',
+            'Sag dem Schalter alle drei Ergebnisse.',
+          ],
+        },
+        3: {
+          archive: [
+            'Lass dir vorlesen, was die Person erzählt, und finde heraus, welchen Antrag sie stellen will.',
+            'Finde heraus, was für ein Wesen am Schalter steht.',
+            'Lass dir den Namen buchstabieren und such die Akte.',
+            'Sag der Kasse, welches Wesen es ist und wie viele Mahnungen es hat.',
+            'Bestimme den Stempel und sag ihn der Kasse.',
+          ],
+          cashier: [
+            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder das Faxgerät brennt.',
+            'Frag das Archiv nach Wesen und Mahnungen, den Schalter nach Alter, Mitbringsel und Unterschrift.',
+            'Bestimme Gebühr und Papier und lass dir vom Archiv den Stempel sagen.',
+            'Wende geöffnete Rundschreiben auf alle drei Ergebnisse an.',
+            'Sag dem Schalter alle drei Ergebnisse.',
+          ],
+        },
+        4: {
+          archive: [
+            'Lass dir vorlesen, was die Person erzählt, und finde heraus, welchen Antrag sie stellen will.',
+            'Finde heraus, was für ein Wesen am Schalter steht.',
+            'Lass dir den Namen buchstabieren und such die Akte.',
+            'Sag der Kasse, welches Wesen es ist und wie viele Mahnungen es hat.',
+            'Bestimme den Stempel und sag ihn dem Hausmeister.',
+          ],
+          cashier: [
+            'Frag das Archiv nach dem Wesen und seinen Mahnungen.',
+            'Frag den Schalter nach Alter, Mitbringsel und Unterschrift.',
+            'Bestimme Gebühr und Papier und sag beides dem Hausmeister.',
+          ],
+          caretaker: [
+            'Hilf dem Schalter, wenn ein Wesen Ärger macht oder das Faxgerät brennt.',
+            'Öffne die Rundschreiben. Das Kennwort hat der Schalter.',
+            'Lass dir vom Archiv den Stempel sagen, von der Kasse Gebühr und Papier.',
+            'Wende die Rundschreiben auf alle drei Ergebnisse an.',
+            'Sag dem Schalter alle drei Ergebnisse.',
+          ],
+        },
+      },
       speciesTitle: 'Wesen erkennen',
       speciesText: 'Was die Wesen anstellen, steht unter Macken.',
       head: ['Wesen', 'Merkmale'],
@@ -224,12 +275,23 @@ export default {
       alienHead: ['Zeichen', 'Ziffer'],
       robot: 'Roboter: nur Ja und Nein',
       robotText:
-        'Der Schalter darf drei Fragen stellen, zu Alter, Unterschrift und Wartenummer. Drei reichen immer, wenn du vorher nachsiehst, worauf es ankommt.',
+        'Der Schalter darf drei Fragen stellen, zu Alter, Unterschrift und Wartenummer. Drei reichen immer, wenn ihr vorher klärt, worauf es ankommt.',
       ghost: 'Geist: verblassendes Formular',
       ghostText:
-        'Nach 20 Sekunden ist es leer. Schreib Name, Alter, Wartenummer und Unterschrift sofort mit.',
+        'Nach 20 Sekunden ist es leer. Schreibt Name, Alter, Wartenummer und Unterschrift sofort mit.',
       vampire: 'Vampir: Sonnenaufgang',
-      vampireText: 'Ihr habt 90 Sekunden, danach gibt es eine Beschwerde. Such zuerst die Akte.',
+      vampireText:
+        'Ihr habt 90 Sekunden, danach gibt es eine Beschwerde. Am besten sucht ihr zuerst die Akte.',
+    },
+  },
+  desks: {
+    archive: { name: 'Archiv', the: 'das Archiv', The: 'Das Archiv', toThe: 'dem Archiv' },
+    cashier: { name: 'Kasse', the: 'die Kasse', The: 'Die Kasse', toThe: 'der Kasse' },
+    caretaker: {
+      name: 'Hausmeister',
+      the: 'der Hausmeister',
+      The: 'Der Hausmeister',
+      toThe: 'dem Hausmeister',
     },
   },
   stamps: ['Genehmigt', 'Abgelehnt', 'Zimmer 404'],
