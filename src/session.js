@@ -34,8 +34,9 @@ export function savedState() {
   }
 }
 
-function show(id) {
-  for (const section of ['start', 'counter', 'archive']) $(section).hidden = section !== id;
+export function show(id) {
+  for (const section of ['start', 'counter', 'archive', 'changelog'])
+    $(section).hidden = section !== id;
   scrollTo(0, 0);
 }
 

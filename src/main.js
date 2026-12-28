@@ -7,6 +7,7 @@ import { startServiceWorker, version } from './pwa.js';
 import { LEVELS } from './rules.js';
 import { $, leave, savedState, state } from './session.js';
 import { compareVersion, newCode } from './shift.js';
+import { drawUnread } from './whats-new.js';
 
 function drawLevels() {
   const chosen = document.querySelector('[name=level]:checked')?.value ?? 'clerk';
@@ -22,6 +23,7 @@ function drawStart() {
   $('language').value = language;
   fillColourMenu($('colours'), texts.colours);
   drawLevels();
+  drawUnread();
   $('code-error').textContent = '';
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);

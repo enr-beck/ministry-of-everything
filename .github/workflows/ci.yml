@@ -1,14 +1,15 @@
 name: CI
 
-# Checks every push, except those that only change Markdown files. On main, exactly the build that was
-# checked is then published at https://enr-beck.github.io/ministry-of-everything/
+# Checks every push, except those that only change Markdown files. The two changelogs count, because the
+# game shows them, and have to come after the exclusion, because the last match wins. On main, exactly the
+# build that was checked is then published at https://enr-beck.github.io/ministry-of-everything/
 on:
   push:
     branches: ['**']
-    paths: ['**', '!**/*.md']
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
   pull_request:
-    paths: ['**', '!**/*.md']
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   workflow_dispatch:
 
 permissions:

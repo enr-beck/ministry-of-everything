@@ -49,6 +49,18 @@ export default {
     later: 'There is a new version. Finish this shift first, then everyone reloads.',
     reload: 'Reload',
   },
+  /* The entries themselves are in CHANGELOG.md */
+  changelog: {
+    title: 'What’s new?',
+    back: 'Back',
+    unread: 'Unread',
+    unreadCount: (n) => `${n} unread`,
+    today: 'Today',
+    yesterday: 'Yesterday',
+    newer: 'Newer',
+    older: 'Older',
+    page: (n, all) => `Page ${n} of ${all}`,
+  },
   howToPlay: {
     title: 'How to play',
     toGame: 'To the game',

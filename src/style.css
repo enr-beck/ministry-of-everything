@@ -705,7 +705,8 @@ select {
   justify-content: space-between;
   gap: 12px;
 }
-body:has(#start:not([hidden]), #counter:not([hidden]) #end:not([hidden])) #update {
+body:has(#start:not([hidden]), #changelog:not([hidden]), #counter:not([hidden]) #end:not([hidden]))
+  #update {
   .now {
     display: flex;
   }
@@ -715,4 +716,151 @@ body:has(#start:not([hidden]), #counter:not([hidden]) #end:not([hidden])) #updat
 }
 #version {
   font-size: 14px;
+}
+/* What's new? */
+#unread,
+#versions summary b {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #ffdf5c;
+  color: var(--ink);
+}
+#unread {
+  margin-left: 6px;
+}
+#changelog main {
+  max-width: 760px;
+}
+#changelog h2 {
+  margin-top: 8px;
+  font-size: clamp(28px, 5vw, 38px);
+}
+#versions h3 {
+  margin: 22px 0 8px;
+  font-size: 19px;
+}
+#versions details {
+  --focus: var(--blue);
+  margin-bottom: 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 3px 0 #0003;
+}
+#versions .fresh {
+  border-left: 8px solid #ffdf5c;
+}
+#versions summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  list-style: none;
+}
+#versions summary::-webkit-details-marker {
+  display: none;
+}
+#versions summary > div {
+  flex: 1;
+}
+/* An arrow that points down once the version is open */
+#versions summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(-45deg);
+}
+#versions [open] > summary::after {
+  transform: rotate(45deg);
+}
+#versions h4 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#versions summary p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+#versions .kinds {
+  display: flex;
+  gap: 6px;
+}
+#versions details > div {
+  padding: 0 16px 14px;
+}
+/* Each kind of change has the same colour and icon in the closed and in the open version */
+#versions .added {
+  --kind: #23714a;
+}
+#versions .changed {
+  --kind: #2b56b8;
+}
+#versions .fixed {
+  --kind: #b5400f;
+}
+.kind {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--kind);
+  color: #fff;
+}
+.kind svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#versions h5 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  color: var(--kind);
+  font-size: 16px;
+}
+#versions ul {
+  margin: 0;
+  padding-left: 30px;
+}
+#versions li {
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+/* Always in sight, so that turning several pages in a row does not need scrolling */
+#pages {
+  position: sticky;
+  bottom: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 0;
+  background: var(--wall);
+  font-weight: 700;
+}
+#pages button {
+  min-width: 96px;
+  border-radius: 6px;
+  background: var(--sheet);
+  font-size: 16px;
 }

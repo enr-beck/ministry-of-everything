@@ -1,0 +1,140 @@
+# Changelog auf Deutsch
+
+Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
+
+## [0.1.14] - 2026-12-28 21:50 UTC - Was ist neu?
+
+### Neu
+
+- „Was ist neu?“ auf dem Startbildschirm zeigt, was sich im Spiel geändert hat, Version für Version bis zurück zur allerersten.
+- Eine Zahl am Knopf verrät, wie viele Versionen ihr noch nicht gelesen habt.
+
+## [0.1.13] - 2026-12-28 21:38 UTC - Drei Schwierigkeitsgrade
+
+### Neu
+
+- Wählt, wie schwer es sein soll: Praktikum ohne Störungen, Sachbearbeitung wie bisher oder Amtsleitung mit sechs Fällen in acht Minuten und noch mehr Störungen.
+- Hat der Schalter eine andere Version und eure Fälle würden nicht zusammenpassen, sagt euch das Spiel das beim Eingeben des Codes und auch, wer neu laden muss.
+
+### Geändert
+
+- Schichtcodes haben jetzt sechs Buchstaben. Ältere Codes gelten nicht mehr.
+- Die Zeit hängt vom Schwierigkeitsgrad ab. Die Uhr könnt ihr weiterhin abstellen.
+
+## [0.1.12] - 2026-12-28 21:25 UTC - Fall für Fall
+
+### Neu
+
+- Nach der Schicht zeigt der Schalter noch einmal jeden Fall: wie lange er gedauert hat, was schiefging und was richtig gewesen wäre.
+
+### Geändert
+
+- Das ersetzt die Lösung, die es bisher nur zum letzten Fall einer verlorenen Schicht gab.
+
+## [0.1.11] - 2026-12-28 20:52 UTC - Neue Versionen fallen eher auf
+
+### Geändert
+
+- Der Hinweis auf eine neue Version erscheint jetzt überall im Spiel, nicht mehr nur auf dem Startbildschirm.
+- Während einer Schicht bittet er euch, sie noch zu Ende zu spielen. Danach könnt ihr gleich dort neu laden.
+
+## [0.1.10] - 2026-12-28 20:41 UTC - Stromausfall und Mittagspause
+
+### Neu
+
+- Stromausfall: Einen Fall lang hat der Schalter nur eine Taschenlampe. Bewegt sie mit dem Finger, der Maus oder den Pfeiltasten über das Bild.
+- Mittagspause: 30 Sekunden lang darf der Schalter nur „mhm“ und „mm-mm“ sagen, und die anderen müssen die richtigen Fragen stellen.
+
+### Geändert
+
+- Ab dem zweiten Fall bringt jetzt jeder eine Störung mit, in jeder Schicht in anderer Reihenfolge. Bisher brannte immer beim dritten und fünften Fall das Faxgerät.
+
+## [0.1.9] - 2026-12-28 20:39 UTC - Sechs neue Anträge
+
+### Neu
+
+- Sechs neue Anträge mit 18 Geschichten, in drei Paaren, die sich leicht verwechseln lassen. Damit sind es insgesamt 18.
+- Am Schalter hängt jetzt ein Kalender. Jede Schicht spielt an einem Wochentag, und manche Vorschriften hängen davon ab.
+
+## [0.1.8] - 2026-12-28 20:27 UTC - Drei neue Antragsteller
+
+### Neu
+
+- Drache, zweiköpfiger Troll und Gestaltwandler kommen jetzt an den Schalter, jeder mit einer Macke, die euch anders reden lässt.
+- Wie ihr mit ihnen zurechtkommt, steht unter „Macken“ und in „So wird gespielt“.
+
+## [0.1.7] - 2026-12-28 20:13 UTC - App-Symbol in Graugrün
+
+### Geändert
+
+- Das Symbol der App und im Browser-Tab ist jetzt graugrün statt rosa, passend zum Amt.
+
+## [0.1.6] - 2026-12-28 19:52 UTC - Sechs weitere Farben
+
+### Neu
+
+- Taubenblau, Flieder, Mint, Apricot und Steingrau stehen neu zur Wahl.
+- „Nachtschicht“ ist die erste dunkle Auswahl. Formulare und Tabellen bleiben hell.
+
+## [0.1.5] - 2026-12-28 19:38 UTC - Ruhigere Farben
+
+### Neu
+
+- Auf dem Startbildschirm könnt ihr die Farben wählen: Graugrün, Creme oder Rosa. Jedes Gerät merkt sich seine eigene Wahl.
+
+### Geändert
+
+- Das Amt ist jetzt in ruhigem Graugrün statt in Rosa gehalten.
+
+## [0.1.4] - 2026-12-28 19:23 UTC - So wird gespielt
+
+### Neu
+
+- Die neue Seite „So wird gespielt“ erklärt, wie ihr anfangt, wer was weiß und was euch dazwischenkommt, mit Tipps für die erste Runde. Ihr öffnet sie auf dem Startbildschirm, auf Deutsch und Englisch.
+- Ein ganzer Fall als Beispiel zeigt, wie ihr miteinander redet.
+
+### Geändert
+
+- Die Seite ersetzt die frühere mit den Kartenideen. Alte Links führen jetzt hierher.
+
+## [0.1.3] - 2026-12-28 08:34 UTC - Installieren und offline spielen
+
+### Neu
+
+- Ihr könnt das Spiel auf Handy und Computer als App installieren.
+- Nach dem ersten Besuch läuft das Spiel auch ohne Netz.
+- Die installierte App merkt sich eure Schicht eine Stunde lang, auch wenn das Handy sie schließt, während ihr im Sprachchat seid.
+- Auf dem Startbildschirm steht die Version, die auf allen Geräten gleich sein muss. Gibt es eine neue, erscheint dort ein Hinweis.
+
+## [0.1.2] - 2026-12-28 07:28 UTC - Zu dritt und zu viert
+
+### Neu
+
+- Ihr könnt jetzt auch zu dritt und zu viert spielen. Wie viele ihr seid, stellt der Schalter ein.
+- Zwei neue Plätze, Kasse und Hausmeister, nehmen dem Archiv einen Teil der Arbeit ab. Nach dem Code sucht sich jeder einen Platz aus, und jeder Platz hat seinen eigenen Ablauf.
+
+### Geändert
+
+- Schichtcodes haben jetzt fünf Buchstaben, und ein einzelner falscher Buchstabe fällt immer auf. Ältere Codes gelten nicht mehr.
+
+## [0.1.1] - 2026-12-27 08:45 UTC - Jetzt auch auf Englisch
+
+### Neu
+
+- Das ganze Spiel gibt es jetzt auch auf Englisch, mit eigenen Namen und Geschichten. Es startet in der Sprache eures Browsers, und auf dem Startbildschirm könnt ihr sie umstellen.
+- Der Schichtcode bestimmt auch die Sprache, damit ihr beide immer in derselben spielt.
+
+### Behoben
+
+- Die Wörter auf verfluchten Stempeln werden auf schmalen Handys nicht mehr abgeschnitten.
+
+## [0.1.0] - 2026-12-27 08:29 UTC - Erste Version
+
+### Neu
+
+- Ein Spiel für zwei Leute an zwei Geräten: Einer sitzt am Schalter und sieht, wer da steht, der andere sitzt im Archiv und kennt die Vorschriften. Richtig stempelt nur, wer miteinander redet.
+- Fünf Fälle in zehn Minuten oder ohne Uhr. Zu jedem gehören Stempel, Gebühr und Papierfarbe, und bei der dritten Beschwerde ist die Schicht vorbei.
+- Zwölf Anträge, die sich leicht verwechseln lassen, Akten mit ähnlich klingenden Namen und Rundschreiben, die mitten in der Schicht die Vorschriften ändern.
+- Sechs Arten von Antragstellern, jede mit einer eigenen Macke. Die Macken könnt ihr abschalten.
+- Ein Faxgerät, das im ungünstigsten Moment brennt.
+- Ein Schichtcode bringt beide Geräte in dieselbe Schicht, ganz ohne Konto. Gebühren, Akten und Kennwörter sind jedes Mal neu.

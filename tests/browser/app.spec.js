@@ -62,6 +62,9 @@ test('starts and plays without a network', async ({ page, server }) => {
   server.online = false;
   await page.reload();
   await expect(page.locator('h1')).toHaveText('Amt für Alles');
+  await page.locator('#whats-new').click();
+  await expect(page.locator('#versions details')).toHaveCount(10);
+  await page.locator('#changelog-back').click();
   await page.locator('#counter-form button').click();
   await page.locator('#next').click();
   await expect(page.locator('#window svg')).toBeVisible();
