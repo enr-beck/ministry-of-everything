@@ -180,6 +180,12 @@ export default {
           'Die beiden Köpfe widersprechen sich bei Alter und Unterschrift. Das Archiv weiß, woran man den ehrlichen erkennt.',
         shapeshifter:
           'Gibt sich als Vampir oder Hexe aus und macht sogar deren Macke nach. Nur ein Detail stimmt nicht. Wer es übersieht, verlangt die falsche Gebühr.',
+        medusa:
+          'Man darf sie nur im Spiegel ansehen, deshalb ist das ganze Formular in Spiegelschrift. Lest langsam, ein b sieht aus wie ein d.',
+        mermaid:
+          'Sitzt in einer undichten Badewanne. Ist sie nach 60 Sekunden leer, wird erst nachgefüllt und dann gestempelt. Das Archiv weiß, welches Wasser hineingehört.',
+        werewolf:
+          'Will je nach Mondphase einen Knochen, eine Bürste oder einen Ball. Bekommt er 45 Sekunden lang nichts oder das Falsche, frisst er das Formular.',
       },
       fax: 'Zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
       powerCut:
@@ -367,6 +373,35 @@ export default {
         monocle: 'Monokel',
       },
     },
+    medusa: {
+      title: 'Alles in Spiegelschrift',
+      text: 'Direkt hinsehen wäre ungesund, deshalb gibt es alles nur im Spiegel. Lies von rechts nach links und buchstabier den Namen besonders langsam.',
+    },
+    mermaid: {
+      title: 'Die Wanne ist leer in',
+      text: (who) =>
+        `Sie ist undicht. Beschreib ${who.toThe}, was darin schwimmt. Dort steht, mit welchem Wasser du nachfüllst.`,
+      emptyTitle: 'Die Wanne ist leer',
+      emptyText: (who) =>
+        `Auf dem Trockenen wird nicht gestempelt. Beschreib ${who.toThe}, was in der Wanne liegt, und füll das richtige Wasser nach.`,
+      waters: ['Meerwasser', 'Regenwasser', 'Sprudelwasser', 'Leitungswasser'],
+      fits: (water) =>
+        `${water} ist genau richtig. Die Wanne ist wieder voll, aber immer noch undicht.`,
+      wrong: (water) => `${water}? Davon bekommt sie Schuppen. Alles wieder raus.`,
+      lost: ' 10 Sekunden verloren.',
+    },
+    werewolf: {
+      title: 'Er frisst das Formular in',
+      text: (who) =>
+        `Es sei denn, er bekommt das Richtige. Das hängt vom Mond im Fenster über der Tür ab. Beschreib ihn ${who.toThe}.`,
+      treats: ['Knochen', 'Bürste', 'Ball'],
+      fits: (treat) => `${treat} war richtig. Er wedelt.`,
+      wrong: (treat) => `${treat} war falsch.`,
+      calmTitle: 'Er ist jetzt ganz brav',
+      eatenTitle: 'Er hat das Formular gefressen',
+      eatenText: 'Lass ein neues ausfüllen. Hungrig ist er danach immer noch.',
+      refill: 'Neues Formular',
+    },
   },
   end: {
     stamp: { done: 'Feierabend', time: 'Amt geschlossen', complaints: 'Dienstaufsicht' },
@@ -392,6 +427,8 @@ export default {
       answer: (parts) => `Falsch gestempelt: ${parts}`,
       grips: 'Falsche Handgriffe am Faxgerät',
       stool: (stool) => `Falscher Hocker: ${stool}`,
+      water: (water) => `Falsches Wasser: ${water}`,
+      treat: (treat) => `Formular gefressen, falsch war: ${treat}`,
       ashes: 'Zu Asche zerfallen',
     },
     noMistakes: 'Keine Fehler.',
@@ -530,6 +567,26 @@ export default {
       alien: 'Alien: Wörterbuch der Zahlen',
       alienText: 'Eine Ziffer ist herausgerissen. Passt kein Zeichen, ist es die.',
       alienHead: ['Zeichen', 'Ziffer'],
+      mermaid: 'Nixe: das richtige Wasser',
+      mermaidText:
+        'Die Wanne ist nach 60 Sekunden leer, auch nach dem Nachfüllen. Frag, was darin schwimmt.',
+      mermaidHead: ['In der Wanne', 'Wasser'],
+      floats: {
+        duck: 'Gummiente',
+        boat: 'Papierschiffchen',
+        bottle: 'Flaschenpost',
+        lily: 'Seerose',
+      },
+      werewolf: 'Werwolf: der Mond entscheidet',
+      werewolfText:
+        'Nach 45 Sekunden frisst er das Formular, beim falschen Gegenstand sofort. Frag, wie der Mond im Fenster über der Tür aussieht. Er bleibt die ganze Schicht gleich.',
+      werewolfHead: ['Mond', 'Er will'],
+      moons: {
+        new: 'Neumond, ganz dunkel',
+        waxing: 'Zunehmend, rechte Hälfte hell',
+        full: 'Vollmond, ganz hell',
+        waning: 'Abnehmend, linke Hälfte hell',
+      },
       troll: 'Troll: der ehrliche Kopf',
       trollText:
         'Alter und Unterschrift gibt es doppelt, aber nur ein Kopf ist ehrlich. Lass dir beide beschreiben und geh die Liste von oben nach unten durch. Wer das erste Merkmal hat, das vorkommt, sagt die Wahrheit.',
@@ -540,6 +597,9 @@ export default {
       dragon: 'Drache: Löcher im Formular',
       dragonText:
         'Lass dir vom Namen jeden Buchstaben und jedes Loch ansagen. Ein Loch ist genau ein Buchstabe. Es passt immer nur eine Akte.',
+      medusa: 'Medusa: Spiegelschrift',
+      medusaText:
+        'Das ganze Formular ist spiegelverkehrt. Lass dir den Namen buchstabieren und frag bei b und d, p und q lieber noch einmal nach.',
       robot: 'Roboter: nur Ja und Nein',
       robotText:
         'Der Schalter darf drei Fragen stellen, zu Alter, Unterschrift und Wartenummer. Drei reichen immer, wenn ihr vorher klärt, worauf es ankommt.',
@@ -576,6 +636,9 @@ export default {
       'Gestaltwandler',
       'Grau und glatt wie Knete, oder ein Vampir oder eine Hexe mit einem falschen Merkmal',
     ],
+    medusa: ['Medusa', 'Schlangen statt Haare, nur im Spiegel zu sehen'],
+    mermaid: ['Nixe', 'Sitzt mit Fischschwanz in einer Badewanne'],
+    werewolf: ['Werwolf', 'Braunes Fell, spitze Ohren, Schnauze'],
   },
   hats: { none: 'ohne', topHat: 'Zylinder', hardHat: 'Bauhelm', flowers: 'Blumenkranz' },
   items: { umbrella: 'Regenschirm', chicken: 'Huhn', suitcase: 'Koffer', plant: 'Topfpflanze' },
@@ -1531,6 +1594,120 @@ export default {
         'Als Sparschwein bin ich voll. Das Gold soll jetzt in ein tiefes Loch, und auf die Karte kommt ein Kreuz.',
       treasureDig:
         'Ich habe mich jahrelang als Baum danebengestellt, um die Stelle nicht zu vergessen. Jetzt soll die Truhe mit dem Gold wieder raus.',
+    },
+    medusa: {
+      coffinParking:
+        'Eiche, zwei Meter, mit Deckel. Der Deckel ist das Wichtigste, wegen der Leute, die nachts hineinschauen. Darf er so zwischen den Autos stehen?',
+      coffinReturn:
+        'Mein Bett mit dem Deckel wurde abgeschleppt. Der Fahrer hat noch kurz zu mir hergesehen. Den dürfen Sie behalten, das Bett nicht.',
+      hauntingPermit:
+        'Ich möchte nachts in fremden Wohnungen hinter dem Badezimmerspiegel stehen und zischen. Die Augen lasse ich zu, versprochen.',
+      hauntingComplaint:
+        'Nachts rasselt es in meiner Wohnung mit Ketten. Ich sehe es streng an, aber es wird nicht zu Stein, es ist ja durchsichtig. Bitte abstellen.',
+      dragonUpstairs:
+        'Meine Haare haben sich einen großen Bruder gewünscht. Er speit Feuer, wohnt mit uns im dritten Stock und startet vom Balkon.',
+      dragonGroundFloor:
+        'Er ist wie meine Haare, nur größer und mit Flügeln. Die Treppe schafft er damit nicht, also liegt er ganz unten vor der Terrassentür und raucht.',
+      curseRenewal:
+        'Mein Nachbar steht seit einem Jahr sehr dekorativ im Garten. Nächste Woche wird er wieder weich. Können wir das noch einmal verlängern?',
+      curseFirst:
+        'Nebenan wohnt einer mit Sonnenbrille, bei dem wirkt mein Blick nicht. Etwas anderes habe ich noch nie versucht. Was nimmt man da, Warzen?',
+      gravityExemption:
+        'Meine Haare schweben gern, der Rest von mir fällt immer runter. Ich möchte, dass wir alle zusammen oben bleiben.',
+      gravityReturn:
+        'Ich hänge an der Decke, und alle schauen zu mir hoch. Das ist für niemanden gesund. Ich möchte wieder unten stehen.',
+      shadowExchange:
+        'Meiner bewegt sich oben herum so viel, dass die Kinder weinen. Haben Sie einen mit glatten Haaren?',
+      shadowLoss:
+        'Hinter mir an der Wand hat es immer so schön gezappelt. Jetzt ist die Wand leer, dabei ist die Lampe an.',
+      mondayAbolition:
+        'Nach dem Sonntag muss ich acht Köpfe gleichzeitig wecken, und jeder will noch fünf Minuten. Streichen Sie diesen Tag einfach.',
+      weekendExtension:
+        'Den Samstag brauche ich zum Haarewaschen, den Sonntag zum Trösten. Für mich selbst bleibt nichts. Ich brauche noch einen freien Tag.',
+      timeTravelPast:
+        'Vor dreitausend Jahren kam einer mit einem blanken Schild zu Besuch. Ich möchte vorher dort sein und die Tür abschließen.',
+      timeTravelFuture:
+        'In fünfhundert Jahren stehen meine Bekannten bestimmt alle im Museum. Ich möchte hin und sie besuchen, der Eintritt ist mir egal.',
+      treasureBurial:
+        'Meine Haare haben das Gold ausgebrütet, und es wird nichts daraus. Es soll jetzt tief in die Erde, mit Kreuz auf der Karte.',
+      treasureDig:
+        'Den Mann mit der Schatzkarte habe ich leider angesehen. Die Karte ist noch lesbar. Ich möchte die Truhe unter der Eiche jetzt heraufholen.',
+    },
+    mermaid: {
+      coffinParking:
+        'Tagsüber liege ich in der Wanne, nachts lieber trocken, in Eiche mit Deckel. Ein Platz am Straßenrand wäre schön, gern neben einem Gully.',
+      coffinReturn:
+        'Ich war nur kurz im Springbrunnen. Als ich wiederkam, hatten Ihre Leute mein Bett mit dem Deckel abgeschleppt. Und hinterherlaufen kann ich ja schlecht.',
+      hauntingPermit:
+        'Ich möchte nachts aus fremden Abflüssen singen und mit der Ankerkette rasseln. Die Mieter sollen sich erschrecken, aber mit Genehmigung.',
+      hauntingComplaint:
+        'Nachts geht jemand durch meine Badezimmerwand und zieht den Stöpsel. Er ist durchsichtig und kichert. Das muss aufhören.',
+      dragonUpstairs:
+        'Er wärmt mir das Badewasser, im dritten Stock. Vom Balkon startet er zum Meer und bringt mir Algen mit.',
+      dragonGroundFloor:
+        'Er wärmt mir das Badewasser. Mit den Flügeln kommt er keine Treppe hoch, und ich auch nicht, ganz ohne Beine. Wir wohnen also ganz unten.',
+      curseRenewal:
+        'Mein Nachbar hat seit einem Jahr Kiemen, und wir verstehen uns prächtig. Bald fallen sie ihm ab. Bitte noch einmal zwölf Monate.',
+      curseFirst:
+        'Der Nachbar angelt in meinem Gartenteich. Bisher habe ich nur gespritzt, aber jetzt soll er quaken. Wie fängt man so etwas an?',
+      gravityExemption:
+        'Im Wasser geht es ja. Kaum bin ich draußen, zieht mich alles nach unten. Ich möchte an Land auch einfach schweben.',
+      gravityReturn:
+        'Mein Badewasser ist an die Decke gestiegen, und ich mit. Von oben tropft es auch viel schlimmer. Bitte lassen Sie alles wieder runter.',
+      shadowExchange:
+        'Meiner hat neuerdings zwei Beine. Das finde ich taktlos. Ich möchte ihn gegen einen mit Flosse eintauschen.',
+      shadowLoss:
+        'Er lag sonst immer unter mir auf dem Meeresgrund. Jetzt ist da nur heller Sand. Vielleicht hat ihn die Strömung mitgenommen.',
+      mondayAbolition:
+        'Jede Woche dasselbe: Nach dem Sonntag gehen alle ins Büro, und das Schwimmbad macht wegen Reinigung zu. Der Tag kann weg.',
+      weekendExtension:
+        'Bis die Wanne voll ist, ist es Samstagabend, und am Sonntag ist sie schon wieder leer. Ich brauche noch einen freien Tag zum Baden.',
+      timeTravelPast:
+        '1492 bin ich eingeschlafen, als die drei Schiffe vorbeifuhren. Ich möchte noch einmal hin und diesmal winken.',
+      timeTravelFuture:
+        'Es heißt, in zweihundert Jahren steht hier alles unter Wasser. Ich möchte schon mal hin und mir eine Wohnung aussuchen.',
+      treasureBurial:
+        'Im Meer liegt schon so viel Gold herum, da findet jeder etwas. Meins soll an Land in ein tiefes Loch. Graben müsste allerdings jemand anderes.',
+      treasureDig:
+        'In einer Flasche schwamm eine Karte mit einem Kreuz im Stadtpark. Zum ersten Mal liegt eine Truhe nicht im Wasser. Ich möchte sie heben.',
+    },
+    werewolf: {
+      coffinParking:
+        'Wenn ich mich vor dem Schlafen dreimal im Kreis drehe, stoße ich zu Hause überall an. Meine Eichenkiste mit Deckel soll nachts draußen stehen.',
+      coffinReturn:
+        'Ich war nur kurz am Laternenpfahl, da war mein Bett abgeschleppt. Eiche, mit Deckel und Kauspuren. Ich rieche, dass es bei Ihnen steht.',
+      hauntingPermit:
+        'Einmal im Monat heule ich ohnehin. Ich möchte das nachts in fremden Hausfluren tun, mit Ketten. Eine Leine hätte ich auch.',
+      hauntingComplaint:
+        'Nachts rasselt es in meiner Wand. Ich knurre, ich belle, und es geht einfach durch mich durch. Machen Sie, dass es aufhört.',
+      dragonUpstairs:
+        'Er bringt das Stöckchen zurück, aber es brennt dann. Wir wohnen im dritten Stock, und vom Balkon aus fliegt er selbst Gassi.',
+      dragonGroundFloor:
+        'Wir gehen gern zusammen in den Garten, ich buddle, er kokelt. Treppen gehen mit seinen Flügeln nicht, deshalb wohnen wir ganz unten.',
+      curseRenewal:
+        'Der Nachbar hat seit einem Jahr Flöhe, und zwar meine. Das läuft bald aus, und ich will sie nicht zurück. Bitte noch ein Jahr.',
+      curseFirst:
+        'Der Nachbar hat eine Hundepfeife gekauft. Bisher habe ich nur geknurrt. Nun soll er etwas bekommen, das juckt. Es wäre mein erstes Mal.',
+      gravityExemption:
+        'Ich springe nach dem Mond und lande jedes Mal wieder im Blumenbeet. Ohne dieses Runterfallen käme ich endlich dran.',
+      gravityReturn:
+        'Ich bin nach einem Ball gesprungen und oben geblieben. Der Ball ist längst wieder unten. Ich möchte bitte auch.',
+      shadowExchange:
+        'Ich jage ihn seit Jahren, und er lässt sich nicht fangen. Geben Sie mir bitte einen, der langsamer ist.',
+      shadowLoss:
+        'Ich habe ihn gejagt, bis er weg war. Jetzt liegt da nichts mehr neben mir, nicht mal mittags. So war das nicht gemeint.',
+      mondayAbolition:
+        'Am Wochenende darf ich aufs Sofa, und am Tag nach dem Sonntag schimpfen dann alle über die Haare. Schaffen Sie den Tag ab.',
+      weekendExtension:
+        'Samstags renne ich durch den Wald, sonntags suche ich meine Hose. Zum Ausruhen brauche ich danach noch einen freien Tag.',
+      timeTravelPast:
+        '1974 hat mich im Wald etwas gebissen. Ich möchte kurz vorher dort sein und einen anderen Weg vorschlagen.',
+      timeTravelFuture:
+        'In achtzig Jahren gibt es angeblich Hotels auf dem Mond. So lange kann ich nicht warten. Ich möchte sofort hin, ins Jahr, nicht nur ins Hotel.',
+      treasureBurial:
+        'Bei Knochen klappt es doch auch: Loch graben, reinlegen, zuscharren. Jetzt möchte ich das mit meinem Gold machen, aber mit Karte.',
+      treasureDig:
+        'Ich habe im Stadtpark nach einem Knochen gebuddelt und bin auf eine Truhe gestoßen. Da glänzt etwas. Ich möchte sie ganz herausholen.',
     },
   },
 };

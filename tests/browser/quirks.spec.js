@@ -187,6 +187,73 @@ test('without quirks the dragon does not sneeze', async ({ page }) => {
   await expect(page.locator('.hole')).toHaveCount(0);
 });
 
+test('the form of Medusa is in mirror writing', async ({ page }) => {
+  const code = await openCounter(page, { code: first('medusa') });
+  await expect(page.locator('#fields')).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
+  await expect(page.locator('[data-field=name]')).toHaveText(makeShift(code).cases[0].name);
+  await expectToFit(page);
+  /* Whoever comes next has a normal form again */
+  await stamp(page, solve(makeShift(code), 0));
+  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#fields')).toHaveCSS('transform', 'none');
+});
+
+test('the archive knows the water for the mermaid', async ({ page, context }) => {
+  await page.clock.install();
+  const code = await openCounter(page, { code: first('mermaid') });
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  const [, , , waters] = await readTables(archive, 'quirks');
+  const seen = t.archive.quirks.floats[makeShift(code).quirks.float];
+  const right = waters.find((r) => r[0] === seen)[1];
+  const wrong = waters.find((r) => r[0] !== seen)[1];
+  await expect(page.locator('#decision')).toBeVisible();
+  await page.clock.fastForward(61_000);
+  await expect(page.locator('#quirk')).toContainText(t.quirks.mermaid.emptyTitle);
+  await expect(page.locator('#decision')).toBeHidden();
+  await page.getByRole('button', { name: wrong, exact: true }).click();
+  await expect(page.locator('#quirk')).toContainText(t.quirks.mermaid.wrong(wrong));
+  await expect(page.locator('#decision')).toBeHidden();
+  await expectToFit(page);
+  await page.getByRole('button', { name: right, exact: true }).click();
+  await expect(page.locator('#quirk')).toContainText(t.quirks.mermaid.title);
+  await expect(page.locator('#decision')).toBeVisible();
+  /* It is still leaking */
+  await page.clock.fastForward(61_000);
+  await expect(page.locator('#decision')).toBeHidden();
+});
+
+test('the werewolf eats the form unless the moon is taken into account', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  const code = await openCounter(page, { code: first('werewolf') });
+  const shift = makeShift(code);
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  const [, , , , treats] = await readTables(archive, 'quirks');
+  const seen = t.archive.quirks.moons[shift.moon];
+  const right = treats.find((r) => r[0] === seen)[1];
+  const wrong = treats.find((r) => r[1] !== right)[1];
+  const name = page.locator('[data-field=name]');
+  const refill = page.locator('[data-do=refill]');
+  await expect(name).toHaveText(shift.cases[0].name);
+  await page.clock.fastForward(46_000);
+  await expect(name).toHaveText('');
+  await refill.click();
+  await expect(name).toHaveText(shift.cases[0].name);
+  await page.getByRole('button', { name: wrong, exact: true }).click();
+  await expect(page.locator('#quirk')).toContainText(t.quirks.werewolf.eatenTitle);
+  await expect(name).toHaveText('');
+  await expectToFit(page);
+  await refill.click();
+  await page.getByRole('button', { name: right, exact: true }).click();
+  await expect(page.locator('#quirk')).toContainText(t.quirks.werewolf.calmTitle);
+  await page.clock.fastForward(100_000);
+  await expect(name).toHaveText(shift.cases[0].name);
+});
+
 test('the shapeshifter tells the story of its disguise, and its own without quirks', async ({
   page,
 }) => {

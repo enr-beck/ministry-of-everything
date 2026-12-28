@@ -21,6 +21,10 @@ const freshQuirk = () => ({
   hasStool: false,
   ashes: false,
   unharmed: false,
+  /* The mermaid's bathtub is empty, the werewolf has eaten the form or has calmed down */
+  dry: false,
+  eaten: false,
+  calm: false,
   note: '',
 });
 
@@ -159,6 +163,9 @@ function draw() {
   $('window').innerHTML = scene(apparentSpecies(), c.hat, c.item, texts.counter.scene, {
     mode,
     day: texts.days[c.day],
+    moon: shift.moon,
+    float: shift.quirks.float,
+    chewing: state.quirk.eaten,
     tell: inDisguise() ? shift.quirks.disguise.tell : '',
     offended: c.firstVisit !== undefined && !state.quirk.ashes,
     marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
@@ -175,9 +182,9 @@ function draw() {
   drawCirculars();
   drawFault();
   const burning = drawFire();
-  $('decision').hidden = burning;
+  $('decision').hidden = burning || state.quirk.dry;
   if (!burning && !state.quirk.start) {
-    /* Sunrise and fading ink wait until the counter can talk again */
+    /* Everything that depends on time waits until the counter can talk again */
     state.quirk.start = Math.max(Date.now(), state.lunchEndsAt);
     save();
   }
@@ -215,8 +222,12 @@ function drawFields(c, quirk) {
         : unlessRobot(signature(c.signature)),
   };
   $('fields').innerHTML = Object.entries(values)
-    .map(([k, v]) => `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${v}</dd></div>`)
+    .map(
+      ([k, v]) =>
+        `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten ? '' : v}</dd></div>`,
+    )
     .join('');
+  $('fields').classList.toggle('mirrored', quirk === 'medusa');
 }
 
 function drawCirculars() {
@@ -307,6 +318,10 @@ $('window').onkeydown = (e) => {
 
 /* ---------- Quirks ---------- */
 
+const quirkNote = () => `<p role="status" class="status">${state.quirk.note}</p>`;
+const choices = (kind, labels) =>
+  `<div class="buttons">${labels.map((x, i) => `<button data-${kind}="${i}">${x}</button>`).join('')}</div>`;
+
 const QUIRK_BOXES = {
   vampire() {
     const t = texts.quirks.vampire;
@@ -336,10 +351,8 @@ const QUIRK_BOXES = {
   },
   dwarf() {
     const t = texts.quirks.dwarf;
-    const note = `<p role="status" class="status">${state.quirk.note}</p>`;
-    if (state.quirk.hasStool) return `<h2>${t.doneTitle}</h2>${note}`;
-    const stools = t.stools.map((s, i) => `<button data-stool="${i}">${s}</button>`).join('');
-    return `<h2>${t.title}</h2><p>${t.text(helper())}</p><div class="buttons">${stools}</div>${note}`;
+    if (state.quirk.hasStool) return `<h2>${t.doneTitle}</h2>${quirkNote()}`;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>${choices('stool', t.stools)}${quirkNote()}`;
   },
   alien() {
     const t = texts.quirks.alien;
@@ -353,6 +366,23 @@ const QUIRK_BOXES = {
     const t = texts.quirks.troll;
     return `<h2>${t.title}</h2><p>${t.text(helper())}</p>`;
   },
+  medusa() {
+    const t = texts.quirks.medusa;
+    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+  },
+  mermaid() {
+    const t = texts.quirks.mermaid;
+    const title = state.quirk.dry ? t.emptyTitle : `${t.title} <span id="bathtub-left"></span>`;
+    const text = state.quirk.dry ? t.emptyText : t.text;
+    return `<h2>${title}</h2><p>${text(helper())}</p>${choices('water', t.waters)}${quirkNote()}`;
+  },
+  werewolf() {
+    const t = texts.quirks.werewolf;
+    if (state.quirk.calm) return `<h2>${t.calmTitle}</h2>${quirkNote()}`;
+    if (state.quirk.eaten)
+      return `<h2>${t.eatenTitle}</h2>${quirkNote()}<p>${t.eatenText}</p><button data-do="refill">${t.refill}${price(15)}</button>`;
+    return `<h2>${t.title} <span id="werewolf-left"></span></h2><p>${t.text(helper())}</p>${choices('treat', t.treats)}`;
+  },
 };
 
 function drawQuirk(c, quirk) {
@@ -360,7 +390,18 @@ function drawQuirk(c, quirk) {
   if (quirk) $('quirk').innerHTML = QUIRK_BOXES[quirk](c);
 }
 
-/* The two quirks that depend on time */
+/* Shows how much time is left until something happens */
+function countDown(id, seconds, happen) {
+  if (seconds > 0) {
+    $(id).textContent = minutes(Math.ceil(seconds));
+    return;
+  }
+  state.quirk.note = '';
+  happen();
+  draw();
+}
+
+/* The quirks that depend on time */
 function tickQuirk() {
   if (state.case < 0 || state.end || !state.quirks || !state.quirk.start) return;
   const species = activeQuirk();
@@ -379,6 +420,14 @@ function tickQuirk() {
     record().mistakes.push({ kind: 'ashes' });
     if (!complain()) draw();
   }
+  if (species === 'mermaid' && !state.quirk.dry)
+    countDown('bathtub-left', R.BATHTUB_SECONDS - seconds, () => {
+      state.quirk.dry = true;
+    });
+  if (species === 'werewolf' && !state.quirk.calm && !state.quirk.eaten)
+    countDown('werewolf-left', R.WEREWOLF_SECONDS - seconds, () => {
+      state.quirk.eaten = true;
+    });
   if (species === 'ghost') {
     const empty = seconds >= R.GHOST_SECONDS;
     $('fading').textContent = empty ? texts.quirks.ghost.empty : texts.quirks.ghost.fading;
@@ -443,7 +492,7 @@ $('fire').onclick = (e) => {
 $('quirk').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  const { question, stool, do: action } = button.dataset;
+  const { question, stool, water, treat, do: action } = button.dataset;
   const quirk = state.quirk;
   if (question) {
     quirk.asked.push(question);
@@ -459,6 +508,29 @@ $('quirk').onclick = (e) => {
     }
     quirk.note = quirk.hasStool ? t.fits(name) : t.wobbles(name) + (state.minutes ? t.lost : '');
   }
+  if (water) {
+    const t = texts.quirks.mermaid;
+    const name = t.waters[water];
+    if (Number(water) === shift.quirks.waters[shift.quirks.float]) {
+      quirk.dry = false;
+      quirk.start = Date.now();
+      quirk.note = t.fits(name);
+    } else {
+      lose(10);
+      record().mistakes.push({ kind: 'water', water });
+      quirk.note = t.wrong(name) + (state.minutes ? t.lost : '');
+    }
+  }
+  if (treat) {
+    const t = texts.quirks.werewolf;
+    const name = t.treats[treat];
+    quirk.calm = Number(treat) === shift.quirks.treats[shift.moon];
+    quirk.note = quirk.calm ? t.fits(name) : t.wrong(name);
+    if (!quirk.calm) {
+      quirk.eaten = true;
+      record().mistakes.push({ kind: 'treat', treat });
+    }
+  }
   if (action === 'restart') {
     lose(15);
     quirk.questionsLeft = R.ROBOT_QUESTIONS;
@@ -466,6 +538,7 @@ $('quirk').onclick = (e) => {
   if (action === 'refill') {
     lose(15);
     quirk.start = Date.now();
+    quirk.eaten = false;
   }
   draw();
 };
@@ -523,6 +596,8 @@ const MISTAKES = {
   answer: ({ answer }, c) => texts.end.mistakes.answer(answerText(answer, c)),
   grips: () => texts.end.mistakes.grips,
   stool: ({ stool }) => texts.end.mistakes.stool(texts.quirks.dwarf.stools[stool]),
+  water: ({ water }) => texts.end.mistakes.water(texts.quirks.mermaid.waters[water]),
+  treat: ({ treat }) => texts.end.mistakes.treat(texts.quirks.werewolf.treats[treat]),
   ashes: () => texts.end.mistakes.ashes,
 };
 

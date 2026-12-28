@@ -94,7 +94,15 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   );
   const words = languages.map((k) => {
     const { stamps, papers, grips, quirks } = LANGUAGES[k];
-    return { stamps, papers, grips, curses: quirks.witch.words, stools: quirks.dwarf.stools };
+    return {
+      stamps,
+      papers,
+      grips,
+      curses: quirks.witch.words,
+      stools: quirks.dwarf.stools,
+      waters: quirks.mermaid.waters,
+      treats: quirks.werewolf.treats,
+    };
   });
   const stamps = R.REQUESTS.map((r) => r.versions.map((lines) => lines.map(([, stamp]) => stamp)));
   const { FEES, CIRCULARS } = R;
@@ -102,7 +110,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    '5505b6977c6a',
+    'ab76a7f4eb24',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.js by one and put the new fingerprint here in tests/check.js.',
   );
 }
@@ -133,6 +141,10 @@ for (const k of languages) {
   assert.equal(t.grips.length, R.GRIPS);
   assert.equal(t.counter.grumbles.length, R.GRUMBLES);
   assert.equal(t.quirks.dwarf.stools.length, R.STOOLS);
+  assert.equal(t.quirks.mermaid.waters.length, R.WATERS);
+  assert.equal(t.quirks.werewolf.treats.length, R.TREATS);
+  assert.deepEqual(Object.keys(t.archive.quirks.floats), R.FLOATS);
+  assert.deepEqual(Object.keys(t.archive.quirks.moons), R.MOONS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.start.levels), levels);
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
@@ -310,6 +322,8 @@ const faultHits = Object.fromEntries(
   levels.map((k) => [k, Object.fromEntries(R.LEVELS[k].faults.map((id) => [id, new Set()]))]),
 );
 const dayHits = new Set();
+const moonHits = new Set();
+const floatHits = new Set();
 let returns = 0;
 /* For each circular the shifts it comes in, and the cases whose result it changes */
 const circularHits = R.CIRCULARS.map(() => ({ shifts: 0, cases: 0 }));
@@ -331,6 +345,11 @@ for (let n = 0; n < SHIFTS; n++) {
   assert.equal(new Set(shift.quirks.digits).size, 10);
   assert.equal(new Set(shift.cases.map((c) => c.day)).size, 1);
   dayHits.add(shift.cases[0].day);
+  moonHits.add(shift.moon);
+  floatHits.add(shift.quirks.float);
+  /* Every kind of water belongs to one float, and each treat is right in at least one phase of the moon */
+  assert.equal(new Set(R.FLOATS.map((k) => shift.quirks.waters[k])).size, R.WATERS);
+  assert.equal(new Set(R.MOONS.map((k) => shift.quirks.treats[k])).size, R.TREATS);
   assert.equal(shift.circulars[0].from, players === 4 ? 0 : 1);
   const [first, second] = shift.circulars.map((x) => R.CIRCULARS[x.id].changes);
   assert.notEqual(first, 'previous', `${code}: there is no circular to cancel`);
@@ -449,6 +468,8 @@ R.CIRCULARS.forEach(({ id }, i) => {
   assert.ok(circularHits[i].cases, `circular ${id} never changes anything`);
 });
 assert.equal(dayHits.size, R.DAYS.length);
+assert.equal(moonHits.size, R.MOONS.length);
+assert.equal(floatHits.size, R.FLOATS.length);
 assert.ok(returns > SHIFTS / 2, `only ${returns} of ${SHIFTS} shifts have somebody who comes back`);
 assert.equal(Object.keys(tellHits).length, Object.values(R.DISGUISES).flat().length);
 for (const [k, counts] of Object.entries(results))
