@@ -49,7 +49,7 @@ for (const language of Object.keys(LANGUAGES)) {
         ).toContainText(t.mottos[shift.motto].rule);
 
         for (let i = 0; i < shift.cases.length; i++) {
-          const c = motto.applicant?.(shift.cases[i]) ?? shift.cases[i];
+          const c = shift.cases[i];
           await expect(page.locator('#motto')).toContainText(t.mottos[shift.motto].title);
           await expect(page.locator('#case-number')).toHaveText(
             t.bar.caseOf(i + 1, shift.cases.length),
@@ -69,19 +69,10 @@ for (const language of Object.keys(LANGUAGES)) {
           }
           await expectToFit(page);
 
-          /* Work it out like a player: from the visible tables and the rule list */
-          const [, inFile] = files.find((f) => f[0] === c.name);
-          const warnings = Number(inFile) * (shift.motto === 'inspection' ? 2 : 1);
-          let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
-          if (c.age >= 100) fee = Math.max(0, fee - 1);
-          if (warnings >= 2) fee = Math.min(3, fee + 1);
-          let result = {
-            stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(c))[1],
-            fee,
-            paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
-          };
-          if (motto.result) result = motto.result(result, c, shift);
+          /* Open the circulars first, because some of them change what the rules get to see */
+          let circulars = [];
           for (const x of shift.circulars.filter((x) => i >= x.from)) {
+            const rule = R.CIRCULARS[x.id];
             await expect(page.locator('#circulars')).toContainText(x.password);
             await expect(page.locator('#circulars')).toContainText(
               t.desks[helperDesk(players)].the,
@@ -89,11 +80,25 @@ for (const language of Object.keys(LANGUAGES)) {
             await openTab(helper, 'circulars');
             await helper.locator('#password').fill(x.password.toLowerCase());
             await helper.locator('#password-form button').click();
-            await expect(helper.locator('#folder')).toContainText(
-              t.circulars[R.CIRCULARS[x.id].id],
-            );
-            result = R.CIRCULARS[x.id].apply(result);
+            await expect(helper.locator('#folder')).toContainText(t.circulars[rule.id]);
+            circulars = rule.changes === 'previous' ? [] : [...circulars, rule];
           }
+
+          /* Work it out like a player: from the visible tables and the rule list */
+          const [, warnings] = files.find((f) => f[0] === c.name);
+          let seen = { ...c, warnings: Number(warnings) };
+          if (motto.applicant) seen = motto.applicant(seen);
+          for (const x of circulars) if (x.changes === 'case') seen = x.apply(seen);
+          let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
+          if (c.age >= 100) fee = Math.max(0, fee - 1);
+          if (seen.warnings >= 2) fee = Math.min(3, fee + 1);
+          let result = {
+            stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(seen))[1],
+            fee,
+            paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
+          };
+          if (motto.result) result = motto.result(result, seen, shift);
+          for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, seen);
           expect(result).toEqual(solve(shift, i));
           await stamp(page, result);
         }

@@ -140,7 +140,7 @@ export default {
               'Hang on … Approved and Rejected have been swapped. So it’s Rejected after all.',
             ],
           ],
-          note: 'A circular changes the finished result. It applies from now on until the end, to all the cases that follow as well.',
+          note: 'A circular usually changes the finished result. It applies from now on until the end, to all the cases that follow as well.',
         },
         curse: {
           title: 'And which stamp is that now?',
@@ -185,7 +185,7 @@ export default {
       motto:
         'A theme such as full moon or inspection brings one special rule for all cases of the shift. The counter sees which one it is today, the archive knows what it means. There is none in the internship.',
       circulars:
-        'Two in every shift. The counter only gets a password, which the archive uses to open the text. Both apply until the end.',
+        'Two in every shift. The counter only gets a password, which the archive uses to open the text. As a rule, both apply until the end.',
     },
     tips: {
       title: 'For your first round',
@@ -258,7 +258,7 @@ export default {
     },
     circulars: [
       (who) => `A circular has arrived. Only ${who.the} can open it.`,
-      (who) => `Two circulars apply. Only ${who.the} can open them.`,
+      (who) => `There are two circulars. Only ${who.the} can open them.`,
     ],
     password: 'Password',
   },
@@ -511,7 +511,7 @@ export default {
       password: 'Password',
       open: 'Open',
       unknown: 'Unknown password. Check the spelling, and that you both have the same shift code.',
-      both: 'Both apply. Apply them to the result from top to bottom.',
+      both: 'Go through them from top to bottom.',
     },
     quirks: {
       text: 'Nearly every being causes trouble in its own way. Here is how you can help the counter.',
@@ -649,7 +649,7 @@ export default {
     },
     anniversary: {
       title: '100 years of the Ministry',
-      rule: 'Anyone aged 100 or older pays one more step less at the end, 0 stays 0.',
+      rule: 'To celebrate, everyone under 100 also pays one step less at the end, 0 stays 0.',
     },
   },
   circulars: {
@@ -659,6 +659,20 @@ export default {
     noPink: 'We are out of pink paper. Where the result is pink, use blue.',
     no404: 'Room 404 could not be found. Anyone who would have to go there is rejected.',
     noYellow: 'Yellow paper is now for management only. Where the result is yellow, use pink.',
+    secondSignature:
+      'Approvals need a second signature, and you get that in Room 404. Where the result is Approved, stamp Room 404.',
+    plantsWelcome: 'Potted plants improve the air. Anyone who has brought one is always approved.',
+    sale: 'Everything must go! Every fee goes down one step, 0 stays 0.',
+    rejectionFee: 'Rejecting is hard work. Anyone who is rejected pays one step more, 40 stays 40.',
+    chickenFee:
+      'Chickens now count as an accompanying person. Anyone who has brought one pays one step more, 40 stays 40.',
+    blueWashed: 'The blue paper was washed too hot. Where the result is blue, use pink.',
+    approvedYellow: 'Good news should shine. Anyone who is approved always gets yellow paper.',
+    hatsOff:
+      'Hats, helmets and flower crowns count as taken off inside the building. Whoever looks up the rules pretends that nobody has anything on their head. Only the dwarf’s stool still depends on it.',
+    warningsExpired:
+      'All warnings have expired. For the rules and the fee, every file counts as if it said 0 warnings.',
+    joke: 'The previous circular was a joke by the post room. It no longer applies from now on.',
   },
   requests: {
     coffinParking: {

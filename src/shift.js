@@ -6,7 +6,7 @@ import * as R from './rules.js';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 3;
+export const SHIFT_VERSION = 4;
 
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
@@ -112,11 +112,15 @@ export function makeShift(code) {
   const byKey = (keys, values) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
   const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 1, 2, 2, 2, 3, below(4)]));
   const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
-  const circularIds = shuffle([...R.CIRCULARS.keys()]).slice(0, 2);
+  /* Two that change different things. The one that cancels the previous one cannot come first. */
+  const circularIds = shuffle([...R.CIRCULARS.keys()]);
+  const changes = (id) => R.CIRCULARS[id].changes;
+  const first = circularIds.find((id) => changes(id) !== 'previous');
+  const second = circularIds.find((id) => changes(id) !== changes(first));
   const words = shuffle(passwords);
   /* With four players the first one comes right away, otherwise the caretaker has nothing to do */
   const from = players === 4 ? [0, 3] : [1, 3];
-  const circulars = circularIds.map((id, i) => ({ id, password: words[i], from: from[i] }));
+  const circulars = [first, second].map((id, i) => ({ id, password: words[i], from: from[i] }));
 
   const fax = {};
   for (const lamp of R.LAMPS)
@@ -177,8 +181,9 @@ export function makeShift(code) {
   const shapeshifter = indexOf('shapeshifter');
   if (shapeshifter >= 0) {
     /* Whoever falls for the disguise has to get the wrong fee. If both would pay the same in the end,
-       the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works. */
-    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as)]) {
+       the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works.
+       At full moon the disguise is free, so there it can also take the fee of whoever it pretends to be. */
+    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as), as]) {
       shift.fees = { ...fees, [other]: fees.shapeshifter, shapeshifter: fees[other] };
       if (solve(shift, shapeshifter).fee !== solve(fallFor(shift), shapeshifter).fee) break;
     }
@@ -207,18 +212,32 @@ export const fallFor = (shift) => ({
   ),
 });
 
+/* The circulars that apply to a case, in the order in which they arrived */
+function circularsFor(shift, i) {
+  const rules = [];
+  for (const x of shift.circulars) {
+    if (i < x.from) continue;
+    const rule = R.CIRCULARS[x.id];
+    if (rule.changes === 'previous') rules.pop();
+    else rules.push(rule);
+  }
+  return rules;
+}
+
 export function solve(shift, i) {
   const motto = R.MOTTOS[shift.motto];
-  const c = motto?.applicant?.(shift.cases[i]) ?? shift.cases[i];
+  const circulars = circularsFor(shift, i);
+  let c = motto?.applicant?.(shift.cases[i]) ?? shift.cases[i];
+  for (const x of circulars) if (x.changes === 'case') c = x.apply(c);
   let fee = shift.fees[c.species];
-  if (c.age >= 100) fee = Math.max(0, fee - 1);
-  if (c.warnings >= 2) fee = Math.min(R.FEES.length - 1, fee + 1);
+  if (c.age >= 100) fee = R.stepDown(fee);
+  if (c.warnings >= 2) fee = R.stepUp(fee);
   let result = {
     stamp: R.REQUESTS[c.request].lines.find(([fits]) => fits(c))[1],
     fee,
     paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
   };
   if (motto?.result) result = motto.result(result, c, shift);
-  for (const x of shift.circulars) if (i >= x.from) result = R.CIRCULARS[x.id].apply(result);
+  for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, c);
   return result;
 }

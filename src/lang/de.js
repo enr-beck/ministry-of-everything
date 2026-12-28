@@ -140,7 +140,7 @@ export default {
             ['counter', 'Halt, hier ist noch ein Rundschreiben. Kennwort Tintenfisch.'],
             ['archive', 'Moment … Genehmigt und Abgelehnt sind vertauscht. Also doch Abgelehnt.'],
           ],
-          note: 'Ein Rundschreiben ändert das fertige Ergebnis und gilt ab jetzt bis zum Schluss, auch für alle weiteren Fälle.',
+          note: 'Ein Rundschreiben ändert meist das fertige Ergebnis und gilt ab jetzt bis zum Schluss, auch für alle weiteren Fälle.',
         },
         curse: {
           title: 'Und welcher Stempel ist das jetzt?',
@@ -189,7 +189,7 @@ export default {
       motto:
         'Ein Motto wie Vollmond oder Betriebsprüfung bringt eine Sonderregel für alle Fälle der Schicht. Der Schalter sieht, welches heute gilt, das Archiv weiß, was es bedeutet. Im Praktikum gibt es keins.',
       circulars:
-        'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. Beide gelten bis zum Schluss.',
+        'Zwei Stück pro Schicht. Der Schalter bekommt nur ein Kennwort, das Archiv öffnet damit den Text. In der Regel gelten beide bis zum Schluss.',
     },
     tips: {
       title: 'Für die erste Runde',
@@ -261,7 +261,7 @@ export default {
     },
     circulars: [
       (who) => `Ein Rundschreiben ist da. Nur ${who.the} kann es öffnen.`,
-      (who) => `Zwei Rundschreiben gelten. Nur ${who.the} kann sie öffnen.`,
+      (who) => `Es gibt zwei Rundschreiben. Nur ${who.the} kann sie öffnen.`,
     ],
     password: 'Kennwort',
   },
@@ -516,7 +516,7 @@ export default {
       password: 'Kennwort',
       open: 'Öffnen',
       unknown: 'Kennwort unbekannt. Prüft die Schreibweise und ob ihr denselben Schichtcode habt.',
-      both: 'Beide gelten. Wende sie von oben nach unten auf das Ergebnis an.',
+      both: 'Geh sie von oben nach unten durch.',
     },
     quirks: {
       text: 'Fast jedes Wesen macht auf seine Art Ärger. Hier steht, wie du dem Schalter hilfst.',
@@ -664,7 +664,7 @@ export default {
     },
     anniversary: {
       title: '100 Jahre Amt',
-      rule: 'Wer 100 Jahre oder älter ist, zahlt am Ende noch eine Stufe weniger, 0 bleibt 0.',
+      rule: 'Zur Feier zahlt auch jeder unter 100 Jahren am Ende eine Stufe weniger, 0 bleibt 0.',
     },
   },
   circulars: {
@@ -675,6 +675,23 @@ export default {
     no404: 'Zimmer 404 wurde nicht gefunden. Wer dorthin müsste, wird abgelehnt.',
     noYellow:
       'Gelbes Papier ist nur noch für die Chefetage. Wo gelb herauskommt, wird rosa genommen.',
+    secondSignature:
+      'Genehmigungen brauchen eine zweite Unterschrift, und die gibt es in Zimmer 404. Wo Genehmigt herauskommt, wird Zimmer 404 gestempelt.',
+    plantsWelcome:
+      'Topfpflanzen verbessern das Raumklima. Wer eine dabeihat, wird immer genehmigt.',
+    sale: 'Gebührenschlussverkauf! Jede Gebühr sinkt um eine Stufe, 0 bleibt 0.',
+    rejectionFee: 'Ablehnen macht Arbeit. Wer abgelehnt wird, zahlt eine Stufe mehr, 40 bleibt 40.',
+    chickenFee:
+      'Hühner gelten ab sofort als Begleitperson. Wer eins dabeihat, zahlt eine Stufe mehr, 40 bleibt 40.',
+    blueWashed:
+      'Das blaue Papier wurde zu heiß gewaschen. Wo blau herauskommt, wird rosa genommen.',
+    approvedYellow:
+      'Gute Nachrichten sollen leuchten. Wer genehmigt wird, bekommt immer gelbes Papier.',
+    hatsOff:
+      'Im Amt gelten Hüte, Helme und Kränze als abgenommen. Wer die Regeln nachschlägt, tut so, als hätte niemand etwas auf dem Kopf. Nur beim Hocker für den Zwerg zählt es weiter.',
+    warningsExpired:
+      'Alle Mahnungen sind verjährt. Bei den Regeln und bei der Gebühr zählt jede Akte, als stünden dort 0 Mahnungen.',
+    joke: 'Das vorige Rundschreiben war ein Scherz der Poststelle. Es gilt ab sofort nicht mehr.',
   },
   requests: {
     coffinParking: {
