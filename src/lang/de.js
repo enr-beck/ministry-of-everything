@@ -18,19 +18,20 @@ export default {
     levels: {
       internship: {
         name: 'Praktikum',
-        text: (cases, minutes) =>
-          `${cases} Fälle in ${minutes} Minuten, ohne Störungen. Gut für die erste Runde.`,
+        text: (cases) => `${cases} Fälle ohne Störungen. Gut für die erste Runde.`,
       },
       clerk: {
         name: 'Sachbearbeitung',
-        text: (cases, minutes) => `${cases} Fälle in ${minutes} Minuten, mit Störungen.`,
+        text: (cases) => `${cases} Fälle mit Störungen.`,
       },
       headOfOffice: {
         name: 'Amtsleitung',
-        text: (cases, minutes) => `${cases} Fälle in ${minutes} Minuten, mit noch mehr Störungen.`,
+        text: (cases) => `${cases} Fälle in weniger Zeit und mit noch mehr Störungen.`,
       },
     },
-    withClock: 'Mit Uhr',
+    time: 'Wie viel Zeit wollt ihr haben?',
+    times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
+    minutes: (n) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
@@ -70,7 +71,7 @@ export default {
       title: 'So fangt ihr an',
       steps: [
         'Alle öffnen das Spiel auf ihrem eigenen Gerät. Ihr sitzt an einem Tisch oder seid im Sprachchat. Die Bildschirme zeigt ihr euch nicht.',
-        'Eine Person besetzt den Schalter, stellt ein, wie viele ihr seid und wie schwer es wird, und liest den Schichtcode vor.',
+        'Eine Person besetzt den Schalter, stellt ein, wie viele ihr seid, wie schwer es wird und wie viel Zeit ihr habt, und liest den Schichtcode vor.',
         'Die anderen geben den Code ein. Ab drei Leuten sucht sich jeder noch einen Platz aus.',
         'Wenn alle sitzen, ruft der Schalter den Ersten herein. Erst dann läuft die Uhr.',
         'Zu jedem Fall gehören drei Angaben: Stempel, Gebühr und Papierfarbe. Die anderen finden sie heraus, der Schalter stempelt.',

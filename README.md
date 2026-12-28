@@ -14,7 +14,7 @@ This is an early prototype. It is available in English and German and starts in 
 
 Open the link on every device, no account needed.
 
-1. One person takes the counter, sets the number of players and the difficulty and reads out the six-letter shift code.
+1. One person takes the counter, sets the number of players, the difficulty and the time and reads out the six-letter shift code.
 2. The others enter the code. With three or four players, everyone then chooses a desk.
 3. For each applicant, find the right stamp, fee and paper colour. Three complaints end the shift.
 
@@ -25,6 +25,8 @@ The page [How to play](https://enr-beck.github.io/ministry-of-everything/how-to-
 | Internship | 5 | 10 minutes | none | none |
 | Clerk | 5 | 10 minutes | yes | from the second case on |
 | Head of office | 6 | 8 minutes | yes | from the second case on, two power cuts |
+
+The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -63,7 +65,7 @@ What has changed so far is in the [changelog](CHANGELOG.md), which the game also
 
 The devices are not connected. All of them compute the same shift from the code. That means all need the same version of the page.
 
-A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
+A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The time is not in it, because the clock only runs at the counter. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
 The version in the code is `SHIFT_VERSION` in `src/shift.js`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
 

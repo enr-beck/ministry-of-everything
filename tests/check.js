@@ -147,6 +147,7 @@ for (const k of languages) {
   assert.deepEqual(Object.keys(t.archive.quirks.moons), R.MOONS);
   assert.deepEqual(Object.keys(t.colours), COLOURS);
   assert.deepEqual(Object.keys(t.start.levels), levels);
+  assert.deepEqual(Object.keys(t.start.times), Object.keys(R.TIMES));
   assert.deepEqual(Object.keys(t.species), R.SPECIES);
   assert.deepEqual(Object.keys(t.quirks.troll.marks), R.TROLL_MARKS);
   assert.deepEqual(Object.keys(t.hats), R.HATS);

@@ -28,11 +28,13 @@ const freshQuirk = () => ({
   note: '',
 });
 
-export const newCounter = (code, clock, quirks) => ({
+export const newCounter = (code, time, quirks) => ({
   role: 'counter',
   code,
+  /* One of the TIMES, for the next shift */
+  time,
   /* 0 means that there is no clock */
-  minutes: clock ? R.LEVELS[readCode(code).level].minutes : 0,
+  minutes: R.minutesFor(readCode(code).level, time),
   quirks,
   case: -1,
   complaints: 0,
@@ -49,8 +51,8 @@ export const newCounter = (code, clock, quirks) => ({
 });
 
 export function openCounter(newState) {
-  /* A reload can bring a new version in the middle of a shift that began without records */
-  enter({ records: [], ...newState });
+  /* A reload can bring a new version in the middle of a shift that began without records or a choice of time */
+  enter({ records: [], time: newState.minutes ? 'normal' : 'none', ...newState });
   $('decision').reset();
   $('message').textContent = '';
   drawOptions('fee', R.FEES);
@@ -653,7 +655,7 @@ function drawEnd() {
     `<h2>${t.review}</h2>${shift.motto ? `<p>${t.motto(texts.mottos[shift.motto])}</p>` : ''}<ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
   $('again').onclick = () => {
     const { level } = readCode(state.code);
-    openCounter(newCounter(newCode(language, players(), level), !!state.minutes, state.quirks));
+    openCounter(newCounter(newCode(language, players(), level), state.time, state.quirks));
   };
   $('home').onclick = () => {
     leave();

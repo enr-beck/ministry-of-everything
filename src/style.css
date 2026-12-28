@@ -393,6 +393,9 @@ legend {
   background: var(--f, #fff);
   padding: 4px;
 }
+.opt small {
+  font-weight: 400;
+}
 .opt input {
   position: absolute;
   opacity: 0;
