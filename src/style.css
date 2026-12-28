@@ -608,6 +608,29 @@ details[open] summary {
   flex-wrap: wrap;
   gap: 10px;
 }
+.review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.review > li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.review .heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+.review ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #a3121b;
+  font-weight: 700;
+}
 
 .wait {
   display: grid;

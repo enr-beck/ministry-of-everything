@@ -88,6 +88,10 @@ for (const language of Object.keys(LANGUAGES)) {
           await stamp(page, result);
         }
         await expect(page.locator('#end')).toContainText(t.end.title.done);
+        await expect(page.locator('.review > li')).toHaveCount(shift.cases.length);
+        await expect(page.locator('.review').getByText(t.end.noMistakes)).toHaveCount(
+          shift.cases.length,
+        );
         await expectToFit(page);
       });
 
@@ -161,6 +165,69 @@ test('the head of office has more cases and less time, also in the next shift', 
   await page.locator('#next').click();
   await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
   await expect(page.locator('#clock')).toHaveText('8:00');
+});
+
+test('the review shows time, mistakes and the right answer of each case', async ({ page }) => {
+  const t = LANGUAGES.de;
+  const code = codeWith(
+    'de',
+    (c, { cases, faults }) =>
+      c.species === 'dwarf' && faults[1].id === 'fire' && cases[1].species === 'robot',
+  );
+  const shift = makeShift(code);
+  await page.clock.install();
+  await openCounter(page, { code });
+  const [first, second] = [solve(shift, 0), solve(shift, 1)];
+
+  /* The first case takes a minute, with two wrong stools and a wrong fee */
+  const stool = (shift.quirks.stools[shift.cases[0].hat] + 1) % R.STOOLS;
+  await page.locator(`[data-stool="${stool}"]`).click();
+  await page.locator(`[data-stool="${stool}"]`).click();
+  const wrongFee = (first.fee + 1) % R.FEES.length;
+  await stamp(page, { ...first, fee: wrongFee });
+  await page.clock.fastForward(60_000);
+  await page.reload();
+  await stamp(page, first);
+
+  /* The second one is still open when the time is up */
+  const { lamp, symbol } = shift.faults[1];
+  const wrongGrip = (shift.fax[`${lamp}-${symbol}`][0] + 1) % R.GRIPS;
+  await page.locator(`[data-grip="${wrongGrip}"]`).click();
+  await page.locator(`[data-grip="${wrongGrip}"]`).click();
+  await page.clock.fastForward('10:01');
+
+  const cases = page.locator('.review > li');
+  await expect(cases).toHaveCount(2);
+  await expect(cases.nth(0)).toContainText(/1:0\d Minuten/);
+  await expect(cases.nth(0)).not.toContainText(t.end.open);
+  await expect(cases.nth(0).locator('li')).toHaveText([
+    `${t.end.mistakes.stool(t.quirks.dwarf.stools[stool])} (2×)`,
+    t.end.mistakes.answer(t.end.fee(R.FEES[wrongFee])),
+  ]);
+  await expect(cases.nth(1)).toContainText(t.end.open);
+  await expect(cases.nth(1)).toContainText(t.fax.title);
+  await expect(cases.nth(1)).toContainText(
+    `${t.stamps[second.stamp]}, ${t.end.fee(R.FEES[second.fee])}, ${t.papers[second.paper]}`,
+  );
+  await expect(cases.nth(1).locator('li')).toHaveText([t.end.mistakes.grips]);
+  await expectToFit(page);
+  await page.reload();
+  await expect(cases).toHaveCount(2);
+});
+
+test('a shift that began in a version without records can go on', async ({ page }) => {
+  const code = await openCounter(page, { quirks: false });
+  await page.evaluate(() => {
+    const { records, ...old } = JSON.parse(sessionStorage.getItem('ministry-of-everything'));
+    sessionStorage.setItem(
+      'ministry-of-everything',
+      JSON.stringify({ ...old, case: 1, firesOut: [1] }),
+    );
+  });
+  await page.reload();
+  const right = solve(makeShift(code), 1);
+  for (let i = 0; i < 3; i++) await stamp(page, { ...right, stamp: (right.stamp + 1) % 3 });
+  await expect(page.locator('.review > li')).toHaveCount(1);
 });
 
 test('the clock ends the shift', async ({ page }) => {

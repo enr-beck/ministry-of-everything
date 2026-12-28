@@ -167,7 +167,11 @@ test('falling for the shapeshifter leads to a complaint', async ({ page }) => {
   await expect(page.locator('#quirk')).toContainText(t.quirks.witch.title);
   const shift = makeShift(code);
   for (let i = 0; i < 3; i++) await stamp(page, solve(fallFor(shift), 0));
-  await expect(page.locator('#end')).toContainText(t.end.shapeshifter);
+  await expect(page.locator('#end')).toContainText(t.end.shapeshifter(t.species.witch[0]));
+  /* The fee was wrong, the stamp was right and is shown with its cursed word */
+  const word = t.quirks.witch.words[shift.quirks.curse[solve(shift, 0).stamp]];
+  await expect(page.locator('.review b').last()).toContainText(word);
+  await expect(page.locator('.review ul')).toContainText('(3×)');
 });
 
 test('without quirks the troll agrees with itself', async ({ page }) => {

@@ -38,11 +38,14 @@ export const newCounter = (code, clock, quirks) => ({
   fireNote: '',
   lunchEndsAt: 0,
   quirk: freshQuirk(),
+  /* For each case so far: when it began, how long it took and what went wrong */
+  records: [],
   end: null,
 });
 
 export function openCounter(newState) {
-  enter(newState);
+  /* A reload can bring a new version in the middle of a shift that began without records */
+  enter({ records: [], ...newState });
   $('decision').reset();
   $('message').textContent = '';
   drawOptions('fee', R.FEES);
@@ -75,11 +78,12 @@ const players = () => readCode(state.code).players;
 const helper = () => texts.desks[helperDesk(players())];
 const currentCase = () => shift.cases[state.case];
 const currentFault = () => shift.faults[state.case]?.id;
-const inDisguise = () => state.quirks && currentCase().species === 'shapeshifter';
+const inDisguise = (c = currentCase()) => state.quirks && c.species === 'shapeshifter';
 /* What the counter gets to see. The shapeshifter even copies the quirk of whoever it pretends to be. */
-const apparentSpecies = () => (inDisguise() ? shift.quirks.disguise.as : currentCase().species);
+const apparentSpecies = (c = currentCase()) =>
+  inDisguise(c) ? shift.quirks.disguise.as : c.species;
 /* The species if it is up to its tricks in this shift */
-const activeQuirk = () => (state.quirks ? apparentSpecies() : '');
+const activeQuirk = (c = currentCase()) => (state.quirks ? apparentSpecies(c) : '');
 
 function tickClock() {
   if (!state.minutes) {
@@ -124,6 +128,7 @@ function drawStamps(cursed) {
 }
 
 function draw() {
+  if (state.case >= 0 && !state.end) record();
   save();
   $('counter-code').textContent = $('big-code').textContent = state.code;
   $('complaints').textContent = texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS);
@@ -368,6 +373,7 @@ function tickQuirk() {
       return;
     }
     state.quirk.ashes = true;
+    record().mistakes.push({ kind: 'ashes' });
     if (!complain()) draw();
   }
   if (species === 'ghost') {
@@ -383,6 +389,13 @@ function tickQuirk() {
 
 /* ---------- Actions ---------- */
 
+/* The record of the current case, which begins when the case is first drawn */
+const record = () => (state.records[state.case] ??= { startedAt: Date.now(), mistakes: [] });
+
+function stopRecord() {
+  record().seconds = Math.round((Date.now() - record().startedAt) / 1000);
+}
+
 /* Returns true if that was one complaint too many */
 function complain() {
   state.complaints++;
@@ -392,6 +405,7 @@ function complain() {
 }
 
 function finish(how) {
+  stopRecord();
   state.end = { how, seconds: Math.round((Date.now() - state.startedAt) / 1000) };
   draw();
   scrollTo(0, 0);
@@ -415,6 +429,7 @@ $('fire').onclick = (e) => {
       state.fireNote = '';
     } else {
       lose(15);
+      record().mistakes.push({ kind: 'grips' });
       state.fireNote = state.minutes ? texts.fax.worseTimed : texts.fax.worse;
     }
     state.grips = [];
@@ -435,7 +450,10 @@ $('quirk').onclick = (e) => {
     const t = texts.quirks.dwarf;
     const name = t.stools[stool];
     quirk.hasStool = Number(stool) === shift.quirks.stools[currentCase().hat];
-    if (!quirk.hasStool) lose(10);
+    if (!quirk.hasStool) {
+      lose(10);
+      record().mistakes.push({ kind: 'stool', stool });
+    }
     quirk.note = quirk.hasStool ? t.fits(name) : t.wobbles(name) + (state.minutes ? t.lost : '');
   }
   if (action === 'restart') {
@@ -460,11 +478,13 @@ $('decision').onsubmit = (e) => {
     return;
   }
   const right = solve(shift, state.case);
-  const wrong = parts.filter((k) => Number(chosen.get(k)) !== right[k]).length;
-  if (wrong) {
+  const wrong = parts.filter((k) => Number(chosen.get(k)) !== right[k]);
+  if (wrong.length) {
+    const answer = Object.fromEntries(wrong.map((k) => [k, Number(chosen.get(k))]));
+    record().mistakes.push({ kind: 'answer', answer });
     if (complain()) return;
     draw();
-    $('message').textContent = t.wrong[wrong];
+    $('message').textContent = t.wrong[wrong.length];
     return;
   }
   const done = texts.requests[R.REQUESTS[currentCase().request].id].title;
@@ -473,6 +493,7 @@ $('decision').onsubmit = (e) => {
     finish('done');
     return;
   }
+  stopRecord();
   state.case++;
   state.quirk = freshQuirk();
   draw();
@@ -482,20 +503,66 @@ $('decision').onsubmit = (e) => {
 
 /* ---------- End of the shift ---------- */
 
+/* A whole answer or only its wrong parts, in words. A cursed stamp also gets the word that was on it. */
+function answerText({ stamp, fee, paper }, c) {
+  const curse =
+    activeQuirk(c) === 'witch' ? ` (${texts.quirks.witch.words[shift.quirks.curse[stamp]]})` : '';
+  return [
+    stamp !== undefined && texts.stamps[stamp] + curse,
+    fee !== undefined && texts.end.fee(R.FEES[fee]),
+    paper !== undefined && texts.papers[paper],
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+const MISTAKES = {
+  answer: ({ answer }, c) => texts.end.mistakes.answer(answerText(answer, c)),
+  grips: () => texts.end.mistakes.grips,
+  stool: ({ stool }) => texts.end.mistakes.stool(texts.quirks.dwarf.stools[stool]),
+  ashes: () => texts.end.mistakes.ashes,
+};
+
+/* The same mistake several times is one line with a number */
+function mistakeList(mistakes, c) {
+  const counts = new Map();
+  for (const mistake of mistakes) {
+    const text = MISTAKES[mistake.kind](mistake, c);
+    counts.set(text, (counts.get(text) ?? 0) + 1);
+  }
+  const lines = [...counts].map(([text, n]) => `<li>${text}${n > 1 ? ` (${n}×)` : ''}</li>`);
+  return lines.length ? `<ul>${lines.join('')}</ul>` : `<p>${texts.end.noMistakes}</p>`;
+}
+
+function reviewCase(entry, i) {
+  /* Missing if the shift began in a version without records */
+  if (!entry) return '';
+  const t = texts.end;
+  const c = shift.cases[i];
+  const open = state.end.how !== 'done' && i === state.case;
+  const fault = { fire: texts.fax, ...texts.faults }[shift.faults[i]?.id];
+  const notes = [
+    t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title),
+    inDisguise(c) && t.shapeshifter(texts.species[shift.quirks.disguise.as][0]),
+    fault && t.fault(fault.title),
+  ];
+  return (
+    `<li><div class="heading"><h3>${t.case(i + 1, texts.species[c.species][0])}</h3>` +
+    `<span>${t.took(minutes(entry.seconds))}${open ? `, ${t.open}` : ''}</span></div>` +
+    `<p>${notes.filter(Boolean).join(' ')}</p>` +
+    `<p>${t.correct(answerText(solve(shift, i), c))}</p>${mistakeList(entry.mistakes, c)}</li>`
+  );
+}
+
 function drawEnd() {
   const t = texts.end;
   const { how, seconds } = state.end;
-  const c = currentCase();
-  const right = solve(shift, state.case);
-  const solution =
-    how === 'done'
-      ? ''
-      : `<p>${t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title)} ${t.correct(texts.stamps[right.stamp], R.FEES[right.fee], texts.papers[right.paper])}${inDisguise() ? ' ' + t.shapeshifter : ''}</p>`;
   $('end').innerHTML =
     `<div class="verdict">${t.stamp[how]}</div><h2>${t.title[how]}</h2>` +
     `<p>${how === 'done' ? '' : t.solved(state.case, shift.cases.length) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
-    `${solution}<p>${t.swap}</p>` +
-    `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>`;
+    `<p>${t.swap}</p>` +
+    `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>` +
+    `<h2>${t.review}</h2><ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
   $('again').onclick = () => {
     const { level } = readCode(state.code);
     openCounter(newCounter(newCode(language, players(), level), !!state.minutes, state.quirks));
