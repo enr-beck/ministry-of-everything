@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.15] - 2026-12-28 22:22 UTC - New faces at the counter
+
+### Added
+
+- 42 more applicants, two for almost every letter, each with three files that sound alike. With 48 instead of 6, you will not meet the same people in almost every shift. ([#15](https://github.com/enr-beck/ministry-of-everything/pull/15))
+
+### Changed
+
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#15](https://github.com/enr-beck/ministry-of-everything/pull/15))
+
 ## [0.1.14] - 2026-12-28 21:50 UTC - What’s new?
 
 ### Added
