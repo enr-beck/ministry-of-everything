@@ -140,7 +140,7 @@ export default {
               'Hang on … Approved and Rejected have been swapped. So it’s Rejected after all.',
             ],
           ],
-          note: 'A circular changes the finished result. It applies from now on until the end, to all the cases that follow as well.',
+          note: 'A circular usually changes the finished result. It applies from now on until the end, to all the cases that follow as well.',
         },
         curse: {
           title: 'And which stamp is that now?',
@@ -183,7 +183,7 @@ export default {
       lunchBreak:
         'Once in every shift. For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
       circulars:
-        'Two in every shift. The counter only gets a password, which the archive uses to open the text. Both apply until the end.',
+        'Two in every shift. The counter only gets a password, which the archive uses to open the text. As a rule, both apply until the end.',
       regulars: {
         title: 'Regulars',
         text: 'Whoever was rejected sometimes turns up again later in the same shift, with the same request and offended. That comes with one more warning than it says in the file. The item and the queue number are new, so work it out again.',
@@ -255,7 +255,7 @@ export default {
     right: (request) => `Stamped correctly: ${request}.`,
     circulars: [
       (who) => `A circular has arrived. Only ${who.the} can open it.`,
-      (who) => `Two circulars apply. Only ${who.the} can open them.`,
+      (who) => `There are two circulars. Only ${who.the} can open them.`,
     ],
     password: 'Password',
     /* What somebody says first who was rejected earlier in the shift */
@@ -508,7 +508,7 @@ export default {
       password: 'Password',
       open: 'Open',
       unknown: 'Unknown password. Check the spelling, and that you both have the same shift code.',
-      both: 'Both apply. Apply them to the result from top to bottom.',
+      both: 'Go through them from top to bottom.',
     },
     quirks: {
       text: 'Nearly every being causes trouble in its own way. Here is how you can help the counter.',
@@ -634,6 +634,20 @@ export default {
     noPink: 'We are out of pink paper. Where the result is pink, use blue.',
     no404: 'Room 404 could not be found. Anyone who would have to go there is rejected.',
     noYellow: 'Yellow paper is now for management only. Where the result is yellow, use pink.',
+    secondSignature:
+      'Approvals need a second signature, and you get that in Room 404. Where the result is Approved, stamp Room 404.',
+    plantsWelcome: 'Potted plants improve the air. Anyone who has brought one is always approved.',
+    sale: 'Everything must go! Every fee goes down one step, 0 stays 0.',
+    rejectionFee: 'Rejecting is hard work. Anyone who is rejected pays one step more, 40 stays 40.',
+    chickenFee:
+      'Chickens now count as an accompanying person. Anyone who has brought one pays one step more, 40 stays 40.',
+    blueWashed: 'The blue paper was washed too hot. Where the result is blue, use pink.',
+    approvedYellow: 'Good news should shine. Anyone who is approved always gets yellow paper.',
+    hatsOff:
+      'Hats, helmets and flower crowns count as taken off inside the building. Whoever looks up the rules pretends that nobody has anything on their head. Only the dwarf’s stool still depends on it.',
+    warningsExpired:
+      'All warnings have expired. For the rules and the fee, every file counts as if it said 0 warnings.',
+    joke: 'The previous circular was a joke by the post room. It no longer applies from now on.',
   },
   requests: {
     coffinParking: {
