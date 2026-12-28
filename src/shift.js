@@ -208,7 +208,8 @@ function bringBack(shift, { below, pick, shuffle }) {
       ...c,
       item: pick(R.ITEMS.filter((x) => x !== c.item)),
       number: 100 + below(900),
-      story: (c.story + 1 + below(2)) % 3,
+      /* Another story than the first time, see src/stories.js */
+      story: c.story ? 0 : 1,
       grumble: below(R.GRUMBLES),
       firstVisit: first,
     };
