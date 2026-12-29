@@ -5,6 +5,27 @@ import { type LanguageId, LANGUAGES } from '../../src/lang/index.ts';
 import { makeShift, solve } from '../../src/shift.ts';
 import { codeWith, expectToFit, openCounter, stamp } from './helpers.ts';
 
+/* The real server only allows some kinds of pictures, which the server for the tests does not know */
+const POLICY = /Content-Security-Policy "([^"]+)"/.exec(
+  readFileSync(new URL('../../deploy/setup.sh', import.meta.url), 'utf8'),
+)![1]!;
+/* Its copy of the page would come without the policy */
+test.use({ serviceWorkers: 'block' });
+test.beforeEach(({ page }) =>
+  page.route('./', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'content-security-policy': POLICY },
+    });
+  }),
+);
+/* A blocked picture has no size */
+const expectPicture = (page: Page) =>
+  expect
+    .poll(() => picture(page).evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(1080);
+
 const picture = (page: Page) => page.locator('#certificate');
 
 /* Three complaints in the first case, which is the worst grade */
@@ -45,6 +66,7 @@ for (const language of Object.keys(LANGUAGES) as LanguageId[])
     const alt = t.alt(mark, name, titles[titleOf(code)]!, sentence, t.remarks.none);
     await expect(picture(page)).toHaveAttribute('alt', alt);
     await expect(page.locator('#share')).toHaveText(t.save);
+    await expectPicture(page);
     await expectToFit(page);
 
     const [download] = await Promise.all([
@@ -90,6 +112,7 @@ test('without a network there is a certificate too, and none in the next shift',
   await page.context().setOffline(true);
   await fail(page, code);
   await expect(page.locator('#share')).toBeVisible();
+  await expectPicture(page);
   await page.locator('#again').click();
   await expect(page.locator('#end')).toBeHidden();
 });

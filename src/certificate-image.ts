@@ -178,9 +178,11 @@ export async function drawCertificate(content: Certificate) {
   fit(pen, address, 400, 26, width);
   pen.fillText(address.replace(/\/$/, ''), WIDTH / 2, 1276);
 
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), 'image/png'),
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((x) => (x ? resolve(x) : reject(new Error('no picture'))), 'image/png'),
   );
+  /* The server allows pictures from data:, but not from blob: (deploy/setup.sh) */
+  return { blob, url: canvas.toDataURL('image/png') };
 }
 
 export const canShare = (file: File) => !!navigator.canShare?.({ files: [file] });

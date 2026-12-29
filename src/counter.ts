@@ -694,9 +694,6 @@ function reviewCase(entry: CaseRecord | null | undefined, i: number) {
   );
 }
 
-/* The address of the last picture, until the next one replaces it */
-let pictureUrl = '';
-
 async function drawCertificateBox() {
   const t = texts.certificate;
   const end = state.end!;
@@ -736,14 +733,13 @@ async function drawCertificateBox() {
   const picture = $<HTMLImageElement>('certificate');
   const button = $<HTMLButtonElement>('share');
   picture.alt = t.alt(grade.mark, grade.name, title, grade.sentence, remark);
-  const file = new File([await drawCertificate(content)], t.file, { type: 'image/png' });
+  const { blob, url } = await drawCertificate(content);
+  const file = new File([blob], t.file, { type: 'image/png' });
   /* The next shift may already have begun */
   if (!picture.isConnected) return;
-  URL.revokeObjectURL(pictureUrl);
-  pictureUrl = URL.createObjectURL(file);
-  picture.src = pictureUrl;
+  picture.src = url;
   button.textContent = canShare(file) ? t.share : t.save;
-  button.onclick = () => shareOrSave(file, picture.src);
+  button.onclick = () => shareOrSave(file, url);
   button.hidden = false;
 }
 
