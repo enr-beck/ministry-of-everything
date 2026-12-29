@@ -106,6 +106,8 @@ async function pageOf(language: LanguageId) {
     await openCounter(page, { code: witch, quirks: false, time: 'none', level: 'internship' });
     const shift = makeShift(witch);
     for (let i = 0; i < shift.cases.length; i++) await stamp(page, solve(shift, i));
+    /* The button appears once the picture is drawn */
+    await page.locator('#share').waitFor();
     const picture = page.locator('#certificate');
     await picture.evaluate((image: HTMLImageElement) => image.decode());
     await ready(page);
