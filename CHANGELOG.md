@@ -6,7 +6,7 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- If the devices are connected, faults now also hit single desks: a jammed drawer in the archive, a torn table of fees at the cashier and, with four players, a jammed locker at the caretaker. Another desk always has what is missing, so help each other. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+- If the devices are connected, faults now also hit single desks: a jammed drawer in the archive, a torn table of fees at the cashier and, with four players, a jammed locker at the caretaker. Another desk always has what is missing, so help each other. ([#36](https://github.com/enr-beck/ministry-of-everything/pull/36))
 
 ## [0.1.31] - 2026-12-29 18:29 UTC - Connected devices
 
