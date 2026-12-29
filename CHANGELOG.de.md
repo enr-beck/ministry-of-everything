@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.26] - 2026-12-29 16:35 UTC - Das Amt zieht um
+
+### Neu
+
+- Impressum und Datenschutz sind unten auf dem Startbildschirm und in der Spielanleitung verlinkt.
+
+### Geändert
+
+- Das Spiel zieht um nach ministry-of-everything.softcapgames.com. Die alte Adresse bringt dich dorthin, samt Sprache und Farben.
+
 ## [0.1.25] - 2026-12-29 00:29 UTC - Neue Mütze im Intro
 
 ### Geändert

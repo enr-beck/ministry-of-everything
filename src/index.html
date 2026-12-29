@@ -10,13 +10,8 @@
     />
     <meta name="version" content="" />
     <meta name="theme-color" content="#2f3f38" />
-    <!-- Before anything is drawn, see src/colours.ts -->
-    <script>
-      try {
-        const colours = localStorage.getItem('ministry-of-everything-colours');
-        if (colours) document.documentElement.dataset.colours = colours;
-      } catch {}
-    </script>
+    <!-- Before anything is drawn: the colours, and settings from the old address -->
+    <script vite-ignore src="./settings.js"></script>
     <!-- src/i18n.ts switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -108,6 +103,10 @@
           </form>
         </div>
         <p id="version"></p>
+        <p class="legal">
+          <a data-legal="imprint" target="_blank" rel="noopener"></a>
+          <a data-legal="privacy" target="_blank" rel="noopener"></a>
+        </p>
       </main>
     </section>
 

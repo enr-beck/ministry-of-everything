@@ -47,6 +47,12 @@ const en: Texts = {
     newerCode:
       'The counter has a newer version than this device, so the cases would not match. Reload here, then enter the code again.',
   },
+  legal: { imprint: 'Imprint', privacy: 'Privacy' },
+  move: {
+    title: 'The Ministry has moved',
+    text: 'The game now has an address of its own. This app still belongs to the old one. Open the new one in your browser, install the game there once more and then remove this app.',
+    iphone: 'On iPhone and iPad, do that in Safari with “Share” and “Add to Home Screen”.',
+  },
   update: {
     now: 'There is a new version. Everyone needs the same one, otherwise the cases don’t match.',
     later: 'There is a new version. Finish this shift first, then everyone reloads.',
