@@ -2,11 +2,21 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.26] - 2026-12-29 04:03 UTC - Service certificate
+## [0.1.27] - 2026-12-29 16:47 UTC - Service certificate
 
 ### Added
 
 - After every shift, the counter now gets a service certificate with a grade, a title for the team and a special remark. You can share it as a picture or save it. ([#27](https://github.com/enr-beck/ministry-of-everything/pull/27))
+
+## [0.1.26] - 2026-12-29 16:35 UTC - The Ministry is moving
+
+### Added
+
+- The imprint and the privacy notice are linked at the bottom of the start screen and of “How to play”. ([#30](https://github.com/enr-beck/ministry-of-everything/pull/30))
+
+### Changed
+
+- The game is moving to ministry-of-everything.softcapgames.com. The old address will take you there, along with your language and colours. ([#30](https://github.com/enr-beck/ministry-of-everything/pull/30))
 
 ## [0.1.25] - 2026-12-29 00:29 UTC - New cap in the intro
 

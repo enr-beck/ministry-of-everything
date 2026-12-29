@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ministry of Everything</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#2f3f38" />
+    <script vite-ignore src="./settings.js"></script>
+    <link rel="canonical" href="https://ministry-of-everything.softcapgames.com/" />
+    <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../fonts.css" />
+    <link rel="stylesheet" href="../style.css" />
+    <noscript>
+      <meta
+        http-equiv="refresh"
+        content="0; url=https://ministry-of-everything.softcapgames.com/"
+      />
+    </noscript>
+  </head>
+  <body>
+    <!-- Only the installed app gets to see this, see move.ts -->
+    <main id="move" hidden>
+      <div class="picture" id="picture"></div>
+      <div class="paper">
+        <h1 data-t="move.title"></h1>
+        <p data-t="move.text"></p>
+        <p>
+          <a id="go" target="_blank" rel="noopener"></a>
+        </p>
+        <p data-t="move.iphone"></p>
+      </div>
+      <p class="legal">
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </p>
+    </main>
+    <script type="module" src="./move.ts"></script>
+  </body>
+</html>

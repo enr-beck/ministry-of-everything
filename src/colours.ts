@@ -1,7 +1,6 @@
 /* The colours of the large areas. Each device chooses its own, the drawings stay the same.
    The values are in src/style.css, the names in src/lang under "colours".
-   The first one is the default. A short script in the head of each page already sets the saved choice,
-   so that the page does not flash in other colours. */
+   The first one is the default. public/settings.js already sets the saved choice before anything is drawn. */
 export const COLOURS = [
   'greyGreen',
   'cream',
