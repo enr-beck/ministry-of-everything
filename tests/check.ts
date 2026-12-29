@@ -4,7 +4,15 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { scene, SIGNS } from '../src/art.ts';
 import { GRADES, gradeOf, REMARKS, remarkOf, TITLES, titleOf } from '../src/certificate.ts';
-import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
+import {
+  entryHtml,
+  HEADING,
+  HIGHLIGHT,
+  highlights,
+  KINDS,
+  newer,
+  parseChangelog,
+} from '../src/changelog.ts';
 import { COLOURS } from '../src/colours.ts';
 import { type DeskLists, DESKS, desksFor, helperDesk, PLAYERS } from '../src/desks.ts';
 import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.ts';
@@ -267,8 +275,12 @@ for (const { src } of manifests[0].icons)
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     const lines = text.split('\n');
     /* Whatever the game would silently leave out is an error */
-    for (const line of lines.slice(lines.findIndex((x) => x.startsWith('## '))))
-      if (line.startsWith('## '))
+    const first = lines.findIndex((x) => x.startsWith('## '));
+    for (const [i, line] of lines.slice(first).entries())
+      /* Only in the English file, directly below a heading */
+      if (line === HIGHLIGHT && names.includes('Added') && lines[first + i - 2]!.startsWith('## '))
+        continue;
+      else if (line.startsWith('## '))
         assert.match(
           line,
           HEADING,
@@ -309,6 +321,20 @@ for (const { src } of manifests[0].icons)
   });
   assert.deepEqual(outlines[1], outlines[0], 'CHANGELOG.de.md does not match CHANGELOG.md');
   assert.deepEqual(Object.keys(KINDS), Object.values(FILES).flat());
+
+  /* What softcapgames.com shows: the marked versions, in both languages */
+  const [en, de] = Object.keys(FILES).map((file) =>
+    readFileSync(new URL('../' + file, import.meta.url), 'utf8'),
+  ) as [string, string];
+  const times = (text: string) => highlights(en, text).map(({ time }) => time);
+  assert.ok(times(en).length > 0 && times(en).length <= 3);
+  assert.deepEqual(times(de), times(en));
+  const release = (n: number, mark = '') =>
+    `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n${mark}\n### Added\n\n- **A** [b](c) ${n}\n\n`;
+  const sample = `# Title\n\n${release(3)}${release(2, `\n${HIGHLIGHT}\n`)}${release(1)}`;
+  assert.deepEqual(highlights(sample, sample), [
+    { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
+  ]);
 
   const [example] = parseChangelog(
     '# Title\n- Not an entry\n## [0.1.2] - 2026-12-25 18:00 UTC - A & B\n\n### Added\n\n' +
