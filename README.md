@@ -57,6 +57,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Three levels of difficulty, from an internship to head of office
 - Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
 - New rules, fees, files, paper colours and codes in every shift
+- A service certificate at the counter after the shift, with a grade, a silly title and a remark on what went wrong. It can be shared or saved as a picture
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
 
 What has changed so far is in the [changelog](CHANGELOG.md), which the game also shows under "What's new?" on the start screen, with the number of versions you have not read yet. Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
@@ -100,6 +101,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/lang/` | All texts, one file per language |
 | `src/desks.ts` | Which desk has which tabs |
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
+| `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
 | `src/art.ts` | All drawings |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |

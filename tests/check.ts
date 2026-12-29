@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { scene, SIGNS } from '../src/art.ts';
+import { GRADES, gradeOf, REMARKS, remarkOf, TITLES, titleOf } from '../src/certificate.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
 import { COLOURS } from '../src/colours.ts';
 import { type DeskLists, DESKS, desksFor, helperDesk, PLAYERS } from '../src/desks.ts';
@@ -10,6 +11,7 @@ import { makeExample, RIGHT_FILE, WRONG_FILE } from '../src/how-to-play/example.
 import { preferredLanguage } from '../src/i18n.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
 import * as R from '../src/rules.ts';
+import type { Mistake } from '../src/session.ts';
 import {
   type Applicant,
   compareVersion,
@@ -639,6 +641,63 @@ for (const [k, counts] of Object.entries(results))
                 );
               }
     }
+}
+
+/* ---------- Certificate ---------- */
+{
+  const MISTAKES: Record<Mistake['kind'], Mistake> = {
+    answer: { kind: 'answer', answer: { fee: 1 } },
+    grips: { kind: 'grips' },
+    ashes: { kind: 'ashes' },
+    stool: { kind: 'stool', stool: '1' },
+    water: { kind: 'water', water: '1' },
+    treat: { kind: 'treat', treat: '1' },
+  };
+  const ended = (
+    how: 'done' | 'time' | 'complaints',
+    place: number,
+    kinds: Mistake['kind'][] = [],
+    complaints = 0,
+  ) => ({
+    code: 'ABDEFH',
+    case: place,
+    complaints,
+    records: [null, { startedAt: 0, mistakes: kinds.map((kind) => MISTAKES[kind]) }],
+    end: { how, seconds: 1 },
+  });
+
+  /* Every mistake costs a grade, but whoever finishes always passes */
+  const grades = [0, 1, 2, 3, 4, 9].map((n) =>
+    gradeOf(ended('done', 4, Array<'grips'>(n).fill('grips')), 5),
+  );
+  assert.deepEqual(grades, [0, 1, 2, 3, 3, 3]);
+  /* Otherwise it depends on whether at least half of the cases are done */
+  assert.deepEqual(
+    [0, 2, 3, 4].map((place) => gradeOf(ended('time', place), 5)),
+    [5, 5, 4, 4],
+  );
+  assert.equal(gradeOf(ended('complaints', 3), 6), 4);
+  /* Without records only the complaints are known */
+  assert.equal(gradeOf(ended('done', 4, [], 2), 5), 2);
+  assert.equal(remarkOf(ended('done', 4, [], 2)), 'answer');
+
+  /* The remark is about the worst mistake, whatever the order they were made in */
+  assert.equal(remarkOf(ended('done', 4)), 'none');
+  assert.equal(remarkOf(ended('done', 4, ['answer', 'stool', 'ashes', 'grips'])), 'ashes');
+  for (const kind of Object.keys(MISTAKES) as Mistake['kind'][])
+    assert.equal(remarkOf(ended('done', 4, [kind])), kind);
+
+  /* The same code always gives the same title, and all titles come up */
+  const code = newCode('de');
+  assert.equal(titleOf(code), titleOf(code));
+  const titles = new Set(Array.from({ length: 500 }, () => titleOf(newCode('de'))));
+  assert.equal(titles.size, TITLES);
+  for (const k of languages) {
+    const t = LANGUAGES[k].certificate;
+    assert.equal(t.grades.length, GRADES);
+    for (const grade of t.grades) assert.equal(grade.titles.length, TITLES);
+    assert.deepEqual(Object.keys(t.remarks).sort(), [...REMARKS].sort());
+  }
 }
 
 console.log(

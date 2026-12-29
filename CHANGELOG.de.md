@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.26] - 2026-12-29 04:03 UTC - Dienstzeugnis
+
+### Neu
+
+- Nach jeder Schicht bekommt der Schalter jetzt ein Dienstzeugnis mit einer Note, einem Titel für das Team und einer besonderen Bemerkung. Ihr könnt es als Bild teilen oder speichern.
+
 ## [0.1.25] - 2026-12-29 00:29 UTC - Neue Mütze im Intro
 
 ### Geändert
