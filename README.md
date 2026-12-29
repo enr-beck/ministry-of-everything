@@ -10,7 +10,7 @@ This is an early prototype. It is available in English and German and starts in 
 
 ## Playing
 
-**<https://enr-beck.github.io/ministry-of-everything/>**
+**<https://ministry-of-everything.softcapgames.com/>**
 
 Open the link on every device, no account needed.
 
@@ -18,7 +18,7 @@ Open the link on every device, no account needed.
 2. The others enter the code. With three or four players, everyone then chooses a desk.
 3. For each applicant, find the right stamp, fee and paper colour. Three complaints end the shift.
 
-The page [How to play](https://enr-beck.github.io/ministry-of-everything/how-to-play/) explains all of this with a complete example case.
+The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-play/) explains all of this with a complete example case.
 
 | Difficulty | Cases | Time | Theme | Faults |
 |---|---|---|---|---|
@@ -80,13 +80,14 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the game and the page "How to play" into `dist` |
+| `npm run build` | Builds the game and the page "How to play" into `dist`, and the way there from the old address into `dist-move` |
+| `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it |
 | `npm run typecheck` | Checks the types, also of the tests and of the service worker |
 | `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run format` | Formats the code |
 
-Every push is checked. On `main`, the checked build is then published.
+Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing).
 
 The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
@@ -106,6 +107,9 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `CHANGELOG.md`, `CHANGELOG.de.md` | What players notice in each version, in English and German. Both are built into the game |
 | `src/html.ts` | Small pieces of HTML that several pages need |
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app and offline copy |
+| `src/address.ts`, `src/move/` | New address, and what the old one shows |
+| `public/settings.js` | Sets the colours before anything is drawn and takes over the settings from the old address |
+| `deploy/` | Setup of the server, and publishing there |
 | `public/softcap-splash.js` | The intro of Soft Cap Games before the start screen. An unchanged copy, the original is in [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
@@ -114,3 +118,30 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 The code is TypeScript. Vite and Node only strip the types, Node 22.18 and newer runs the tests and scripts without any other tool. `tsconfig.json` covers everything except the service worker, which has its own `tsconfig.worker.json`. The structure of the texts comes from `src/lang/de.ts`, so a missing or needless text in another language is already an error in the type check.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts` and at the end of `CODE_LANGUAGES` in `src/shift.ts`. `npm test` reports anything missing. "What's new?" then shows the English changelog. Names should sound alike within each group of three, so they are better adapted than translated.
+
+## Publishing
+
+The game runs at <https://ministry-of-everything.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign) on the same server. The old address <https://enr-beck.github.io/ministry-of-everything/> forwards browsers there and takes their settings along. The installed app shows how to install the new one instead, see `src/move`.
+
+Setting it up, once:
+
+1. **DNS:** `ministry-of-everything.softcapgames.com` has an A record with the address of the server.
+2. **Server:** The key belongs only to GitHub Actions and may only publish this game.
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C ministry-of-everything-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/ministry-setup.sh
+   scp deploy_key.pub root@<server>:/root/ministry_deploy_key.pub
+   ssh root@<server> bash /root/ministry-setup.sh /root/ministry_deploy_key.pub
+   ```
+
+3. **GitHub**, under Settings → Secrets and variables → Actions:
+
+   | Name               | Kind     | Content                                                                                                 |
+   | ------------------ | -------- | ------------------------------------------------------------------------------------------------------- |
+   | `GAME_HOST`        | variable | address of the server                                                                                   |
+   | `GAME_SSH_KEY`     | secret   | content of `deploy_key`, delete the file afterwards                                                     |
+   | `GAME_KNOWN_HOSTS` | secret   | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first           |
+   | `MOVED`            | variable | `true` as soon as the game works at the new address. Until then, the game also stays at the old address |
+
+4. Actions → CI → Run workflow, after each change to these settings.

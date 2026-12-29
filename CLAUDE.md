@@ -24,7 +24,8 @@ Never commit directly to `main`: every push there is published once the checks p
 
 - `src/` is the root for Vite. `src/index.html` is the game, `src/how-to-play/index.html` explains it. Their folders become the public addresses `/` and `/how-to-play/`, so do not move them within `src`.
 - `public/` is copied into the build unchanged, `dist/` is generated.
-- All paths in the build must stay relative, because the game is published in a subfolder.
+- All paths in the build must stay relative, because the old address on GitHub Pages is in a subfolder.
+- No scripts within a page, the server blocks them (`deploy/setup.sh`).
 - All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.ts` changes every shift. Then `SHIFT_VERSION` there has to be raised by one, `npm test` says when.
 
 ## Version and changelog
@@ -44,7 +45,7 @@ The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under "What's new?".
 - Imports end in `.ts`, because Node runs the tests directly from the source. Therefore only syntax that can be stripped: no `enum`, no `namespace`.
 - No `any` and no `@ts-ignore`. `as` and `!` only where the type is certain.
 - Whatever is read from storage is `unknown` until it has been checked.
-- `public/softcap-splash.js` stays JavaScript, it is a copy.
+- `public/softcap-splash.js` stays JavaScript, it is a copy. So does `public/settings.js`, because it has to run before anything is drawn.
 
 ## Before every commit
 

@@ -932,3 +932,23 @@ body:has(#start:not([hidden]), #changelog:not([hidden]), #counter:not([hidden]) 
   background: var(--sheet);
   font-size: 16px;
 }
+
+.legal {
+  text-align: center;
+}
+.legal a {
+  display: inline-block;
+  padding: 8px;
+  color: inherit;
+}
+#move {
+  max-width: 620px;
+}
+#move p {
+  margin: 14px 0 0;
+}
+#move #go {
+  color: var(--blue);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

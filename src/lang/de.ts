@@ -52,6 +52,13 @@ const de = {
     newerCode:
       'Der Schalter hat eine neuere Version als dieses Gerät, die Fälle würden nicht zusammenpassen. Lade hier neu und gib den Code dann noch einmal ein.',
   },
+  legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
+  /* The page at the old address, see src/move */
+  move: {
+    title: 'Das Amt ist umgezogen',
+    text: 'Das Spiel hat jetzt eine eigene Adresse. Diese App gehört noch zur alten. Öffne die neue im Browser, installiere das Spiel dort noch einmal und entferne dann diese App.',
+    iphone: 'Auf iPhone und iPad geht das in Safari unter „Teilen“ und „Zum Home-Bildschirm“.',
+  },
   update: {
     now: 'Es gibt eine neue Version. Alle müssen dieselbe haben, sonst passen die Fälle nicht zusammen.',
     later: 'Es gibt eine neue Version. Spielt diese Schicht noch zu Ende, danach laden alle neu.',
