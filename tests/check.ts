@@ -16,6 +16,7 @@ import {
   type Applicant,
   compareVersion,
   fallFor,
+  internWasHere,
   linesOf,
   makeShift,
   matchingFiles,
@@ -23,6 +24,7 @@ import {
   readCode,
   SHIFT_VERSION,
   solve,
+  stainedName,
   type TrollHead,
 } from '../src/shift.ts';
 import { storyFor } from '../src/stories.ts';
@@ -109,12 +111,12 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
     };
   });
   const stamps = R.REQUESTS.map((r) => r.versions.map((lines) => lines.map(([, stamp]) => stamp)));
-  const { FEES, CIRCULARS } = R;
-  const shared = JSON.stringify({ shifts, words, stamps, DESKS, FEES, CIRCULARS });
+  const { FEES, CIRCULARS, TUBE_NUMBERS } = R;
+  const shared = JSON.stringify({ shifts, words, stamps, DESKS, FEES, CIRCULARS, TUBE_NUMBERS });
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    'a89e23b34db3',
+    '1aa4dc6f9236',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprint here in tests/check.ts.',
   );
 }
@@ -140,6 +142,17 @@ for (const k of languages) {
     t.names.length >= Math.max(...Object.values(R.LEVELS).map((x) => x.cases)) &&
       t.names.every((g) => g.length === 3),
   );
+  /* Whatever the coffee leaves of a name still leads to its three files, so the eyes decide between them */
+  for (const alike of t.names) {
+    const [first, ...others] = alike.map((name) =>
+      stainedName([name, ...alike.filter((x) => x !== name)]),
+    );
+    for (const other of others) assert.deepEqual(other, first, `${k}: ${alike}`);
+    const pattern = first!.map(([start, end]) => (end === undefined ? start : `${start}.*${end}`));
+    const fits = allNames.filter((name) => new RegExp(`^${pattern.join(' ')}$`).test(name));
+    assert.deepEqual(fits, alike, `${k}: too much coffee on ${pattern.join(' ')}`);
+  }
+  assert.deepEqual(Object.keys(t.archive.files.eyes), R.EYES);
   assert.equal(new Set(t.passwords).size, t.passwords.length);
   for (const word of t.passwords) assert.match(word, /^[A-Z]+$/, `${k}: password ${word}`);
   assert.equal(t.grips.length, R.GRIPS);
@@ -390,10 +403,17 @@ for (let n = 0; n < SHIFTS; n++) {
   });
   assert.deepEqual(
     Object.keys(shift.faults).map(Number),
-    expected.map((_, i) => i + 1),
+    expected.length ? shift.cases.map((_, i) => i).slice(1) : [],
   );
   const faults = Object.values(shift.faults).map((x) => x!.id);
-  assert.deepEqual([...faults].sort(), [...expected].sort());
+  for (const id of new Set(faults)) {
+    const often = (list: readonly R.FaultId[]) => list.filter((x) => x === id).length;
+    assert.ok(often(faults) <= often(expected), `${code}: too often ${id}`);
+  }
+  const intern = faults.indexOf('intern');
+  shift.cases.forEach((_, i) =>
+    assert.equal(internWasHere(shift, i), intern >= 0 && i > intern, `${code}: intern`),
+  );
   faults.forEach((id, i) => faultHits[level][id]!.add(i));
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name)!;
@@ -401,6 +421,10 @@ for (let n = 0; n < SHIFTS; n++) {
     const texts = LANGUAGES[languages[n % languages.length]!];
     const comesBack = c.firstVisit !== undefined;
     assert.deepEqual([file.warnings + Number(comesBack), file.banned], [c.warnings, c.banned]);
+    assert.equal(c.eyes, file.eyes);
+    const alike = texts.names.find((names) => names.includes(c.name))!;
+    const eyes = shift.files.filter((f) => alike.includes(f.name)).map((f) => f.eyes);
+    assert.deepEqual(eyes.sort(), [...R.EYES].sort(), `${code}: eyes`);
     if (c.firstVisit !== undefined) {
       const before = shift.cases[c.firstVisit]!;
       assert.ok(i - c.firstVisit >= R.RETURN_AFTER);
@@ -519,6 +543,31 @@ for (const [k, counts] of Object.entries(results))
     counts.every((x) => x > SHIFTS * 5 * 0.05),
     `${k}: too rare: ${counts}`,
   );
+
+/* Everybody's eyes can be seen in every colour, also what is left of the vampire */
+for (const species of R.SPECIES)
+  for (const mode of ['', 'ashes'] as const) {
+    const drawn = R.EYES.map((eyes) => scene(species, 'none', 'plant', '', { eyes, mode }));
+    assert.equal(new Set(drawn).size, R.EYES.length, `${species}: eyes`);
+    assert.doesNotMatch(scene(species, 'none', 'plant', '', { mode }), /class="eye"/);
+  }
+
+/* The levers of the tube post may be pulled two seconds apart, also when the numbers start again */
+{
+  const together = (a: number, b: number) =>
+    R.pulledTogether(R.pressureAt(a * 1000), R.pressureAt(b * 1000));
+  for (const start of [1_800_000_000, 1_799_999_999, 1_800_000_050])
+    for (const [apart, expected] of [
+      [0, true],
+      [2, true],
+      [3, false],
+      [50, false],
+      [98, true],
+    ] as const) {
+      assert.equal(together(start, start + apart), expected, `${apart} seconds apart`);
+      assert.equal(together(start + apart, start), expected, `${apart} seconds apart`);
+    }
+}
 
 /* A species without stories of its own tells one of the general ones */
 {
@@ -649,6 +698,8 @@ for (const [k, counts] of Object.entries(results))
     answer: { kind: 'answer', answer: { fee: 1 } },
     grips: { kind: 'grips' },
     ashes: { kind: 'ashes' },
+    tube: { kind: 'tube' },
+    boss: { kind: 'boss' },
     stool: { kind: 'stool', stool: '1' },
     water: { kind: 'water', water: '1' },
     treat: { kind: 'treat', treat: '1' },

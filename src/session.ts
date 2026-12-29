@@ -23,10 +23,26 @@ export interface QuirkState {
   calm: boolean;
   note: string;
 }
+/* What has happened to the fault of the current case. The fire and the lunch break have their own fields. */
+export interface FaultState {
+  /* The blocked tube post: the number at the counter's lever, or null before it is pulled */
+  pressure: number | null;
+  tries: number;
+  loose: boolean;
+  /* The boss: when they come, or 0 before the case can begin, and when the counter last typed */
+  bossAt: number;
+  typedAt: number;
+  typed: number;
+  caught: number;
+  bossGone: boolean;
+  note: string;
+}
 export type Mistake =
   | { kind: 'answer'; answer: Partial<Result> }
   | { kind: 'grips' }
   | { kind: 'ashes' }
+  | { kind: 'tube' }
+  | { kind: 'boss' }
   | { kind: 'stool'; stool: string }
   | { kind: 'water'; water: string }
   | { kind: 'treat'; treat: string };
@@ -51,6 +67,7 @@ export interface CounterState {
   fireNote: string;
   lunchEndsAt: number;
   quirk: QuirkState;
+  fault: FaultState;
   /* Has gaps if the shift began in a version without records */
   records: (CaseRecord | null | undefined)[];
   end: { how: 'done' | 'time' | 'complaints'; seconds: number } | null;
@@ -61,6 +78,10 @@ export interface ArchiveState {
   desk: Desk | null;
   tab: Tab;
   opened: number[];
+  /* The counter has said that the intern was there */
+  sorted?: boolean;
+  /* The number at this desk's lever of the tube post */
+  pressure?: number;
 }
 export type State = CounterState | ArchiveState;
 

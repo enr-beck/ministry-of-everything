@@ -9,10 +9,10 @@ const NAMES = 1;
 const PASSWORD = 0;
 
 const FILES = [
-  { warnings: 3, banned: true },
-  { warnings: 1, banned: false },
-  { warnings: 0, banned: false },
-];
+  { warnings: 3, banned: true, eyes: 'blue' },
+  { warnings: 1, banned: false, eyes: 'yellow' },
+  { warnings: 0, banned: false, eyes: 'red' },
+] as const;
 /* The applicant's file, and the one that sounds the same */
 export const RIGHT_FILE = 1;
 export const WRONG_FILE = 0;

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { titleOf } from '../../src/certificate.ts';
 import { type LanguageId, LANGUAGES } from '../../src/lang/index.ts';
-import { makeShift, solve } from '../../src/shift.ts';
-import { codeWith, expectToFit, openCounter, stamp } from './helpers.ts';
+import { makeShift, newCode, solve } from '../../src/shift.ts';
+import { expectToFit, openCounter, stamp } from './helpers.ts';
 
 /* The real server only allows some kinds of pictures, which the server for the tests does not know */
 const POLICY = /Content-Security-Policy "([^"]+)"/.exec(
@@ -47,19 +47,13 @@ for (const language of Object.keys(LANGUAGES) as LanguageId[])
     const t = LANGUAGES[language].certificate;
     await withoutSharing(page);
     const code = await openCounter(page, {
-      code: codeWith(language, () => true),
+      /* Without faults */
+      code: newCode(language, 2, 'internship'),
       quirks: false,
       time: 'none',
     });
     const shift = makeShift(code);
     for (let i = 0; i < shift.cases.length; i++) {
-      /* The fires are not part of this test */
-      await page.evaluate(() => {
-        const key = 'ministry-of-everything';
-        const state = JSON.parse(sessionStorage.getItem(key)!);
-        sessionStorage.setItem(key, JSON.stringify({ ...state, firesOut: [0, 1, 2, 3, 4, 5] }));
-      });
-      await page.reload();
       await stamp(page, solve(shift, i));
     }
     const { mark, name, sentence, titles } = t.grades[0]!;

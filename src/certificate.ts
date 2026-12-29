@@ -15,7 +15,9 @@ export type Remark = Mistake['kind'] | 'none';
 export const REMARKS: readonly Remark[] = [
   'ashes',
   'treat',
+  'boss',
   'grips',
+  'tube',
   'water',
   'stool',
   'answer',

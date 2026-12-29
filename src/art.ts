@@ -1,5 +1,6 @@
 /* All drawings, as SVG text. */
 import type {
+  Eyes,
   FaxSymbol,
   Float,
   Hat,
@@ -22,6 +23,8 @@ interface Details {
   float?: Float;
   /* The werewolf has the form in its mouth */
   chewing?: boolean;
+  /* Only once the colour of the eyes matters */
+  eyes?: Eyes | undefined;
 }
 export interface SceneOptions extends Details {
   mode?: 'ashes' | 'hidden' | '';
@@ -69,6 +72,68 @@ const besideEachOther = (heads: string[]) =>
 /* One of Medusa's snakes, with the place of its head */
 const snake = (path: string, x: number, y: number) =>
   `<path d="${path}" stroke="${D}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#3f8f45" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#59b05f" stroke="${D}" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 1}" r="1.8" fill="${D}"/><circle cx="${x + 3}" cy="${y - 1}" r="1.8" fill="${D}"/>`;
+const EYE_COLOURS: Record<Eyes, string> = { blue: '#2c50e8', yellow: '#ffd22e', red: '#e01f2f' };
+/* Where the eyes of each species are. All of them get the same ones, large enough for a phone. */
+const EYE_PLACES: Record<Species, [x: number, y: number][]> = {
+  vampire: [
+    [142, 132],
+    [178, 132],
+  ],
+  ghost: [
+    [140, 136],
+    [180, 136],
+  ],
+  robot: [
+    [137, 119],
+    [181, 119],
+  ],
+  witch: [
+    [142, 126],
+    [180, 126],
+  ],
+  dwarf: [
+    [142, 116],
+    [178, 116],
+  ],
+  alien: [
+    [128, 132],
+    [160, 120],
+    [192, 132],
+  ],
+  dragon: [
+    [138, 118],
+    [182, 118],
+  ],
+  troll: [
+    [140, 128],
+    [180, 128],
+  ],
+  shapeshifter: [
+    [140, 128],
+    [182, 124],
+  ],
+  medusa: [
+    [143, 122],
+    [177, 122],
+  ],
+  mermaid: [
+    [142, 130],
+    [178, 132],
+  ],
+  werewolf: [
+    [138, 122],
+    [182, 122],
+  ],
+};
+const colouredEyes = (eyes: Eyes | undefined, places: [x: number, y: number][]) =>
+  eyes
+    ? places
+        .map(
+          ([x, y]) =>
+            `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${D}" stroke-width="2"/><circle class="eye" cx="${x}" cy="${y}" r="8" fill="${EYE_COLOURS[eyes]}"/><circle cx="${x}" cy="${y}" r="3" fill="${D}"/>`,
+        )
+        .join('')
+    : '';
 /* All heads start at y = 78, only the dwarf is moved down. Functions get the details of scene(). */
 const HEADS: Record<Species, string | ((details?: Details) => string)> = {
   vampire({ tell } = {}) {
@@ -89,8 +154,8 @@ const HEADS: Record<Species, string | ((details?: Details) => string)> = {
   dwarf: `<path d="M118 120Q118 78 160 78T202 120V150H118Z" fill="#eab08c"/><path d="M182 82Q202 92 202 120V150H186Z" fill="#cf8d69"/><path d="M104 128Q112 146 136 142Q160 132 184 142Q208 146 216 128Q240 210 200 262H120Q80 210 104 128Z" fill="#d9772b"/><path d="M196 144Q214 142 216 128Q240 210 200 262H176Q216 210 196 144Z" fill="#b2581a"/><circle cx="142" cy="116" r="5" fill="${D}"/><circle cx="178" cy="116" r="5" fill="${D}"/><path d="M130 104L150 108M190 104L170 108" stroke="#a04c14" stroke-width="7"/><ellipse cx="160" cy="132" rx="15" ry="11" fill="#e08f73"/><path d="M146 158Q160 166 174 158" stroke="${D}" stroke-width="4" fill="none"/>`,
   alien: `<path d="M100 262Q106 196 160 196T220 262Z" fill="#d8dde8"/><path d="M148 176h24v26h-24Z" fill="#7a55b8"/><path d="M100 124Q100 78 160 78T220 124Q214 172 160 188Q106 172 100 124Z" fill="#9d78d8"/><path d="M186 82Q220 92 220 124Q214 172 160 188Q208 150 186 82Z" fill="#7a55b8"/><g fill="#fff" stroke="${D}" stroke-width="3"><circle cx="128" cy="132" r="14"/><circle cx="160" cy="120" r="15"/><circle cx="192" cy="132" r="14"/></g><g fill="${D}"><circle cx="129" cy="134" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="191" cy="134" r="6"/></g><path d="M150 164Q160 170 170 164" stroke="${D}" stroke-width="3" fill="none"/>`,
   dragon: `<path d="M84 262Q90 188 160 188T236 262Z" fill="#23857c"/><path d="M128 262Q128 200 160 198T192 262Z" fill="#f3d98b"/><path d="M132 220H188M129 240H191" stroke="#c9a64f" stroke-width="4"/><path d="M114 112Q84 108 74 78Q100 84 124 96ZM206 112Q236 108 246 78Q220 84 196 96Z" fill="#fff3d6" stroke="${D}" stroke-width="2"/><path d="M112 118Q112 78 160 78T208 118L204 150H116Z" fill="#35a99d"/><path d="M180 81Q208 90 208 118L204 150H186Z" fill="#23857c"/><path d="M104 162Q104 138 160 138T216 162Q216 194 160 194T104 162Z" fill="#4cc2b5"/><path d="M196 143Q216 150 216 162Q216 194 160 194Q204 180 196 143Z" fill="#23857c"/><g fill="#ffe26a" stroke="${D}" stroke-width="3"><ellipse cx="138" cy="118" rx="11" ry="12"/><ellipse cx="182" cy="118" rx="11" ry="12"/></g><path d="M138 109v18M182 109v18" stroke="${D}" stroke-width="5"/><ellipse cx="142" cy="156" rx="7" ry="5" fill="${D}"/><ellipse cx="178" cy="156" rx="7" ry="5" fill="${D}"/><path d="M122 176Q160 190 198 176" stroke="${D}" stroke-width="3" fill="none"/><g fill="#fffaf2" stroke="#b9a9ad" stroke-width="2"><circle cx="106" cy="142" r="9"/><circle cx="94" cy="128" r="12"/><circle cx="226" cy="140" r="8"/><circle cx="234" cy="126" r="10"/></g>`,
-  troll: ({ marks = [] } = {}) =>
-    `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + (marks[i] ? MARK_ART[marks[i]] : '')))}`,
+  troll: ({ marks = [], eyes } = {}) =>
+    `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + colouredEyes(eyes, EYE_PLACES.troll) + (marks[i] ? MARK_ART[marks[i]] : '')))}`,
   shapeshifter: `<path d="M76 262Q70 220 108 204T160 180T216 206T246 262Z" fill="#a9a3b5"/><path d="M196 194Q220 200 230 220T246 262H206Q216 220 196 194Z" fill="#878095"/><path d="M112 122Q112 78 160 78T208 122Q212 160 198 176T186 208Q178 214 176 196T140 194Q134 216 126 200T112 122Z" fill="#c3bdce"/><path d="M180 81Q208 92 208 122Q212 160 198 176T186 208Q190 150 180 81Z" fill="#a19aaf"/><circle cx="140" cy="128" r="15" fill="#fff" stroke="${D}" stroke-width="3"/><circle cx="141" cy="130" r="6" fill="${D}"/><ellipse cx="182" cy="124" rx="9" ry="6" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M182 119v10" stroke="${D}" stroke-width="3"/><path d="M138 166Q150 158 160 166T184 162" stroke="${D}" stroke-width="3" fill="none"/>`,
   /* She stands behind a mirror frame, because nobody may look at her directly */
   medusa: `<rect x="88" y="8" width="144" height="270" rx="66" fill="#d5ecf2" stroke="${D}" stroke-width="13"/><rect x="88" y="8" width="144" height="270" rx="66" fill="none" stroke="#dda50f" stroke-width="9"/><path d="M104 96L134 44M106 120L118 98" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M98 262Q100 194 160 194T222 262Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M148 176h24v24q-12 10-24 0Z" fill="#b98a4e"/>${snake('M128 120Q104 116 108 94T116 76', 116, 74)}${snake('M192 120Q216 116 212 94T204 76', 204, 74)}${snake('M124 140Q98 142 106 166', 106, 168)}${snake('M196 140Q222 142 214 166', 214, 168)}${snake('M144 92Q130 74 144 60', 144, 58)}${snake('M176 92Q190 74 176 60', 176, 58)}${snake('M128 156Q116 176 124 196', 124, 198)}${snake('M192 156Q204 176 196 196', 196, 198)}<path d="M122 120Q122 80 160 80T198 120Q198 172 160 188Q122 172 122 120Z" fill="#d9ab6c"/><path d="M178 83Q198 92 198 120Q198 172 160 188Q190 152 178 83Z" fill="#b98a4e"/><path d="M130 122Q143 112 154 124Q142 132 130 122ZM166 124Q178 112 190 122Q178 132 166 124Z" fill="#fff" stroke="${D}" stroke-width="2"/><circle cx="143" cy="122" r="4" fill="#23857c"/><circle cx="177" cy="122" r="4" fill="#23857c"/><path d="M128 110L152 114M192 110L168 114" stroke="${D}" stroke-width="4"/><path d="M160 130L155 148H164" stroke="${D}" stroke-width="2.5" fill="none"/><path d="M145 162Q160 156 175 162Q160 174 145 162Z" fill="#b3182b"/>`,
@@ -136,7 +201,9 @@ const ASHES = `<path d="M84 262Q110 214 160 208T238 262Z" fill="#8d8590"/><path 
 const figure = (species: Species, hat: Hat, details?: Details) => {
   const head = HEADS[species];
   const hats = species === 'troll' ? besideEachOther([HAT_ART[hat], HAT_ART[hat]]) : HAT_ART[hat];
-  return (typeof head === 'function' ? head(details) : head) + hats;
+  /* The troll has them under what tells its heads apart */
+  const eyes = species === 'troll' ? '' : colouredEyes(details?.eyes, EYE_PLACES[species]);
+  return (typeof head === 'function' ? head(details) : head) + eyes + hats;
 };
 /* A calendar on the wall. Some rules depend on the day. */
 const calendar = (day: string) =>
@@ -159,6 +226,7 @@ const OFFENDED = `<g transform="translate(101 45) rotate(-12)" fill="none" strok
    day: the word on the calendar, moon: its phase, without them there is none
    float: what is in the mermaid's bathtub, chewing: the werewolf has the form in its mouth
    tell: the wrong detail of a disguised shapeshifter, marks: one for each head of the troll
+   eyes: their colour, once it matters
    offended: for somebody who comes back after being rejected
    torch: where it points during a power cut */
 export const scene = (
@@ -168,7 +236,16 @@ export const scene = (
   label: string,
   { mode = '', day = '', moon = '', offended = false, torch, ...details }: SceneOptions = {},
 ) =>
-  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}${offended ? OFFENDED : ''}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
+  `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${
+    mode === 'ashes'
+      ? ASHES +
+        colouredEyes(details.eyes, [
+          [146, 236],
+          [176, 236],
+        ]) +
+        `<g transform="translate(0 126)">${HAT_ART[hat]}</g>`
+      : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`
+  }${offended ? OFFENDED : ''}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
 export const faxMachine = (lamp: Lamp, symbol: FaxSymbol, label: string) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {
@@ -180,6 +257,10 @@ export const faxMachine = (lamp: Lamp, symbol: FaxSymbol, label: string) => {
 };
 export const sandwich = (label: string) =>
   `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><ellipse cx="160" cy="140" rx="136" ry="22" fill="#9b8f8a"/><ellipse cx="160" cy="134" rx="136" ry="22" fill="#fffaf2" stroke="${D}" stroke-width="4"/><path d="M62 104H258V122Q258 134 246 134H74Q62 134 62 122Z" fill="#d9a05b"/><path d="M54 98Q66 112 80 100T108 100 136 100 164 100 192 100 220 100 246 100 266 98V88H54Z" fill="#3f8f45"/><path d="M58 78H262L236 96 214 82 188 102 164 86H58Z" fill="#f5a11c"/><path d="M62 80Q58 34 108 30H206Q214 44 228 42 226 58 242 58 244 72 258 80Z" fill="#a5642d"/><path d="M72 74Q70 44 110 40H200Q208 54 220 52 220 66 234 68L240 74Z" fill="#d9a05b"/><g fill="#a5642d"><circle cx="108" cy="58" r="4"/><circle cx="142" cy="52" r="4"/><circle cx="176" cy="62" r="4"/></g><g fill="#d9a05b"><circle cx="272" cy="70" r="5"/><circle cx="288" cy="92" r="4"/><circle cx="274" cy="126" r="5"/></g></svg>`;
+export const tubePost = (label: string) =>
+  `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><path d="M0 44H190Q236 44 236 90V170" stroke="${D}" stroke-width="52" fill="none"/><path d="M0 44H190Q236 44 236 90V170" stroke="#b9c3cf" stroke-width="44" fill="none"/><path d="M0 32H190Q246 32 248 84" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/><rect x="28" y="14" width="16" height="60" fill="#69768a" stroke="${D}" stroke-width="3"/><rect x="206" y="128" width="60" height="16" fill="#69768a" stroke="${D}" stroke-width="3"/><g transform="translate(150 44) rotate(9)"><rect x="-48" y="-17" width="96" height="34" rx="8" fill="#c9562f" stroke="${D}" stroke-width="3"/><rect x="-28" y="-11" width="56" height="22" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M-20 -4H20M-20 4H10" stroke="#2134a6" stroke-width="3"/></g><path d="M112 82l-10 16M146 86v20M182 88l12 16" stroke="#b3182b" stroke-width="5" stroke-linecap="round"/><path d="M62 152V112" stroke="${D}" stroke-width="9"/><circle cx="62" cy="106" r="12" fill="#e01f2f" stroke="${D}" stroke-width="3"/><rect x="34" y="146" width="56" height="16" rx="4" fill="#69768a" stroke="${D}" stroke-width="3"/></svg>`;
+export const bossArt = (label: string) =>
+  `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><path d="M84 170Q88 118 160 116T236 170Z" fill="#33406b"/><path d="M140 118L160 142 180 118Z" fill="#fff"/><path d="M154 126H166L172 160 160 170 148 160Z" fill="#b3182b"/><path d="M116 66Q116 18 160 18T204 66Q206 122 160 126T116 66Z" fill="#eab08c"/><path d="M182 23Q204 32 204 66Q206 122 160 126Q200 96 182 23Z" fill="#cf8d69"/><path d="M116 70Q104 58 112 42Q124 46 122 66ZM204 70Q216 58 208 42Q196 46 198 66Z" fill="#8d8590"/><path d="M124 52L152 62M196 52L168 62" stroke="${D}" stroke-width="7"/><g fill="#dff1ff" stroke="${D}" stroke-width="4"><circle cx="142" cy="72" r="13"/><circle cx="178" cy="72" r="13"/></g><path d="M155 72H165" stroke="${D}" stroke-width="4"/><circle cx="145" cy="74" r="4" fill="${D}"/><circle cx="181" cy="74" r="4" fill="${D}"/><path d="M130 100Q144 86 160 95Q176 86 190 100Q174 108 160 101Q146 108 130 100Z" fill="#8d8590" stroke="${D}" stroke-width="2"/><path d="M148 114Q160 107 172 114" stroke="${D}" stroke-width="3" fill="none"/><path d="M246 170V128H288V170Z" fill="#fffaf2" stroke="${D}" stroke-width="3"/><path d="M288 138q16 0 16 12t-16 12" fill="none" stroke="${D}" stroke-width="5"/><path d="M256 120q-6-8 0-16t0-16M274 120q-6-8 0-16t0-16" fill="none" stroke="#9b8f8a" stroke-width="4"/></svg>`;
 export const signatureArt = (kind: Signature, label: string | undefined) => {
   if (kind === 'missing') return '';
   const drips = kind === 'red' ? 'M60 18v9M100 16v7' : '';
