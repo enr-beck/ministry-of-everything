@@ -16,6 +16,7 @@ export const REMARKS: readonly Remark[] = [
   'ashes',
   'treat',
   'boss',
+  'late',
   'grips',
   'tube',
   'water',

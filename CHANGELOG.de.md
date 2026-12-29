@@ -2,11 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.32] - 2026-12-29 20:06 UTC - Ärger an den anderen Plätzen
+## [0.1.33] - 2026-12-29 23:07 UTC - Ärger an den anderen Plätzen
 
 ### Neu
 
 - Sind die Geräte verbunden, treffen Störungen jetzt auch einzelne Plätze: Im Archiv klemmt eine Schublade, an der Kasse ist die Gebührentabelle zerrissen, und zu viert klemmt beim Hausmeister der Spind. Was fehlt, hat immer ein anderer Platz, also helft euch.
+
+## [0.1.32] - 2026-12-29 20:05 UTC - Der Chef kommt zu allen
+
+### Geändert
+
+- Sind die Geräte verbunden, taucht der Chef an allen Plätzen gleichzeitig auf. Alle müssen schnell einen Knopf drücken, um beschäftigt auszusehen. Jeder Platz, der zu spät ist, kostet das Team zehn Sekunden.
 
 ## [0.1.31] - 2026-12-29 18:29 UTC - Verbundene Geräte
 

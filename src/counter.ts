@@ -140,7 +140,8 @@ function openRoom() {
 /* What hits the other desks as well */
 function sharedEvent() {
   if (state.case < 0 || state.end) return null;
-  return currentFault() === 'powerCut' ? 'powerCut' : (stations.at[state.case] ?? null);
+  if (currentFault() === 'powerCut') return 'powerCut';
+  return bossIsEverywhere() ? 'boss' : (stations.at[state.case] ?? null);
 }
 
 /* Only the clock and the event, nothing about the case */
@@ -497,6 +498,36 @@ const bossIsHere = () =>
   state.fault.bossAt > 0 &&
   Date.now() >= state.fault.bossAt;
 
+/* The other desks only have to look busy at the beginning of the visit, and once for each visit */
+const bossIsEverywhere = () =>
+  !!state.fault.everyoneUntil && state.fault.late === undefined && !state.end;
+
+function sendBossEverywhere() {
+  state.fault.everyoneUntil = Date.now() + R.BOSS_EVERYONE_SECONDS * 1000;
+  save();
+  shareShift();
+}
+
+/* Whoever is not connected is not missed. Nor is a second device at the same desk. */
+function countLate() {
+  const all = desksFor(players()).length;
+  const late = room?.status === 'open' ? Math.max(0, Math.min(all, room.others) - room.busy) : 0;
+  const fault = state.fault;
+  fault.late = late;
+  if (!late) {
+    /* Nothing is redrawn, because the counter is in the middle of typing */
+    save();
+    shareShift();
+    return;
+  }
+  const t = texts.faults.boss;
+  const seconds = late * R.BOSS_LATE_SECONDS;
+  lose(seconds);
+  record().mistakes.push({ kind: 'late', desks: late });
+  fault.note = t.late(late) + (state.minutes ? t.lateLost(seconds) : '');
+  draw();
+}
+
 /* In front of everything else, because the counter may be looking at any part of the page */
 function drawBoss() {
   if (currentFault() === 'boss' && !state.fault.bossAt) {
@@ -544,6 +575,8 @@ function caughtByBoss() {
 }
 
 function tickBoss() {
+  if (state.room && bossIsHere() && !state.fault.everyoneUntil) sendBossEverywhere();
+  if (bossIsEverywhere() && Date.now() >= state.fault.everyoneUntil!) countLate();
   if (!bossIsHere()) return;
   const { bossAt, typedAt } = state.fault;
   const now = Date.now();
@@ -556,7 +589,8 @@ function tickBoss() {
     caughtByBoss();
   } else if (now >= end) {
     state.fault.bossGone = true;
-    state.fault.note = texts.faults.boss.doneText;
+    const t = texts.faults.boss;
+    state.fault.note = state.fault.late ? t.doneLate : t.doneText;
     draw();
   } else if ($('boss').hidden) drawBoss();
 }
@@ -871,6 +905,8 @@ $('decision').onsubmit = (e) => {
     finish('done');
     return;
   }
+  /* The boss may have given up on the counter before the others had their time */
+  if (bossIsEverywhere()) countLate();
   stopRecord();
   state.case++;
   state.quirk = freshQuirk();
@@ -909,6 +945,7 @@ const MISTAKES: {
   ashes: () => texts.end.mistakes.ashes,
   tube: () => texts.end.mistakes.tube,
   boss: () => texts.end.mistakes.boss,
+  late: ({ desks }) => texts.end.mistakes.late(desks),
 };
 
 /* The same mistake several times is one line with a number */

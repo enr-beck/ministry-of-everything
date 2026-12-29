@@ -37,6 +37,10 @@ export interface FaultState {
   typed: number;
   caught: number;
   bossGone: boolean;
+  /* With connected devices: until when every other desk has to look busy, and how many were too late.
+     Both are missing until it is that far. */
+  everyoneUntil?: number;
+  late?: number;
   note: string;
 }
 export type Mistake =
@@ -45,6 +49,8 @@ export type Mistake =
   | { kind: 'ashes' }
   | { kind: 'tube' }
   | { kind: 'boss' }
+  /* How many of the other desks the boss caught */
+  | { kind: 'late'; desks: number }
   | { kind: 'stool'; stool: string }
   | { kind: 'water'; water: string }
   | { kind: 'treat'; treat: string };
