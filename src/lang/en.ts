@@ -491,6 +491,90 @@ const en: Texts = {
     again: 'Counter again',
     home: 'Choose a role',
   },
+  certificate: {
+    heading: 'Service certificate',
+    file: 'service-certificate.png',
+    share: 'Share certificate',
+    save: 'Save certificate',
+    reference: (code, date) => `File no. ${code}, ${date}`,
+    gradeLabel: 'The team may now call itself',
+    grades: [
+      {
+        mark: 'A',
+        name: 'outstanding',
+        sentence: 'The team has always completed every task to our fullest satisfaction.',
+        titles: ['Supreme Stamping Authority', 'Living Rulebook', 'Legend of the Filing Room'],
+      },
+      {
+        mark: 'B',
+        name: 'good',
+        sentence: 'The team has always completed every task to our full satisfaction.',
+        titles: [
+          'Stamping Assistant with Honours',
+          'Almost Infallible Official',
+          'Certified File Whisperer',
+        ],
+      },
+      {
+        mark: 'C',
+        name: 'fair',
+        sentence: 'The team has completed every task to our satisfaction.',
+        titles: [
+          'Solid Stamping Assistant',
+          'Specialist in Doing It by the Book',
+          'Qualified Coffee Break Supervisor',
+        ],
+      },
+      {
+        mark: 'D',
+        name: 'sufficient',
+        sentence: 'The team has completed every task. We would rather not comment on satisfaction.',
+        titles: [
+          'Stamping Assistant on Probation',
+          'Temp with a Stamping Permit',
+          'Specialist in Creative Rule Reading',
+        ],
+      },
+      {
+        mark: 'E',
+        name: 'poor',
+        sentence: 'The team has, by and large, made an effort to meet our expectations.',
+        titles: [
+          'Stamping Assistant under Supervision',
+          'Deputy to the Office Plant',
+          'Head of the Waiting Line',
+        ],
+      },
+      {
+        mark: 'F',
+        name: 'failed',
+        sentence: 'The team was good company and always on time for the lunch break.',
+        titles: [
+          'Safety Hazard with a Stamp',
+          'Guest of Honour in Room\u00a0404',
+          'On Permanent Loan to Lost Property',
+        ],
+      },
+    ],
+    remarkLabel: 'Special remark',
+    remarks: {
+      ashes: 'One applicant had to be swept up.',
+      treat: 'A form was eaten. It is said to have been tasty.',
+      boss: 'The boss caught the team doing nothing.',
+      tube: 'When counting down, everyone arrived at a different number.',
+      grips: 'The fax machine is no longer on speaking terms with the team.',
+      water: 'There has been a complaint about the water quality.',
+      stool: 'The stool is still wobbling.',
+      answer: 'At times the stamp was faster than the rules.',
+      none: 'Not a single mistake. The inspectors are suspicious.',
+    },
+    cases: (n, all) => `Cases: ${n} of ${all}`,
+    complaints: (n) => `Complaints: ${n}`,
+    witnessLabel: 'Witnessed by',
+    witness: (name, species) => `${name}, ${species}`,
+    alt: (mark, grade, title, sentence, remark) =>
+      `Service certificate with the grade ${mark}, ${grade}. Title: ${title}. ${sentence} ${remark}`,
+  },
   archive: {
     choose: {
       title: 'Which desk is yours?',

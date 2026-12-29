@@ -506,6 +506,94 @@ const de = {
     again: 'Nochmal am Schalter',
     home: 'Zur Rollenwahl',
   },
+  certificate: {
+    heading: 'Dienstzeugnis',
+    file: 'dienstzeugnis.png',
+    share: 'Zeugnis teilen',
+    save: 'Zeugnis speichern',
+    reference: (code: string, date: string) => `Aktenzeichen ${code}, ${date}`,
+    gradeLabel: 'Das Team führt ab sofort den Titel',
+    /* From the best to the worst grade, each with a few titles to choose from */
+    grades: [
+      {
+        mark: '1',
+        name: 'sehr gut',
+        sentence: 'Das Team hat alle Aufgaben stets zu unserer vollsten Zufriedenheit erledigt.',
+        titles: ['Oberste Stempelinstanz', 'Lebende Dienstvorschrift', 'Legende der Registratur'],
+      },
+      {
+        mark: '2',
+        name: 'gut',
+        sentence: 'Das Team hat alle Aufgaben stets zu unserer vollen Zufriedenheit erledigt.',
+        titles: [
+          'Stempelkraft mit Auszeichnung',
+          'Beinahe unfehlbare Amtsperson',
+          'Fachkraft für Aktenflüstern',
+        ],
+      },
+      {
+        mark: '3',
+        name: 'befriedigend',
+        sentence: 'Das Team hat alle Aufgaben zu unserer vollen Zufriedenheit erledigt.',
+        titles: [
+          'Solide Stempelkraft',
+          'Fachkraft für Dienst nach Vorschrift',
+          'Geprüfte Kaffeepausenaufsicht',
+        ],
+      },
+      {
+        mark: '4',
+        name: 'ausreichend',
+        sentence: 'Das Team hat alle Aufgaben erledigt. Zur Zufriedenheit äußern wir uns nicht.',
+        titles: [
+          'Stempelkraft auf Probe',
+          'Aushilfe mit Stempelerlaubnis',
+          'Fachkraft für kreative Vorschriftenauslegung',
+        ],
+      },
+      {
+        mark: '5',
+        name: 'mangelhaft',
+        sentence:
+          'Das Team hat sich im Großen und Ganzen bemüht, unseren Erwartungen zu entsprechen.',
+        titles: [
+          'Stempelkraft unter Aufsicht',
+          'Vertretung der Zimmerpflanze',
+          'Leitung der Warteschlange',
+        ],
+      },
+      {
+        mark: '6',
+        name: 'ungenügend',
+        sentence: 'Das Team war gesellig und stets pünktlich in der Mittagspause.',
+        titles: [
+          'Sicherheitsrisiko mit Stempel',
+          'Ehrengast in Zimmer\u00a0404',
+          'Dauerleihgabe ans Fundbüro',
+        ],
+      },
+    ],
+    remarkLabel: 'Besondere Bemerkung',
+    /* About the worst thing that happened */
+    remarks: {
+      ashes: 'Ein Antragsteller musste zusammengekehrt werden.',
+      treat: 'Ein Formular wurde gefressen. Es soll geschmeckt haben.',
+      boss: 'Der Chef hat das Team beim Nichtstun erwischt.',
+      tube: 'Beim Herunterzählen kam jeder auf eine andere Zahl.',
+      grips: 'Das Faxgerät spricht nicht mehr mit dem Team.',
+      water: 'Über die Wasserqualität liegt eine Beschwerde vor.',
+      stool: 'Der Hocker wackelt bis heute.',
+      answer: 'Der Stempel war zeitweise schneller als die Vorschrift.',
+      none: 'Kein einziger Fehler. Die Dienstaufsicht ist misstrauisch.',
+    },
+    cases: (n: number, all: number) => `Fälle: ${n} von ${all}`,
+    complaints: (n: number) => `Beschwerden: ${n}`,
+    witnessLabel: 'Bezeugt von',
+    witness: (name: string, species: string) => `${name}, ${species}`,
+    /* Read out instead of the picture */
+    alt: (mark: string, grade: string, title: string, sentence: string, remark: string) =>
+      `Dienstzeugnis mit der Note ${mark}, ${grade}. Titel: ${title}. ${sentence} ${remark}`,
+  },
   archive: {
     choose: {
       title: 'Welcher Platz ist deiner?',

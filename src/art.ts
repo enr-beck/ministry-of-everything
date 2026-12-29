@@ -282,7 +282,7 @@ export const SIGNS = [
 export const signArt = (sign: number, label: string) =>
   `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;
 
-/* Only for the app icons, see scripts/icons.ts */
+/* Only the figure, for the certificate and for the app icons in scripts/icons.ts */
 export const portrait = (species: Species, hat: Hat) => figure(species, hat);
 
 /* A loudspeaker, with waves or crossed out */
