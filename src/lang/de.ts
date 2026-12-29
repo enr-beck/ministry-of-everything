@@ -175,7 +175,7 @@ const de = {
     },
     trouble: {
       title: 'Was euch dazwischenkommt',
-      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, und im Praktikum gibt es keine Störungen. Sonst bringt ab dem zweiten Fall jeder eine mit, in jeder Schicht in anderer Reihenfolge.',
+      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, und im Praktikum gibt es keine Störungen. Sonst bringt ab dem zweiten Fall jeder eine mit, in jeder Schicht andere.',
       species: {
         vampire:
           'Muss vor Sonnenaufgang weg. Nach 90 Sekunden zerfällt er zu Asche, und ihr habt eine Beschwerde. Ohne Uhr bleiben die Vorhänge zu.',
@@ -202,11 +202,16 @@ const de = {
         werewolf:
           'Will je nach Mondphase einen Knochen, eine Bürste oder einen Ball. Bekommt er 45 Sekunden lang nichts oder das Falsche, frisst er das Formular.',
       },
-      fax: 'Zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
+      fax: 'Bis zu zweimal pro Schicht. Der Schalter sieht Lampe und Symbol, das Archiv kennt die zwei Handgriffe. Vorher wird nicht gestempelt.',
       powerCut:
-        'Einmal pro Schicht, für die Amtsleitung zweimal. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel. Auch der Kalender hängt im Dunkeln.',
+        'Höchstens einmal pro Schicht, für die Amtsleitung bis zu zweimal. Am Schalter ist es für einen Fall dunkel, und nur eine Taschenlampe hilft. Fahrt mit dem Finger oder der Maus über das Bild und sucht Kopf, Hut und Mitbringsel. Auch der Kalender hängt im Dunkeln.',
       lunchBreak:
-        'Einmal pro Schicht. Der Schalter hat 30 Sekunden lang den Mund voll und sagt nur „mhm“ für Ja und „mm-mm“ für Nein. Die anderen müssen die richtigen Fragen stellen.',
+        'Der Schalter hat 30 Sekunden lang den Mund voll und sagt nur „mhm“ für Ja und „mm-mm“ für Nein. Die anderen müssen die richtigen Fragen stellen.',
+      blockedTube:
+        'Das Formular steckt fest. Zählt laut herunter und zieht an zwei Geräten gleichzeitig den Hebel. Zwei Sekunden Abstand sind in Ordnung. Ob es geklappt hat, verrät der Druck am anderen Hebel.',
+      intern:
+        'Er sortiert alle Akten nach Augenfarbe und kleckert Kaffee auf die Namen. Ab dann muss der Schalter bis zum Ende der Schicht genau hinsehen, wer welche Augen hat.',
+      boss: 'Er kommt irgendwann im Lauf des Falls und bleibt zehn Sekunden. So lange müssen alle beschäftigt wirken: Der Schalter tippt ohne Pause und stempelt auf keinen Fall, die anderen diktieren.',
       motto:
         'Ein Motto wie Vollmond oder Betriebsprüfung bringt eine Sonderregel für alle Fälle der Schicht. Der Schalter sieht, welches heute gilt, das Archiv weiß, was es bedeutet. Im Praktikum gibt es keins.',
       circulars:
@@ -318,6 +323,44 @@ const de = {
       label: 'Angebissenes Käsebrot',
       doneTitle: 'Runtergeschluckt',
       doneText: 'Du darfst wieder reden. Die Krümel auf dem Formular gehören jetzt zur Akte.',
+    },
+    blockedTube: {
+      title: 'Die Rohrpost ist verstopft',
+      text: (who: DeskName) =>
+        `Das Formular steckt fest. ${who.The} hat unter „Störung“ auch einen Hebel. Zählt laut herunter und zieht beide gleichzeitig.`,
+      label: 'Rohrpost, in der eine Akte feststeckt',
+      pull: 'Hebel ziehen',
+      question: (who: DeskName) =>
+        `Welchen Druck zeigt der andere Hebel? ${who.The} kann es dir sagen.`,
+      check: 'Prüfen',
+      apart: 'Das war nicht gleichzeitig. Zählt noch einmal.',
+      lost: ' 10 Sekunden verloren.',
+      doneTitle: 'Die Rohrpost läuft wieder',
+      together: 'Plopp! Das Formular ist da.',
+      byItself:
+        'Auch das war nicht gleichzeitig, aber das Formular hatte genug und kam von allein.',
+    },
+    intern: {
+      title: 'Der Praktikant hat sortiert',
+      text: (who: DeskName) =>
+        `Alle Akten liegen bis zum Ende der Schicht nach Augenfarbe, und auf den Namen ist Kaffee. Sag ${who.toThe} Bescheid und schau genau hin: Welche Augenfarbe hat, wer da steht?`,
+      stain: 'Kaffeefleck',
+      reminder: 'Sag dazu, welche Augenfarbe du siehst.',
+    },
+    boss: {
+      title: 'Der Chef geht durch',
+      text: 'Gleich schaut er bei dir vorbei. Dann tippst du ohne Pause, bis er weg ist, und stempelst nichts. Warn die anderen, sie sollen dir etwas diktieren.',
+      label: 'Der Chef mit Brille, Schnurrbart und Kaffeetasse',
+      hereTitle: 'Der Chef ist da!',
+      hereText: 'Tippen, tippen, tippen! Und nichts stempeln.',
+      type: 'Tippen',
+      letter:
+        'Betreff: Ihr Betreff vom Betreff. Sehr geehrte Betreffende, betreffs des Betreffs teilen wir mit, dass wir mitteilen. ',
+      caught: 'Erwischt! Er bleibt noch. Weitertippen!',
+      givesUp: 'Er geht kopfschüttelnd weiter. Arbeit hat er hier keine gesehen.',
+      lost: ' 10 Sekunden verloren.',
+      doneTitle: 'Der Chef ist weg',
+      doneText: 'Er war beeindruckt. Ihr dürft wieder arbeiten.',
     },
   },
   quirks: {
@@ -455,6 +498,8 @@ const de = {
       water: (water: string) => `Falsches Wasser: ${water}`,
       treat: (treat: string) => `Formular gefressen, falsch war: ${treat}`,
       ashes: 'Zu Asche zerfallen',
+      tube: 'Hebel der Rohrpost nicht gleichzeitig gezogen',
+      boss: 'Vom Chef erwischt',
     },
     noMistakes: 'Keine Fehler.',
     swap: 'Tauscht für die nächste Schicht die Rollen. Vorschriften, Gebühren und Akten sind dann neu.',
@@ -553,6 +598,11 @@ const de = {
       head: ['Name', 'Mahnungen', 'Hausverbot'],
       yes: 'ja',
       no: 'nein',
+      sort: 'Der Praktikant hat sortiert',
+      unsort: 'Doch nach Namen sortieren',
+      sortedText:
+        'Alles liegt jetzt nach Augenfarbe. Frag bei jedem Fall danach, denn die Namen auf den Formularen sind nicht mehr ganz zu lesen.',
+      eyes: { blue: 'Blaue Augen', yellow: 'Gelbe Augen', red: 'Rote Augen' },
     },
     fees: {
       title: 'Gebühr nach Wesen',
@@ -573,6 +623,14 @@ const de = {
       text: 'Frag nach der Farbe der Lampe und dem Symbol auf der Anzeige.',
       head: ['Lampe', 'Symbol', 'Erst, dann'],
       then: ', dann ',
+      blockedTube: 'Wenn die Rohrpost verstopft ist',
+      blockedTubeText:
+        'Zählt laut herunter und zieht gleichzeitig, du hier und der Schalter bei sich. Sag ihm danach, welchen Druck dein Hebel zeigt.',
+      pull: 'Hebel ziehen',
+      pressure: (n: number) => `Druck: <b>${n}</b>`,
+      boss: 'Wenn der Chef durchgeht',
+      bossText:
+        'Dann muss der Schalter zehn Sekunden lang tippen und darf nicht stempeln. Wirk auch du beschäftigt und diktier ihm mit ernster Stimme irgendetwas Amtliches.',
       powerCut: 'Bei Stromausfall',
       powerCutText:
         'Der Schalter sieht nur, was gerade im Licht der Taschenlampe liegt. Frag einzeln nach Gesicht, Hut und Mitbringsel, und wenn nötig nach dem Kalender.',

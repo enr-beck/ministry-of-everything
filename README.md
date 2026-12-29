@@ -24,7 +24,7 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 |---|---|---|---|---|
 | Internship | 5 | 10 minutes | none | none |
 | Clerk | 5 | 10 minutes | yes | from the second case on |
-| Head of office | 6 | 8 minutes | yes | from the second case on, two power cuts |
+| Head of office | 6 | 8 minutes | yes | from the second case on, up to two power cuts |
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
@@ -55,7 +55,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Regulars: whoever was rejected may come back later in the same shift, offended and with one more warning than in the file
 - Fifteen circulars that change the rules in the middle of the shift, two of them in every shift
 - Three levels of difficulty, from an internship to head of office
-- Three kinds of fault, in a new order in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, and in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm"
+- Six kinds of fault, others in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm", the tube post is blocked until two players pull a lever at the same time, the intern sorts all files by eye colour and spills coffee on the names, and while the boss walks by the counter has to keep typing
 - New rules, fees, files, paper colours and codes in every shift
 - Sounds at the counter: the bang of the stamp, a gong for every new queue number and a creaking, crackling fax machine. The loudspeaker at the top turns them off
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
@@ -66,7 +66,7 @@ What has changed so far is in the [changelog](CHANGELOG.md), which the game also
 
 The devices are not connected. All of them compute the same shift from the code. That means all need the same version of the page.
 
-A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The time is not in it, because the clock only runs at the counter. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
+A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The time is not in it, because the clock only runs at the counter. The tube post is the only thing that compares the clocks of two devices: each lever shows a number that depends on the time, and the counter enters the other one. If a clock is wrong, the form comes loose after three tries. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
 The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
 

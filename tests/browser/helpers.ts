@@ -93,6 +93,16 @@ export async function readTables(page: Page, name: Tab) {
     );
 }
 
+/* Pulls both levers of the blocked tube post. "helper" is the page of whoever helps the counter. */
+export async function clearTube(page: Page, helper: Page) {
+  await openTab(helper, 'fax');
+  await helper.locator('[data-do=pull]').click();
+  await page.locator('#fault [data-do=pull]').click();
+  const pressure = (await helper.locator('#folder .status b').textContent())!;
+  await page.locator('#pressure').fill(pressure);
+  await page.locator('#pressure-form button').click();
+}
+
 export async function stamp(page: Page, { stamp, fee, paper }: Result) {
   await page.locator(`#stamp${stamp}`).check();
   await page.locator(`#fee${fee}`).check();

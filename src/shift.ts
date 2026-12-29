@@ -6,18 +6,19 @@ import * as R from './rules.ts';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 7;
+export const SHIFT_VERSION = 8;
 
 export interface Applicant extends R.Facts {
   name: string;
+  eyes: R.Eyes;
   /* Which of the stories they tell, see src/stories.ts */
   story: number;
   /* Only for somebody who comes back: what they say first, and the case of their first visit */
   grumble?: number;
   firstVisit?: number;
 }
-/* The name, warnings and ban in the files of the archive */
-export type PersonFile = Pick<Applicant, 'name' | 'warnings' | 'banned'>;
+/* What is in the files of the archive */
+export type PersonFile = Pick<Applicant, 'name' | 'eyes' | 'warnings' | 'banned'>;
 export type Fault =
   { id: 'fire'; lamp: R.Lamp; symbol: R.FaxSymbol } | { id: Exclude<R.FaultId, 'fire'> };
 export interface TrollHead {
@@ -153,8 +154,11 @@ export function makeShift(code: string): Shift {
   const files: PersonFile[] = [];
   const cases: Applicant[] = [];
   for (let i = 0; i < count; i++) {
-    const group = shuffle(groups[i]!).map((name) => ({
+    /* Names that sound alike never have the same colour of eyes */
+    const eyes = shuffle(R.EYES);
+    const group = shuffle(groups[i]!).map((name, at) => ({
       name,
+      eyes: eyes[at]!,
       warnings: below(4),
       banned: random() < 0.3,
     }));
@@ -275,9 +279,11 @@ export function makeShift(code: string): Shift {
   }
 
   /* For each case its fault, the first one has none */
-  shuffle(faults).forEach((id, i) => {
-    shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop()! } : { id };
-  });
+  shuffle(faults)
+    .slice(0, count - 1)
+    .forEach((id, i) => {
+      shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop()! } : { id };
+    });
 
   /* What floats in the mermaid's bathtub, and which water belongs to it */
   quirks.float = pick(R.FLOATS);
@@ -343,6 +349,26 @@ export const matchingFiles = (files: PersonFile[], name: string, burnt: number[]
       f.name.length === name.length &&
       [...f.name].every((x, i) => (burnt.includes(i) ? x !== ' ' : x === name[i])),
   );
+
+/* From the visit of the intern on, the files are sorted by eye colour and the names on the forms are stained */
+export const internWasHere = (shift: Pick<Shift, 'faults'>, i: number) =>
+  Object.entries(shift.faults).some(([at, fault]) => fault?.id === 'intern' && Number(at) <= i);
+
+/* What the coffee leaves of a name: for each of its words the beginning and the end that it shares with the
+   names that sound alike. Between them is a stain, or nothing if the whole word is the same. */
+export function stainedName(alike: readonly string[]): [start: string, end: string | undefined][] {
+  const words = alike.map((name) => name.split(' '));
+  return words[0]!.map((word, at) => {
+    const all = words.map((x) => x[at]!);
+    if (all.every((x) => x === word)) return [word, undefined];
+    const shortest = Math.min(...all.map((x) => x.length));
+    let start = 0;
+    while (start < shortest && all.every((x) => x[start] === word[start])) start++;
+    let end = 0;
+    while (end < shortest - start && all.every((x) => x.at(-1 - end) === word.at(-1 - end))) end++;
+    return [word.slice(0, start), word.slice(word.length - end)];
+  });
+}
 
 /* The same shift for players who take the shapeshifter for what it pretends to be */
 export const fallFor = (shift: Shift): Shift => ({
