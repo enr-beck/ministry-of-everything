@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.29] - 2026-12-29 18:16 UTC - Connected devices
+
+### Added
+
+- On the start screen, the counter can connect the devices. Every desk then sees the clock. This is a trial and needs the internet, everything else works as before. ([#32](https://github.com/enr-beck/ministry-of-everything/pull/32))
+
+### Changed
+
+- If the devices are connected, a power cut hits every desk. All you have left is a torch. ([#32](https://github.com/enr-beck/ministry-of-everything/pull/32))
+
 ## [0.1.28] - 2026-12-29 17:30 UTC - Three new faults
 
 ### Added

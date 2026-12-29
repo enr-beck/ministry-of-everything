@@ -13,11 +13,19 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
-  webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173/',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'npm run preview -- --port 4173 --strictPort',
+      url: 'http://localhost:4173/',
+      reuseExistingServer: !process.env.CI,
+    },
+    /* The room server from the same build */
+    {
+      command: 'node dist-server/rooms.mjs',
+      url: 'http://127.0.0.1:18431/room',
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     /* narrower than the real device, because that is where texts stop fitting first */

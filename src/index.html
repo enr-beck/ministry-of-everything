@@ -84,6 +84,12 @@
                 ></span
               ></label>
             </div>
+            <!-- Only where there is a room server, see src/main.ts -->
+            <div class="choice" id="room-option" hidden>
+              <label
+                ><input type="checkbox" id="with-room" /><span data-t="start.room"></span
+              ></label>
+            </div>
             <button class="go" data-t="start.openCounter"></button>
           </form>
           <form class="paper" id="archive-form">
@@ -117,6 +123,7 @@
           <span><span data-t="bar.code"></span> <b id="counter-code"></b></span>
           <span id="case-number"></span>
           <span id="complaints"></span>
+          <span id="counter-room"></span>
           <button class="leave" data-t="bar.leave"></button>
         </div>
       </div>
@@ -125,6 +132,7 @@
           <h2 data-t="waiting.title"></h2>
           <div id="big-code" class="big-code"></div>
           <p id="others"></p>
+          <p id="connected" role="status"></p>
           <p data-t="waiting.text"></p>
           <button class="go" id="next" data-t="waiting.next"></button>
         </div>
@@ -168,7 +176,9 @@
       <div class="bar">
         <div>
           <b id="desk-name"></b>
+          <span id="shared-clock"></span>
           <span><span data-t="bar.code"></span> <b id="archive-code"></b></span>
+          <span id="archive-room" role="status"></span>
           <button class="leave" data-t="bar.leave"></button>
         </div>
       </div>
@@ -177,6 +187,8 @@
         <nav role="tablist" id="tabs"></nav>
         <div id="folder" class="paper" role="tabpanel"></div>
       </main>
+      <!-- A power cut in the room. Lets all clicks through -->
+      <div id="darkness" hidden><p role="status" data-t="room.powerCut"></p></div>
     </section>
 
     <section id="changelog" hidden>

@@ -28,6 +28,8 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
+**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, and a power cut leaves all of them with only a torch. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
+
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
 The game can be installed as an app and then also runs without a network, except for your voice chat:
@@ -63,11 +65,17 @@ What has changed so far is in the [changelog](CHANGELOG.md), which the game also
 
 ## How it works
 
-The devices are not connected. All of them compute the same shift from the code. That means all need the same version of the page.
+The devices do not need to be connected. All of them compute the same shift from the code. That means all need the same version of the page.
 
 A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The time is not in it, because the clock only runs at the counter. The tube post is the only thing that compares the clocks of two devices: each lever shows a number that depends on the time, and the counter enters the other one. If a clock is wrong, the form comes loose after three tries. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
 The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
+
+### Rooms
+
+Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and whether there is a power cut, and the server passes that on. All rules stay on the devices, and the server never learns anything about a case or its solution. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+
+The option only appears where a room server answers. Another event for all desks is a new entry in `EVENTS` in `src/room-messages.ts`, sent by `src/counter.ts` and shown by `src/archive.ts`.
 
 ## Development
 
@@ -80,10 +88,11 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the game and the page "How to play" into `dist`, and the way there from the old address into `dist-move` |
+| `npm run rooms` | Starts the room server, for connected devices during development. Run it next to `npm run dev` |
+| `npm run build` | Builds the game and the page "How to play" into `dist`, the way there from the old address into `dist-move`, and the room server into `dist-server` |
 | `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it |
 | `npm run typecheck` | Checks the types, also of the tests and of the service worker |
-| `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match |
+| `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match. Also checks the room server |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run format` | Formats the code |
 
@@ -101,6 +110,8 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/lang/` | All texts, one file per language |
 | `src/desks.ts` | Which desk has which tabs |
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
+| `src/room.ts`, `src/room-messages.ts` | The connection to the room, and what is said over it |
+| `server/` | The room server |
 | `src/art.ts` | All drawings |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |
@@ -126,7 +137,7 @@ The game runs at <https://ministry-of-everything.softcapgames.com/>, behind the 
 Setting it up, once:
 
 1. **DNS:** `ministry-of-everything.softcapgames.com` has an A record with the address of the server.
-2. **Server:** The key belongs only to GitHub Actions and may only publish this game.
+2. **Server:** The script sets up the website and the room server, and installs Node if there is none. The key belongs only to GitHub Actions and may only publish this game.
 
    ```bash
    ssh-keygen -t ed25519 -N "" -C ministry-of-everything-deploy -f deploy_key
@@ -145,3 +156,7 @@ Setting it up, once:
    | `MOVED`            | variable | `true` as soon as the game works at the new address. Until then, the game also stays at the old address |
 
 4. Actions → CI → Run workflow, after each change to these settings.
+
+After a change to `deploy/setup.sh`, copy it to the server and run it there again (step 2, with the same public key).
+
+The room server is the service `ministry-rooms`, listens on port 18431 of the server only and is reached through Caddy at `/room`. If the port is taken, choose another one with `ROOM_PORT=<port>` in front of `bash`. A deployment brings its new version along, and the service then restarts by itself within seconds. `systemctl status ministry-rooms` says how it is doing.

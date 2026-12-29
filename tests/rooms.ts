@@ -1,0 +1,202 @@
+/* Checks the room server: first the rooms alone, then the real server over WebSocket. Part of npm test */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { KEEP_WITHOUT_HOST, MAX_OTHERS, MAX_ROOMS, Rooms } from '../server/rooms.ts';
+import {
+  readClientMessage,
+  readServerMessage,
+  type RoomState,
+  type ServerMessage,
+} from '../src/room-messages.ts';
+
+const KEY = 'a'.repeat(32);
+const CODE = 'ABCDEF';
+const running: RoomState = { phase: 'running', left: 60_000, event: null };
+const dark: RoomState = { ...running, event: 'powerCut' };
+
+/* ---------- Messages ---------- */
+{
+  const host = { type: 'host', code: CODE, key: KEY, state: running };
+  const read = (x: unknown) => readClientMessage(JSON.stringify(x));
+  assert.deepEqual(read(host), host);
+  /* Nothing else is passed on, above all no solution */
+  assert.deepEqual(read({ ...host, state: { ...running, stamp: 1 }, more: 1 }), host);
+  assert.equal(readClientMessage('{'), undefined);
+  for (const bad of [
+    null,
+    [],
+    { type: 'join', code: 'abcdef' },
+    { type: 'join', code: 'ABCDEFG' },
+    { ...host, key: 'short' },
+    { ...host, state: { ...running, event: 'party' } },
+    { ...host, state: { ...running, phase: 'later' } },
+    { ...host, state: { ...running, left: -1 } },
+    { ...host, state: { ...running, left: '5' } },
+    { ...host, state: null },
+  ])
+    assert.equal(read(bad), undefined, JSON.stringify(bad));
+  assert.equal(readServerMessage('{"type":"room"}'), undefined);
+}
+
+/* ---------- Rooms ---------- */
+let now = 0;
+class Device {
+  heard: ServerMessage[] = [];
+  send(message: ServerMessage) {
+    this.heard.push(message);
+  }
+  get last() {
+    return this.heard.at(-1);
+  }
+}
+const host = (rooms: Rooms, device: Device, state = running, key = KEY, code = CODE) =>
+  rooms.receive(device, { type: 'host', code, key, state });
+const join = (rooms: Rooms, device: Device, code = CODE) =>
+  rooms.receive(device, { type: 'join', code });
+
+{
+  const rooms = new Rooms(() => now);
+  const [counter, archive, stranger] = [new Device(), new Device(), new Device()];
+  join(rooms, archive);
+  assert.deepEqual(archive.last, { type: 'none' });
+
+  /* Everyone gets the same clock, which goes on by itself */
+  host(rooms, counter);
+  now += 10_000;
+  join(rooms, archive);
+  const after10 = { type: 'room', state: { ...running, left: 50_000 }, others: 1, host: true };
+  assert.deepEqual(archive.last, after10);
+  assert.deepEqual(counter.last, after10);
+
+  /* Before the first case it stands still */
+  const waitingRoom = new Rooms(() => now);
+  const waiting: RoomState = { phase: 'waiting', left: 60_000, event: null };
+  host(waitingRoom, stranger, waiting);
+  now += 5000;
+  waitingRoom.heartbeat();
+  assert.deepEqual(stranger.last, { type: 'room', state: waiting, others: 0, host: true });
+
+  /* The power cut reaches the others, and nobody but the counter can cause or end one */
+  host(rooms, counter, dark);
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: true });
+  host(rooms, stranger, running, 'b'.repeat(32));
+  assert.deepEqual(stranger.last, { type: 'taken' });
+  host(rooms, archive, running, 'b'.repeat(32));
+  rooms.receive(archive, { type: 'close' });
+  rooms.heartbeat();
+  assert.deepEqual(counter.last, { type: 'room', state: dark, others: 1, host: true });
+
+  /* The counter is gone for a moment and comes back over a new connection, before or after the old one ends */
+  rooms.left(counter);
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: false });
+  const [again, oncemore] = [new Device(), new Device()];
+  host(rooms, again, dark);
+  host(rooms, oncemore, dark);
+  rooms.left(again);
+  rooms.heartbeat();
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: true });
+
+  /* Leaving the shift closes the room for all */
+  rooms.receive(oncemore, { type: 'close' });
+  assert.deepEqual(archive.last, { type: 'closed' });
+  assert.equal(rooms.size, 0);
+  join(rooms, archive);
+  assert.deepEqual(archive.last, { type: 'none' });
+}
+{
+  /* Abandoned rooms disappear, and there is an end to both rooms and devices */
+  const rooms = new Rooms(() => now);
+  const counter = new Device();
+  host(rooms, counter);
+  for (let i = 0; i < MAX_OTHERS; i++) join(rooms, new Device());
+  const oneTooMany = new Device();
+  join(rooms, oneTooMany);
+  assert.deepEqual(oneTooMany.last, { type: 'none' });
+  rooms.left(counter);
+  now += KEEP_WITHOUT_HOST;
+  rooms.heartbeat();
+  assert.equal(rooms.size, 1);
+  now += 1;
+  rooms.heartbeat();
+  assert.equal(rooms.size, 0);
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const code = (i: number) => 'AAAA' + letters[Math.floor(i / 26)] + letters[i % 26];
+  for (let i = 0; i < MAX_ROOMS; i++) host(rooms, new Device(), running, KEY, code(i));
+  const last = new Device();
+  host(rooms, last, running, KEY, 'BBBBBB');
+  assert.deepEqual(last.last, { type: 'taken' });
+}
+
+/* ---------- The real server ---------- */
+const PORT = 18086;
+/* A copy, to see that the server ends by itself when a deployment replaces it */
+const folder = mkdtempSync(path.join(tmpdir(), 'ministry-rooms-'));
+const file = path.join(folder, 'main.ts');
+copyFileSync(path.join(import.meta.dirname, '../server/main.ts'), file);
+const absolute = (name: string) => JSON.stringify(path.join(import.meta.dirname, '..', name));
+writeFileSync(
+  file,
+  readFileSync(file, 'utf8')
+    .replace("'./rooms.ts'", absolute('server/rooms.ts'))
+    .replace("'../src/room-messages.ts'", absolute('src/room-messages.ts'))
+    .replace("'ws'", absolute('node_modules/ws/wrapper.mjs')),
+);
+const server = spawn(process.execPath, [file], {
+  env: { ...process.env, ROOM_PORT: String(PORT), EXIT_ON_UPDATE: '0.1' },
+  stdio: 'inherit',
+});
+const ended = new Promise<number | null>((resolve) => server.on('exit', resolve));
+try {
+  const get = (name: string) => fetch(`http://127.0.0.1:${PORT}/${name}`).catch(() => null);
+  for (let i = 0; i < 100 && !(await get('room')); i++) await wait(50);
+  assert.equal((await get('room'))!.status, 204);
+  assert.equal((await get('other'))!.status, 404);
+
+  const connect = async () => {
+    const socket = new WebSocket(`ws://127.0.0.1:${PORT}/room`);
+    const heard: ServerMessage[] = [];
+    socket.onmessage = (e) => heard.push(readServerMessage(String(e.data))!);
+    await new Promise((resolve, reject) => {
+      socket.onopen = resolve;
+      socket.onerror = reject;
+    });
+    return { socket, heard, say: (x: unknown) => socket.send(JSON.stringify(x)) };
+  };
+  const until = async (is: () => boolean, what: string) => {
+    for (let i = 0; i < 100 && !is(); i++) await wait(20);
+    assert.ok(is(), what);
+  };
+  const [counter, archive, rude] = [await connect(), await connect(), await connect()];
+  counter.say({ type: 'host', code: CODE, key: KEY, state: running });
+  await until(() => counter.heard.length > 0, 'the counter opens a room');
+  archive.say({ type: 'join', code: CODE });
+  await until(() => archive.heard.length > 0, 'the archive finds it');
+  counter.say({ type: 'host', code: CODE, key: KEY, state: dark });
+  const isDark = (x?: ServerMessage) => x?.type === 'room' && x.state.event === 'powerCut';
+  await until(() => isDark(archive.heard.at(-1)), 'the power cut arrives');
+  rude.say({ type: 'nonsense' });
+  await until(() => rude.socket.readyState === WebSocket.CLOSED, 'nonsense ends the connection');
+  counter.socket.close();
+  const isAlone = (x?: ServerMessage) => x?.type === 'room' && !x.host;
+  await until(() => isAlone(archive.heard.at(-1)), 'the archive hears that the counter is gone');
+
+  /* Other websites cannot use it */
+  const { WebSocket: Client } = await import('ws');
+  const foreign = new Client(`ws://127.0.0.1:${PORT}/room`, { origin: 'https://example.com' });
+  await assert.rejects(
+    new Promise((resolve, reject) => foreign.on('open', resolve).on('error', reject)),
+    /403/,
+  );
+
+  assert.equal(server.exitCode, null);
+  writeFileSync(file, '// newer');
+  assert.equal(await Promise.race([ended, wait(3000, 'still running')]), 0);
+} finally {
+  server.kill();
+  rmSync(folder, { recursive: true, force: true });
+}
+console.log('OK: rooms');

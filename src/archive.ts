@@ -2,15 +2,19 @@
    share the tabs (src/desks.ts). */
 import { SIGNS, signArt } from './art.ts';
 import { type Desk, type DeskLists, desksFor, type Tab } from './desks.ts';
-import { bold, list, table } from './html.ts';
+import { bold, list, minutes, table } from './html.ts';
 import { texts } from './i18n.ts';
+import { enterRoom, type RoomView, timeLeft } from './room.ts';
 import * as R from './rules.ts';
-import { $, type ArchiveState, enter, save } from './session.ts';
+import { $, type ArchiveState, enter, save, state as current } from './session.ts';
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
 
 /* Set by openArchive, before anything else here is used */
 let state: ArchiveState;
 let shift: Shift;
+/* null as long as there is no room */
+let room: RoomView | null = null;
+let timer: ReturnType<typeof setInterval> | undefined;
 
 const players = () => readCode(state.code)!.players;
 /* Without faults or a motto nobody needs the tab about them */
@@ -30,8 +34,68 @@ export function openArchive(newState: ArchiveState) {
   shift = enter(newState);
   const names = Object.keys(desks()) as Desk[];
   if (names.length === 1) state.desk = names[0]!;
+  room = null;
+  const onChange = (view: RoomView) => {
+    room = view;
+    state.room = view.status !== 'closed';
+    save();
+    drawRoom();
+  };
+  /* The counter may have opened one. If not, this gives up after a while */
+  enterRoom({ code: state.code, known: !!state.room, onChange });
   draw();
+  clearInterval(timer);
+  timer = setInterval(tick, 500);
 }
+
+/* ---------- The room, if the counter has connected the devices ---------- */
+
+function tick() {
+  if (current !== state) clearInterval(timer);
+  else drawRoomClock();
+}
+
+function drawRoomClock() {
+  const clock = $('shared-clock');
+  const shown = room?.status === 'open' && room.phase !== 'over';
+  clock.hidden = !shown;
+  if (!shown) return;
+  const left = timeLeft(room!);
+  clock.textContent = left === null ? texts.bar.noClock : minutes(Math.ceil(left / 1000));
+  clock.classList.toggle('short', left !== null && left < 60_000);
+}
+
+function drawRoom() {
+  const t = texts.room;
+  drawRoomClock();
+  const status = () => {
+    if (!room) return state.room ? t.lost : '';
+    if (room.status !== 'open') return room.status === 'closed' ? t.closed : t.lost;
+    if (room.phase === 'over') return t.over;
+    return room.host ? '' : t.counterAway;
+  };
+  $('archive-room').textContent = status();
+  /* Whoever has lost the counter is not left in the dark */
+  $('darkness').hidden = !(
+    state.desk &&
+    room?.status === 'open' &&
+    room.host &&
+    room.event === 'powerCut'
+  );
+}
+
+/* The torch follows a mouse or finger, and the keyboard from one button to the next */
+function pointTorch(x: number, y: number) {
+  $('darkness').style.setProperty('--x', `${x}px`);
+  $('darkness').style.setProperty('--y', `${y}px`);
+}
+$('archive').onpointermove = $('archive').onpointerdown = (e) => pointTorch(e.clientX, e.clientY);
+$('archive').addEventListener('focusin', (e) => {
+  const target = e.target as Element;
+  if (!target.matches(':focus-visible')) return;
+  const box = target.getBoundingClientRect();
+  pointTorch(box.left + Math.min(box.width / 2, 100), box.top + box.height / 2);
+});
 
 /* Only drawn once a desk is chosen */
 const PAGES: Record<Tab, () => string> = {
@@ -179,6 +243,7 @@ const PAGES: Record<Tab, () => string> = {
 
 function draw() {
   save();
+  drawRoom();
   $('archive-code').textContent = state.code;
   $('desk-name').textContent = state.desk ? texts.desks[state.desk].name : '';
   $('choose-desk').hidden = !!state.desk;

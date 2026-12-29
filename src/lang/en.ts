@@ -35,6 +35,7 @@ const en: Texts = {
     times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
+    room: 'Connect the devices (trial): everyone sees the clock, and a power cut hits every desk. Needs the internet.',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:
@@ -240,6 +241,17 @@ const en: Texts = {
     leave: 'Leave',
     sure: 'Really?',
     noClock: 'No clock',
+  },
+  /* Only if the counter has connected the devices */
+  room: {
+    connected: (n, all) => `Connected: ${n} of ${all}`,
+    lost: 'No connection',
+    counterAway: 'Counter not connected',
+    closed: 'Room closed',
+    over: 'Shift over',
+    taken:
+      'Somebody else is using this code right now. Leave the shift and open the counter again.',
+    powerCut: 'Power cut! Your torch follows your finger or the mouse.',
   },
   waiting: {
     title: 'Pass on this code',
