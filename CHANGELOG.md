@@ -2,7 +2,7 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.29] - 2026-12-29 18:16 UTC - Connected devices
+## [0.1.30] - 2026-12-29 18:16 UTC - Connected devices
 
 ### Added
 
@@ -11,6 +11,12 @@ What players notice in Ministry of Everything, newest version first. The game sh
 ### Changed
 
 - If the devices are connected, a power cut hits every desk. All you have left is a torch. ([#32](https://github.com/enr-beck/ministry-of-everything/pull/32))
+
+## [0.1.29] - 2026-12-29 18:02 UTC - The counter makes noise
+
+### Added
+
+- The counter now has sounds: the stamp bangs, a gong calls the next queue number, and a burning fax machine creaks and crackles. The loudspeaker at the top turns them off, and the game remembers that. ([#28](https://github.com/enr-beck/ministry-of-everything/pull/28))
 
 ## [0.1.28] - 2026-12-29 17:30 UTC - Three new faults
 

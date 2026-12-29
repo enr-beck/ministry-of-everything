@@ -284,3 +284,8 @@ export const signArt = (sign: number, label: string) =>
 
 /* Only for the app icons, see scripts/icons.ts */
 export const portrait = (species: Species, hat: Hat) => figure(species, hat);
+
+/* A loudspeaker, with waves or crossed out */
+export const soundIcon = (on: boolean) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>` +
+  `<path d="${on ? 'M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12' : 'M16 9l6 6M22 9l-6 6'}"/></svg>`;

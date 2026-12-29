@@ -241,6 +241,7 @@ const en: Texts = {
     leave: 'Leave',
     sure: 'Really?',
     noClock: 'No clock',
+    sounds: 'Sounds',
   },
   /* Only if the counter has connected the devices */
   room: {

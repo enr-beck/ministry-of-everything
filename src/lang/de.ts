@@ -251,6 +251,7 @@ const de = {
     leave: 'Verlassen',
     sure: 'Wirklich?',
     noClock: 'Ohne Uhr',
+    sounds: 'Geräusche',
   },
   /* Only if the counter has connected the devices */
   room: {

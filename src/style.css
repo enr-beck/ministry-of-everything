@@ -276,6 +276,30 @@ svg {
   color: #fff;
   padding: 4px 12px;
 }
+/* Next to "Leave" at the right edge */
+#sounds {
+  width: 44px;
+  padding: 8px;
+}
+#sounds + button {
+  margin-left: 0;
+}
+/* So that both buttons stay in the second line on a phone */
+@media (max-width: 420px) {
+  #counter .bar > div {
+    column-gap: 8px;
+  }
+  #counter .bar .leave {
+    padding: 4px 8px;
+  }
+}
+#sounds svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 #clock,
 #shared-clock {
   font-size: 24px;
@@ -471,6 +495,12 @@ legend {
 #pressure-form label {
   display: block;
   margin-bottom: 8px;
+}
+/* Without a room there is nothing to say about it */
+#counter-room:empty,
+#archive-room:empty,
+#connected:empty {
+  display: none;
 }
 /* A power cut in the room: only the bar and a circle around the finger can be seen */
 #darkness {
