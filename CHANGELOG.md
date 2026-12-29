@@ -6,7 +6,7 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- The counter now has sounds: the stamp bangs, a gong calls the next queue number, and a burning fax machine creaks and crackles. The loudspeaker at the top turns them off, and the game remembers that. ([#27](https://github.com/enr-beck/ministry-of-everything/pull/27))
+- The counter now has sounds: the stamp bangs, a gong calls the next queue number, and a burning fax machine creaks and crackles. The loudspeaker at the top turns them off, and the game remembers that. ([#28](https://github.com/enr-beck/ministry-of-everything/pull/28))
 
 ## [0.1.25] - 2026-12-29 00:29 UTC - New cap in the intro
 
