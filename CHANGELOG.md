@@ -6,7 +6,7 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Changed
 
-- When the devices are connected, every desk now sees the service certificate and all mistakes after the shift, not only the counter. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+- When the devices are connected, every desk now sees the service certificate and all mistakes after the shift, not only the counter. ([#37](https://github.com/enr-beck/ministry-of-everything/pull/37))
 
 ## [0.1.31] - 2026-12-29 18:29 UTC - Connected devices
 
