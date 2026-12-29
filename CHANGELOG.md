@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.25] - 2026-12-29 00:29 UTC - New cap in the intro
+
+### Changed
+
+- The mascot in the intro of Soft Cap Games now wears a cap with controller buttons. ([#25](https://github.com/enr-beck/ministry-of-everything/pull/25))
+
 ## [0.1.24] - 2026-12-29 00:02 UTC - A short intro
 
 ### Added

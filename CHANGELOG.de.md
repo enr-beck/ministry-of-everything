@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.25] - 2026-12-29 00:29 UTC - Neue Mütze im Intro
+
+### Geändert
+
+- Das Maskottchen im Intro von Soft Cap Games trägt jetzt eine Mütze mit Controller-Knöpfen.
+
 ## [0.1.24] - 2026-12-29 00:02 UTC - Ein kurzes Intro
 
 ### Neu
