@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.30] - 2026-12-29 18:16 UTC - Verbundene Geräte
+## [0.1.31] - 2026-12-29 18:29 UTC - Verbundene Geräte
 
 ### Neu
 
@@ -11,6 +11,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 
 - Sind die Geräte verbunden, trifft ein Stromausfall jeden Platz. Euch bleibt nur eine Taschenlampe.
+
+## [0.1.30] - 2026-12-29 18:08 UTC - Dienstzeugnis
+
+### Neu
+
+- Nach jeder Schicht bekommt der Schalter jetzt ein Dienstzeugnis mit einer Note, einem Titel für das Team und einer besonderen Bemerkung. Ihr könnt es als Bild teilen oder speichern.
 
 ## [0.1.29] - 2026-12-29 18:02 UTC - Am Schalter wird es laut
 
