@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.32] - 2026-12-29 20:05 UTC - The boss visits everyone
+
+### Changed
+
+- If the devices are connected, the boss turns up at every desk at the same time. Everyone has to press a button quickly to look busy. Each desk that is too late costs the team ten seconds. ([#35](https://github.com/enr-beck/ministry-of-everything/pull/35))
+
 ## [0.1.31] - 2026-12-29 18:29 UTC - Connected devices
 
 ### Added

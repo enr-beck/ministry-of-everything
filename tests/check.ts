@@ -726,6 +726,7 @@ for (const species of R.SPECIES)
     ashes: { kind: 'ashes' },
     tube: { kind: 'tube' },
     boss: { kind: 'boss' },
+    late: { kind: 'late', desks: 2 },
     stool: { kind: 'stool', stool: '1' },
     water: { kind: 'water', water: '1' },
     treat: { kind: 'treat', treat: '1' },
