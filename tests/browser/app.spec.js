@@ -62,6 +62,8 @@ test('starts and plays without a network', async ({ page, server }) => {
   server.online = false;
   await page.reload();
   await expect(page.locator('h1')).toHaveText('Amt für Alles');
+  /* The intro is part of the offline copy */
+  expect(await page.evaluate(() => typeof window.softCapSplash)).toBe('object');
   await page.locator('#whats-new').click();
   await expect(page.locator('#versions details')).toHaveCount(10);
   await page.locator('#changelog-back').click();

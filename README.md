@@ -105,6 +105,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `CHANGELOG.md`, `CHANGELOG.de.md` | What players notice in each version, in English and German. Both are built into the game |
 | `src/html.js` | Small pieces of HTML that several pages need |
 | `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
+| `public/softcap-splash.js` | The intro of Soft Cap Games before the start screen. An unchanged copy, the original is in [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
 | `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |

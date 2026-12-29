@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.24] - 2026-12-29 00:02 UTC - A short intro
+
+### Added
+
+- The logo of Soft Cap Games now appears before the start screen. It takes about three seconds, and any key, click or tap skips it. ([#24](https://github.com/enr-beck/ministry-of-everything/pull/24))
+
 ## [0.1.23] - 2026-12-28 23:39 UTC - Choose your time
 
 ### Added
