@@ -7,13 +7,13 @@ export const ROOM_PATH = 'room';
 export const HEARTBEAT_SECONDS = 20;
 
 export const PHASES = ['waiting', 'running', 'over'] as const;
-export const EVENTS = ['powerCut'] as const;
+export const EVENTS = ['powerCut', 'jammedDrawer', 'tornFees', 'jammedLocker'] as const;
 export type RoomEvent = (typeof EVENTS)[number];
 export interface RoomState {
   phase: (typeof PHASES)[number];
   /* Milliseconds instead of a time of day, because the clocks of the devices may differ. null: no clock */
   left: number | null;
-  /* What is happening at every desk right now */
+  /* What is happening at the other desks right now: at every one, or at one of them (src/station-faults.ts) */
   event: RoomEvent | null;
 }
 

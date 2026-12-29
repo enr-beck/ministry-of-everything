@@ -31,6 +31,8 @@ import {
   type TrollHead,
 } from './shift.ts';
 import { drawSoundButton, play } from './sounds.ts';
+import { stationBox } from './station-box.ts';
+import { stationFault, type StationFaults, stationFaults } from './station-faults.ts';
 import { storyFor } from './stories.ts';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
@@ -40,6 +42,7 @@ const TORCH_STEP = 20;
 /* Set by openCounter, before anything else here is used */
 let state: CounterState;
 let shift: Shift;
+let stations: StationFaults;
 let timer: ReturnType<typeof setInterval> | undefined;
 let torch = TORCH_START;
 /* null until something is known about the room */
@@ -105,6 +108,7 @@ export function openCounter(newState: CounterState) {
   const defaults = { records: [], time: newState.minutes ? 'normal' : 'none' } as const;
   state = { ...defaults, ...newState };
   shift = enter(state);
+  stations = stationFaults(state.code, shift);
   openRoom();
   $<HTMLFormElement>('decision').reset();
   $('message').textContent = '';
@@ -133,7 +137,13 @@ function openRoom() {
   enterRoom({ code: state.code, key: state.room, onChange });
 }
 
-/* Only the clock and what happens at every desk, nothing about the case */
+/* What hits the other desks as well */
+function sharedEvent() {
+  if (state.case < 0 || state.end) return null;
+  return currentFault() === 'powerCut' ? 'powerCut' : (stations.at[state.case] ?? null);
+}
+
+/* Only the clock and the event, nothing about the case */
 function shareShift() {
   const running = state.case >= 0;
   share({
@@ -143,7 +153,7 @@ function shareShift() {
       : running
         ? { endsAt: state.endsAt }
         : { left: state.minutes * 60000 },
-    event: running && !state.end && currentFault() === 'powerCut' ? 'powerCut' : null,
+    event: sharedEvent(),
   });
 }
 
@@ -154,6 +164,8 @@ function drawRoom() {
   const others = isOpen ? t.connected(room!.others, all) : t.lost;
   $('counter-room').textContent = state.room ? others : '';
   $('connected').textContent = !state.room ? '' : room?.status === 'taken' ? t.taken : others;
+  const fault = sharedEvent() && stationFault(room, players());
+  stationBox($('counter-station'), 'counter', fault, stations, players());
 }
 
 function tick() {

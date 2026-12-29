@@ -27,6 +27,18 @@ import {
   stainedName,
   type TrollHead,
 } from '../src/shift.ts';
+import {
+  isJam,
+  KEYS,
+  PLATES,
+  STATION_FAULTS,
+  type StationFault,
+  stationFault,
+  stationFaults,
+  TORN_ROWS,
+  whoIsHit,
+} from '../src/station-faults.ts';
+import type { RoomView } from '../src/room.ts';
 import { storyFor } from '../src/stories.ts';
 
 const SHIFTS = 4000;
@@ -749,6 +761,94 @@ for (const species of R.SPECIES)
     for (const grade of t.grades) assert.equal(grade.titles.length, TITLES);
     assert.deepEqual(Object.keys(t.remarks).sort(), [...REMARKS].sort());
   }
+}
+
+/* ---------- Faults of a single desk, while the devices are connected ---------- */
+{
+  let n = 0;
+  const samples: unknown[] = [];
+  for (const players of PLAYERS) {
+    const desks = desksFor(players);
+    const seen = new Set<StationFault>();
+    for (const level of levels)
+      for (let i = 0; i < 300; i++) {
+        const code = newCode('de', players, level, () => (n++ * 0.618034) % 1);
+        const shift = makeShift(code);
+        const stations = stationFaults(code, shift);
+        if (i < 20) samples.push(stations);
+        const places = Object.entries(stations.at) as [string, StationFault][];
+        if (level === 'internship') assert.equal(places.length, 0);
+        else assert.ok(places.length >= 2, `${code}: too few faults of single desks`);
+        assert.equal(new Set(places.map(([, id]) => id)).size, places.length);
+        for (const [place, id] of places) {
+          seen.add(id);
+          const other = shift.faults[Number(place)]!.id;
+          assert.ok(other !== 'powerCut' && other !== 'boss', `${code}: ${id} during ${other}`);
+          if (id === 'jammedDrawer') assert.notEqual(other, 'intern');
+          const c = shift.cases[Number(place)]!;
+          if (id === 'tornFees') {
+            assert.ok(stations.torn.includes(c.species));
+            if (c.species === 'shapeshifter')
+              assert.ok(stations.torn.includes(shift.quirks.disguise.as));
+          }
+        }
+        assert.equal(new Set(stations.torn).size, TORN_ROWS);
+        assert.deepEqual(
+          stations.scrap,
+          stations.torn.map((k) => shift.fees[k]),
+        );
+        /* Every key opens something, and two locks never say the same */
+        assert.equal(new Set(PLATES.map((x) => stations.keys[x])).size, KEYS);
+        assert.notEqual(stations.plates.jammedDrawer, stations.plates.jammedLocker);
+      }
+    assert.deepEqual(
+      [...seen].sort(),
+      (Object.keys(STATION_FAULTS) as StationFault[])
+        .filter((id) => id !== 'jammedLocker' || players === 4)
+        .sort(),
+    );
+    for (const id of seen) {
+      const { hit, helper } = whoIsHit(id, players);
+      assert.notEqual(hit, helper);
+      assert.ok(DESKS[players][hit]!.includes(STATION_FAULTS[id].tab));
+    }
+
+    /* Nobody is left alone with it: only while everyone is connected */
+    const room: RoomView = {
+      status: 'open',
+      phase: 'running',
+      left: null,
+      leftAt: 0,
+      event: 'tornFees',
+      others: desks.length,
+      host: true,
+    };
+    assert.equal(stationFault(room, players), 'tornFees');
+    const without: Partial<RoomView>[] = [
+      { others: desks.length - 1 },
+      { host: false },
+      { status: 'lost' },
+      { phase: 'over' },
+      { event: 'powerCut' },
+      { event: null },
+    ];
+    for (const change of without)
+      assert.equal(stationFault({ ...room, ...change }, players), undefined);
+    assert.equal(stationFault(null, players), undefined);
+  }
+  for (const k of languages) {
+    const t = LANGUAGES[k].stations;
+    assert.equal(t.keys.length, KEYS);
+    assert.equal(t.marks.length, TORN_ROWS);
+    for (const id of Object.keys(STATION_FAULTS) as StationFault[])
+      if (isJam(id)) assert.ok(t[id].lock);
+  }
+  const fingerprint = createHash('sha256').update(JSON.stringify(samples)).digest('hex');
+  assert.equal(
+    fingerprint.slice(0, 12),
+    '7babeacaaca8',
+    'The faults of single desks are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
+  );
 }
 
 console.log(

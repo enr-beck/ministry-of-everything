@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.32] - 2026-12-29 20:06 UTC - Trouble at the other desks
+
+### Added
+
+- If the devices are connected, faults now also hit single desks: a jammed drawer in the archive, a torn table of fees at the cashier and, with four players, a jammed locker at the caretaker. Another desk always has what is missing, so help each other. ([#PRNUM](https://github.com/enr-beck/ministry-of-everything/pull/PRNUM))
+
 ## [0.1.31] - 2026-12-29 18:29 UTC - Connected devices
 
 ### Added
