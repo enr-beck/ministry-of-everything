@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.27] - 2026-12-29 17:13 UTC - Knöpfe wie auf dem Controller
+
+### Geändert
+
+- Die Knöpfe auf der Mütze im Intro von Soft Cap Games sitzen jetzt wie auf gängigen Controllern: Gelb oben, Rot rechts, Grün unten, Blau links.
+
 ## [0.1.26] - 2026-12-29 16:35 UTC - Das Amt zieht um
 
 ### Neu
