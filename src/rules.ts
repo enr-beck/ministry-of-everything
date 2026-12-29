@@ -60,11 +60,26 @@ export const WATERS = 4;
 /* Number of things that can calm the werewolf */
 export const TREATS = 3;
 
+/* The interns' idea of order. Three are enough, because only three files have names that sound alike.
+   They are also told apart without seeing red and green: one is dark, one light and one in between. */
+export const EYES = ['blue', 'yellow', 'red'] as const;
+export type Eyes = (typeof EYES)[number];
+
 /* How difficult a shift is. The first case is always quiet. After that every case has one of the faults,
-   in a new order in every shift. At most two of them can be a fire and one a lunch break.
+   drawn anew for every shift. None comes more often than it is in the list, and there are at least as many
+   as cases that need one. At most two of them can be a fire.
    With "motto", the whole shift has one of the MOTTOS. */
 export type LevelId = 'internship' | 'clerk' | 'headOfOffice';
-export type FaultId = 'fire' | 'powerCut' | 'lunchBreak';
+export type FaultId = 'fire' | 'powerCut' | 'lunchBreak' | 'blockedTube' | 'intern' | 'boss';
+const FAULTS: readonly FaultId[] = [
+  'fire',
+  'fire',
+  'powerCut',
+  'lunchBreak',
+  'blockedTube',
+  'intern',
+  'boss',
+];
 export interface Level {
   cases: number;
   minutes: number;
@@ -73,12 +88,12 @@ export interface Level {
 }
 export const LEVELS: Record<LevelId, Level> = {
   internship: { cases: 5, minutes: 10, motto: false, faults: [] },
-  clerk: { cases: 5, minutes: 10, motto: true, faults: ['fire', 'fire', 'powerCut', 'lunchBreak'] },
+  clerk: { cases: 5, minutes: 10, motto: true, faults: FAULTS },
   headOfOffice: {
     cases: 6,
     minutes: 8,
     motto: true,
-    faults: ['fire', 'fire', 'powerCut', 'powerCut', 'lunchBreak'],
+    faults: [...FAULTS, 'powerCut'],
   },
 };
 /* How much time there is, compared to the minutes of the level. Only the clock at the counter depends
@@ -96,6 +111,24 @@ export const BATHTUB_SECONDS = 60;
 export const WEREWOLF_SECONDS = 45;
 /* How long the counter has their mouth full */
 export const LUNCH_SECONDS = 30;
+/* The boss comes this long after the case has begun and stays for a while. Whoever does not type for some
+   seconds is caught, but gets longer for the first key. After being annoyed so often, the boss gives up. */
+export const BOSS_AFTER_SECONDS = 15;
+export const BOSS_SECONDS = 10;
+export const BOSS_IDLE_SECONDS = 2;
+export const BOSS_FIRST_KEY_SECONDS = 4;
+export const BOSS_PATIENCE = 3;
+/* The devices are not connected. Whoever pulls the lever of the tube post gets a number that depends on the
+   time, so two numbers show how far apart the pulls were. If the clock of a device is wrong, that can never
+   work, so the file comes loose by itself after some tries. */
+export const TUBE_NUMBERS = 100;
+export const TUBE_SECONDS_APART = 2;
+export const TUBE_TRIES = 3;
+export const pressureAt = (time: number) => Math.floor(time / 1000) % TUBE_NUMBERS;
+export function pulledTogether(a: number, b: number) {
+  const apart = Math.abs(a - b);
+  return Math.min(apart, TUBE_NUMBERS - apart) <= TUBE_SECONDS_APART;
+}
 export const ROBOT_QUESTIONS = 3;
 /* Whoever was rejected comes back this many cases later at the earliest, with one of so many opening
    lines in src/lang */

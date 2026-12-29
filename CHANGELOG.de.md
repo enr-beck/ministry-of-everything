@@ -2,6 +2,19 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.28] - 2026-12-29 17:30 UTC - Drei neue Störungen
+
+### Neu
+
+- Die Rohrpost kann verstopfen. Dann müssen zwei von euch gleichzeitig einen Hebel ziehen, also zählt laut herunter.
+- Der Praktikant sortiert alle Akten nach Augenfarbe und kleckert Kaffee auf die Namen. Ab dann muss der Schalter genauer hinsehen.
+- Der Chef geht durch. Solange er da ist, tippt weiter und stempelt nichts.
+
+### Geändert
+
+- Nicht mehr jede Störung kommt in jeder Schicht vor. Welche euch treffen, ist jedes Mal anders.
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.27] - 2026-12-29 17:13 UTC - Knöpfe wie auf dem Controller
 
 ### Geändert

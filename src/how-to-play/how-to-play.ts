@@ -1,6 +1,14 @@
 /* The page that explains the game, with one example case. Everything it shows comes from the rules and
    texts of the game itself. */
-import { faxMachine, sandwich, scene, type SceneOptions, signatureArt } from '../art.ts';
+import {
+  bossArt,
+  faxMachine,
+  sandwich,
+  scene,
+  type SceneOptions,
+  signatureArt,
+  tubePost,
+} from '../art.ts';
 import { fillColourMenu } from '../colours.ts';
 import { desksFor, PLAYERS, type Tab } from '../desks.ts';
 import { bold, list, table } from '../html.ts';
@@ -168,6 +176,8 @@ function drawTrouble() {
   const dark = scene('witch', 'topHat', 'plant', texts.faults.powerCut.title, {
     torch: { x: 160, y: 135 },
   });
+  const { blockedTube, intern, boss } = texts.faults;
+  const coloured = scene('dwarf', 'none', 'suitcase', intern.title, { eyes: 'blue' });
   const regular = scene('alien', 'flowers', 'umbrella', t.regulars.title, { offended: true });
   $('trouble').innerHTML =
     beings.join('') +
@@ -178,6 +188,9 @@ function drawTrouble() {
     ) +
     card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`) +
     card(inBox(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`) +
+    card(inBox(tubePost(blockedTube.label)), blockedTube.title, `<p>${t.blockedTube}</p>`) +
+    card(coloured, intern.title, `<p>${t.intern}</p>`) +
+    card(inBox(bossArt(boss.label)), boss.title, `<p>${t.boss}</p>`) +
     card('', texts.archive.tabs.motto, `<p>${t.motto}</p>`) +
     card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`) +
     card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`);

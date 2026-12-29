@@ -2,6 +2,19 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.28] - 2026-12-29 17:30 UTC - Three new faults
+
+### Added
+
+- The tube post can be blocked. Two of you have to pull a lever at the same time, so count down out loud. ([#29](https://github.com/enr-beck/ministry-of-everything/pull/29))
+- The intern sorts all files by eye colour and spills coffee on the names. From then on the counter has to look more closely. ([#29](https://github.com/enr-beck/ministry-of-everything/pull/29))
+- The boss walks by. While they are there, keep typing and do not stamp anything. ([#29](https://github.com/enr-beck/ministry-of-everything/pull/29))
+
+### Changed
+
+- Not every fault comes in every shift any more. Which ones you get is different each time. ([#29](https://github.com/enr-beck/ministry-of-everything/pull/29))
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#29](https://github.com/enr-beck/ministry-of-everything/pull/29))
+
 ## [0.1.27] - 2026-12-29 17:13 UTC - Buttons as on a controller
 
 ### Changed

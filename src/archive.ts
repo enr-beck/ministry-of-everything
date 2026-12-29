@@ -6,7 +6,7 @@ import { bold, list, table } from './html.ts';
 import { texts } from './i18n.ts';
 import * as R from './rules.ts';
 import { $, type ArchiveState, enter, save } from './session.ts';
-import { linesOf, readCode, type Shift } from './shift.ts';
+import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
 
 /* Set by openArchive, before anything else here is used */
 let state: ArchiveState;
@@ -69,14 +69,24 @@ const PAGES: Record<Tab, () => string> = {
   },
   files() {
     const t = texts.archive.files;
-    return `<p>${t.text}</p><p>${t.again}</p>${table(
-      t.head,
-      shift.files.map((f) => [
-        `<span class="name">${f.name}</span>`,
-        f.warnings,
-        f.banned ? bold(t.yes) : t.no,
-      ]),
-    )}`;
+    const files = (list: PersonFile[]) =>
+      table(
+        t.head,
+        list.map((f) => [
+          `<span class="name">${f.name}</span>`,
+          f.warnings,
+          f.banned ? bold(t.yes) : t.no,
+        ]),
+      );
+    /* Always there if there are faults, so that it does not give away whether the intern comes */
+    const button = Object.keys(shift.faults).length
+      ? `<button data-do="sort">${state.sorted ? t.unsort : t.sort}</button>`
+      : '';
+    if (!state.sorted) return `<p>${t.text}</p><p>${t.again}</p>${button}${files(shift.files)}`;
+    const drawers = R.EYES.map(
+      (k) => `<h2>${t.eyes[k]}</h2>${files(shift.files.filter((f) => f.eyes === k))}`,
+    );
+    return `<p>${t.sortedText}</p><p>${t.again}</p>${drawers.join('')}${button}`;
   },
   fees() {
     const t = texts.archive.fees;
@@ -98,7 +108,11 @@ const PAGES: Record<Tab, () => string> = {
       ]),
     );
     return (
+      /* First, so that the lever is in reach while everyone is counting down */
+      `<h2>${t.blockedTube}</h2><p>${t.blockedTubeText}</p><button class="go" data-do="pull">${t.pull}</button>` +
+      `<p role="status" class="status">${state.pressure === undefined ? '' : t.pressure(state.pressure)}</p>` +
       `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}` +
+      `<h2>${t.boss}</h2><p>${t.bossText}</p>` +
       `<h2>${t.powerCut}</h2><p>${t.powerCutText}</p>` +
       `<h2>${t.lunchBreak}</h2><p>${t.lunchBreakText}</p>`
     );
@@ -199,6 +213,14 @@ $('tabs').onclick = (e) => {
   const button = (e.target as Element).closest<HTMLElement>('[data-tab]');
   if (!button) return;
   state.tab = button.dataset.tab as Tab;
+  draw();
+};
+
+$('folder').onclick = (e) => {
+  const action = (e.target as Element).closest<HTMLElement>('[data-do]')?.dataset.do;
+  if (!action) return;
+  if (action === 'sort') state.sorted = !state.sorted;
+  if (action === 'pull') state.pressure = R.pressureAt(Date.now());
   draw();
 };
 
