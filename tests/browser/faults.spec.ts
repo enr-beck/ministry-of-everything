@@ -1,16 +1,19 @@
-import { expect, test } from '@playwright/test';
-import { LANGUAGES } from '../../src/lang/index.js';
-import { makeShift, solve } from '../../src/shift.js';
-import { codeWith, expectToFit, openArchive, openCounter, openTab, stamp } from './helpers.js';
+import { expect, type Page, test } from '@playwright/test';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import type { FaultId, Species } from '../../src/rules.ts';
+import { makeShift, solve } from '../../src/shift.ts';
+import { codeWith, expectToFit, openArchive, openCounter, openTab, stamp } from './helpers.ts';
 
 const t = LANGUAGES.de;
 
 /* Opens the counter at the second case, the first one that can have a fault */
-async function openSecondCase(page, fault, species) {
+async function openSecondCase(page: Page, fault: FaultId, species?: Species) {
   const code = codeWith(
     'de',
     (c, { cases, faults }) =>
-      faults[1].id === fault && (!species || cases[1].species === species) && c.species !== 'witch',
+      faults[1]!.id === fault &&
+      (!species || cases[1]!.species === species) &&
+      c.species !== 'witch',
   );
   await openCounter(page, { code, quirks: !!species });
   await stamp(page, solve(makeShift(code), 0));
@@ -18,8 +21,10 @@ async function openSecondCase(page, fault, species) {
   return code;
 }
 
-const torch = (page) =>
-  page.locator('#torch-light').evaluate((el) => [el.cx.baseVal.value, el.cy.baseVal.value]);
+const torch = (page: Page) =>
+  page
+    .locator('#torch-light')
+    .evaluate((el: SVGCircleElement) => [el.cx.baseVal.value, el.cy.baseVal.value] as const);
 
 test('in a power cut the torch follows the pointer and the arrow keys', async ({ page }) => {
   const code = await openSecondCase(page, 'powerCut');
@@ -27,7 +32,7 @@ test('in a power cut the torch follows the pointer and the arrow keys', async ({
   await expectToFit(page);
 
   const picture = page.locator('#window svg');
-  const { width, height } = await picture.boundingBox();
+  const { width, height } = (await picture.boundingBox())!;
   await picture.hover({ position: { x: width / 2, y: height / 2 } });
   const [x, y] = await torch(page);
   expect(Math.abs(x - 180)).toBeLessThan(2);
@@ -37,12 +42,12 @@ test('in a power cut the torch follows the pointer and the arrow keys', async ({
   expect(await torch(page)).toEqual([x - 20, y - 20]);
 
   /* The calendar can be read with it, because some rules need the day */
-  const calendar = await page
+  const calendar = (await page
     .locator('#window svg')
-    .getByText(t.days[makeShift(code).cases[1].day], { exact: true })
-    .boundingBox();
+    .getByText(t.days[makeShift(code).cases[1]!.day], { exact: true })
+    .boundingBox())!;
   await page.mouse.move(calendar.x + calendar.width / 2, calendar.y + calendar.height / 2);
-  const light = await page.locator('#torch-light').boundingBox();
+  const light = (await page.locator('#torch-light').boundingBox())!;
   expect(light.x).toBeLessThan(calendar.x);
   expect(light.x + light.width).toBeGreaterThan(calendar.x + calendar.width);
 

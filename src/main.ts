@@ -1,19 +1,21 @@
-import { openArchive } from './archive.js';
-import { scene } from './art.js';
-import { fillColourMenu } from './colours.js';
-import { newCounter, openCounter } from './counter.js';
-import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.js';
-import { startServiceWorker, version } from './pwa.js';
-import { LEVELS, minutesFor, TIMES } from './rules.js';
-import { $, leave, savedState, state } from './session.js';
-import { compareVersion, newCode } from './shift.js';
-import { drawUnread } from './whats-new.js';
+import { openArchive } from './archive.ts';
+import { scene } from './art.ts';
+import { fillColourMenu } from './colours.ts';
+import { newCounter, openCounter } from './counter.ts';
+import type { Players } from './desks.ts';
+import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
+import { startServiceWorker, version } from './pwa.ts';
+import { type Level, type LevelId, LEVELS, minutesFor, type TimeId, TIMES } from './rules.ts';
+import { $, leave, savedState, state } from './session.ts';
+import { compareVersion, newCode } from './shift.ts';
+import { drawUnread } from './whats-new.ts';
 
-const chosenLevel = () => document.querySelector('[name=level]:checked')?.value ?? 'clerk';
+const chosenLevel = () =>
+  (document.querySelector<HTMLInputElement>('[name=level]:checked')?.value ?? 'clerk') as LevelId;
 
 function drawLevels() {
   const chosen = chosenLevel();
-  $('levels').innerHTML = Object.entries(LEVELS)
+  $('levels').innerHTML = (Object.entries(LEVELS) as [LevelId, Level][])
     .map(([k, { cases }]) => {
       const { name, text } = texts.start.levels[k];
       return `<label><input type="radio" name="level" id="level-${k}" value="${k}" ${k === chosen ? 'checked' : ''}><span><b>${name}</b><br>${text(cases)}</span></label>`;
@@ -23,8 +25,8 @@ function drawLevels() {
 
 /* The minutes depend on the level */
 function drawTimes() {
-  const chosen = document.querySelector('[name=time]:checked')?.value ?? 'normal';
-  $('times').innerHTML = Object.keys(TIMES)
+  const chosen = document.querySelector<HTMLInputElement>('[name=time]:checked')?.value ?? 'normal';
+  $('times').innerHTML = (Object.keys(TIMES) as TimeId[])
     .map((k) => {
       const minutes = minutesFor(chosenLevel(), k);
       return `<label><input type="radio" name="time" id="time-${k}" value="${k}" ${k === chosen ? 'checked' : ''}><span>${texts.start.times[k]}${minutes ? `<br><small>${texts.start.minutes(minutes)}</small>` : ''}</span></label>`;
@@ -33,8 +35,8 @@ function drawTimes() {
 }
 
 function drawStart() {
-  $('language').value = language;
-  fillColourMenu($('colours'), texts.colours);
+  $<HTMLSelectElement>('language').value = language;
+  fillColourMenu($<HTMLSelectElement>('colours'), texts.colours);
   drawLevels();
   drawTimes();
   drawUnread();
@@ -43,41 +45,47 @@ function drawStart() {
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
 }
 
-fillLanguageMenu($('language'), drawStart);
+fillLanguageMenu($<HTMLSelectElement>('language'), drawStart);
 $('levels').onchange = drawTimes;
 
 $('counter-form').onsubmit = (e) => {
   e.preventDefault();
-  const data = new FormData(e.target);
-  const code = newCode(language, Number(data.get('players')), data.get('level'));
-  openCounter(newCounter(code, data.get('time'), $('with-quirks').checked));
+  const data = new FormData(e.target as HTMLFormElement);
+  const code = newCode(
+    language,
+    Number(data.get('players')) as Players,
+    data.get('level') as LevelId,
+  );
+  openCounter(
+    newCounter(code, data.get('time') as TimeId, $<HTMLInputElement>('with-quirks').checked),
+  );
 };
 
 $('archive-form').onsubmit = (e) => {
   e.preventDefault();
-  const code = $('code').value.toUpperCase().trim();
+  const code = $<HTMLInputElement>('code').value.toUpperCase().trim();
   const compared = compareVersion(code);
   const errors = { '-1': texts.start.olderCode, 0: '', 1: texts.start.newerCode };
-  $('code-error').textContent = errors[compared] ?? texts.start.badCode;
+  $('code-error').textContent = compared === undefined ? texts.start.badCode : errors[compared];
   if (compared === 1) {
     /* The notice at the top has the button to reload */
     $('update').hidden = false;
     scrollTo(0, 0);
   }
   if (compared !== 0) return;
-  $('code').value = '';
+  $<HTMLInputElement>('code').value = '';
   openArchive({ role: 'archive', code, desk: null, tab: 'steps', opened: [] });
 };
 
 /* Leaving needs a second click, except when the shift is over */
-for (const button of document.querySelectorAll('.leave')) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('.leave')) {
   let sure = false;
   const reset = () => {
     sure = false;
     button.textContent = texts.bar.leave;
   };
   button.onclick = () => {
-    if (sure || state.end) {
+    if (sure || (state?.role === 'counter' && state.end)) {
       leave();
       reset();
       drawStart();

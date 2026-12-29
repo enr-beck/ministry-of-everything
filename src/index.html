@@ -10,14 +10,14 @@
     />
     <meta name="version" content="" />
     <meta name="theme-color" content="#2f3f38" />
-    <!-- Before anything is drawn, see src/colours.js -->
+    <!-- Before anything is drawn, see src/colours.ts -->
     <script>
       try {
         const colours = localStorage.getItem('ministry-of-everything-colours');
         if (colours) document.documentElement.dataset.colours = colours;
       } catch {}
     </script>
-    <!-- src/i18n.js switches to the manifest of the chosen language -->
+    <!-- src/i18n.ts switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -197,6 +197,6 @@
       </main>
     </section>
 
-    <script type="module" src="./main.js"></script>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>

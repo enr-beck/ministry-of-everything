@@ -1,11 +1,11 @@
 /* Installable app: registers the service worker, looks for new versions and points them out. */
-import { $, leave, state } from './session.js';
+import { $, leave, state } from './session.ts';
 
 /* How often an open page checks, in milliseconds */
 const INTERVAL = 5 * 60 * 1000;
 
-/* Empty during development, the build fills it in (vite.config.js) */
-export const version = document.querySelector('meta[name=version]').content;
+/* Empty during development, the build fills it in (vite.config.ts) */
+export const version = document.querySelector<HTMLMetaElement>('meta[name=version]')!.content;
 
 export function startServiceWorker() {
   $('reload').onclick = () => {
@@ -36,7 +36,7 @@ export function startServiceWorker() {
   };
   worker.addEventListener('controllerchange', () => {
     /* The browser reports the change before the old files are deleted */
-    const { controller } = worker;
+    const controller = worker.controller!;
     if (controller.state === 'activated') compare();
     else
       controller.addEventListener('statechange', () => {

@@ -1,14 +1,15 @@
 /* Installed app: starting without a network and switching to a new version. */
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { expect, test as base } from '@playwright/test';
-import { LANGUAGES } from '../../src/lang/index.js';
-import { newCode, SHIFT_VERSION } from '../../src/shift.js';
-import { codeFromVersion, expectToFit, openArchive, openTab } from './helpers.js';
+import { expect, type Page, test as base } from '@playwright/test';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import { newCode, SHIFT_VERSION } from '../../src/shift.ts';
+import { codeFromVersion, expectToFit, openArchive, openTab } from './helpers.ts';
 
 const DIST = path.join(import.meta.dirname, '../../dist');
-const TYPES = {
+const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -18,12 +19,17 @@ const TYPES = {
 };
 
 /* A server of its own for each test, which can go offline and get a new version */
-const test = base.extend({
+interface Server {
+  root: string;
+  online: boolean;
+  url: string;
+}
+const test = base.extend<{ server: Server }>({
   server: async ({}, use) => {
-    const server = { root: DIST, online: true };
+    const server: Server = { root: DIST, online: true, url: '' };
     const http = createServer(async (request, response) => {
       if (!server.online) return request.socket.destroy();
-      const name = new URL(request.url, 'http://x').pathname.replace(/\/$/, '/index.html');
+      const name = new URL(request.url!, 'http://x').pathname.replace(/\/$/, '/index.html');
       try {
         const body = await readFile(path.join(server.root, name));
         response.setHeader('content-type', TYPES[path.extname(name)] ?? 'text/plain');
@@ -32,21 +38,21 @@ const test = base.extend({
         response.writeHead(404).end();
       }
     });
-    await new Promise((ready) => http.listen(0, '127.0.0.1', ready));
-    server.url = `http://127.0.0.1:${http.address().port}/`;
+    await new Promise<void>((ready) => http.listen(0, '127.0.0.1', ready));
+    server.url = `http://127.0.0.1:${(http.address() as AddressInfo).port}/`;
     await use(server);
     http.closeAllConnections();
     http.close();
   },
 });
 
-const waitForWorker = (page) =>
+const waitForWorker = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
 
 /* Copy of the build that differs in title and version */
-async function buildNewVersion(folder) {
+async function buildNewVersion(folder: string) {
   await cp(DIST, folder, { recursive: true });
-  const replace = async (name, search, replacement) => {
+  const replace = async (name: string, search: RegExp, replacement: string) => {
     const file = path.join(folder, name);
     const source = await readFile(file, 'utf8');
     expect(source).toMatch(search);
@@ -147,7 +153,7 @@ test('notices a code from another version and offers to reload', async ({ page, 
   await waitForWorker(page);
   const { olderCode, newerCode } = LANGUAGES.de.start;
   const error = page.locator('#code-error');
-  const enter = async (code) => {
+  const enter = async (code: string) => {
     await page.locator('#code').fill(code);
     await page.locator('#archive-form button').click();
   };
@@ -167,7 +173,7 @@ test('notices a code from another version and offers to reload', async ({ page, 
 test('has a manifest in the chosen language', async ({ page, server }) => {
   await page.goto(server.url);
   const name = async () => {
-    const href = await page.locator('#manifest').evaluate((e) => e.href);
+    const href = await page.locator('#manifest').evaluate((e: HTMLLinkElement) => e.href);
     return (await (await page.request.get(href)).json()).name;
   };
   expect(await name()).toBe(LANGUAGES.de.title);
@@ -183,7 +189,8 @@ test('has a manifest in the chosen language', async ({ page, server }) => {
 test('the installed app finds its shift again after the phone closed it', async ({ context }) => {
   await context.addInitScript(() => {
     const real = window.matchMedia.bind(window);
-    window.matchMedia = (q) => (q.includes('standalone') ? { matches: true } : real(q));
+    window.matchMedia = (q) =>
+      q.includes('standalone') ? ({ matches: true } as MediaQueryList) : real(q);
   });
   const page = await context.newPage();
   await openArchive(page, newCode('de', 4), 'caretaker');

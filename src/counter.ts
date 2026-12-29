@@ -1,20 +1,41 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
-import { faxMachine, sandwich, scene, signArt, signatureArt } from './art.js';
-import { DESKS, helperDesk } from './desks.js';
-import { language, texts } from './i18n.js';
-import * as R from './rules.js';
-import { $, enter, leave, save, shift, state } from './session.js';
-import { newCode, readCode, solve } from './shift.js';
-import { storyFor } from './stories.js';
+import { faxMachine, sandwich, scene, signArt, signatureArt } from './art.ts';
+import { desksFor, helperDesk } from './desks.ts';
+import { language, texts } from './i18n.ts';
+import * as R from './rules.ts';
+import {
+  $,
+  type CaseRecord,
+  type CounterState,
+  enter,
+  leave,
+  type Mistake,
+  type QuirkState,
+  save,
+  state as current,
+} from './session.ts';
+import {
+  type Applicant,
+  type Fault,
+  newCode,
+  readCode,
+  type Shift,
+  solve,
+  type TrollHead,
+} from './shift.ts';
+import { storyFor } from './stories.ts';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
 /* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
 const TORCH_START = { x: 55, y: 105 };
 const TORCH_STEP = 20;
-let timer = 0;
+/* Set by openCounter, before anything else here is used */
+let state: CounterState;
+let shift: Shift;
+let timer: ReturnType<typeof setInterval> | undefined;
 let torch = TORCH_START;
 
-const freshQuirk = () => ({
+const freshQuirk = (): QuirkState => ({
   start: 0,
   asked: [],
   questionsLeft: R.ROBOT_QUESTIONS,
@@ -28,13 +49,13 @@ const freshQuirk = () => ({
   note: '',
 });
 
-export const newCounter = (code, time, quirks) => ({
+export const newCounter = (code: string, time: R.TimeId, quirks: boolean): CounterState => ({
   role: 'counter',
   code,
   /* One of the TIMES, for the next shift */
   time,
   /* 0 means that there is no clock */
-  minutes: R.minutesFor(readCode(code).level, time),
+  minutes: R.minutesFor(readCode(code)!.level, time),
   quirks,
   case: -1,
   complaints: 0,
@@ -50,10 +71,12 @@ export const newCounter = (code, time, quirks) => ({
   end: null,
 });
 
-export function openCounter(newState) {
+export function openCounter(newState: CounterState) {
   /* A reload can bring a new version in the middle of a shift that began without records or a choice of time */
-  enter({ records: [], time: newState.minutes ? 'normal' : 'none', ...newState });
-  $('decision').reset();
+  const defaults = { records: [], time: newState.minutes ? 'normal' : 'none' } as const;
+  state = { ...defaults, ...newState };
+  shift = enter(state);
+  $<HTMLFormElement>('decision').reset();
   $('message').textContent = '';
   drawOptions('fee', R.FEES);
   drawOptions('paper', texts.papers, { style: (i) => `--f:${PAPER_COLOURS[i]}` });
@@ -65,7 +88,7 @@ export function openCounter(newState) {
 }
 
 function tick() {
-  if (state?.role !== 'counter') {
+  if (current?.role !== 'counter') {
     clearInterval(timer);
     return;
   }
@@ -74,23 +97,23 @@ function tick() {
   tickQuirk();
 }
 
-const minutes = (seconds) =>
+const minutes = (seconds: number) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
-const lose = (seconds) => {
+const lose = (seconds: number) => {
   if (state.minutes) state.endsAt -= seconds * 1000;
 };
-const price = (seconds) => (state.minutes ? texts.quirks.price(seconds) : '');
-const players = () => readCode(state.code).players;
+const price = (seconds: number) => (state.minutes ? texts.quirks.price(seconds) : '');
+const players = () => readCode(state.code)!.players;
 /* Whoever helps with circulars, fires and quirks, as words for the texts */
 const helper = () => texts.desks[helperDesk(players())];
-const currentCase = () => shift.cases[state.case];
+const currentCase = () => shift.cases[state.case]!;
 const currentFault = () => shift.faults[state.case]?.id;
-const inDisguise = (c = currentCase()) => state.quirks && c.species === 'shapeshifter';
+const inDisguise = (c: R.Facts = currentCase()) => state.quirks && c.species === 'shapeshifter';
 /* What the counter gets to see. The shapeshifter even copies the quirk of whoever it pretends to be. */
-const apparentSpecies = (c = currentCase()) =>
+const apparentSpecies = (c: R.Facts = currentCase()) =>
   inDisguise(c) ? shift.quirks.disguise.as : c.species;
 /* The species if it is up to its tricks in this shift */
-const activeQuirk = (c = currentCase()) => (state.quirks ? apparentSpecies(c) : '');
+const activeQuirk = (c: R.Facts = currentCase()) => (state.quirks ? apparentSpecies(c) : '');
 
 function tickClock() {
   if (!state.minutes) {
@@ -109,7 +132,14 @@ function tickClock() {
 
 /* ---------- Drawing ---------- */
 
-function drawOptions(name, labels, { style = () => '', order = labels.map((_, i) => i) } = {}) {
+function drawOptions(
+  name: string,
+  labels: readonly (string | number)[],
+  {
+    style = () => '',
+    order = labels.map((_, i) => i),
+  }: { style?: (i: number) => string; order?: number[] } = {},
+) {
   $(name + '-options').innerHTML = order
     .map(
       (i) =>
@@ -120,7 +150,7 @@ function drawOptions(name, labels, { style = () => '', order = labels.map((_, i)
 
 /* Only redrawn for a new case, so that the choice stays after a complaint */
 let drawnStamps = '';
-function drawStamps(cursed) {
+function drawStamps(cursed: boolean) {
   const key = state.code + state.case;
   if (key === drawnStamps) return;
   drawnStamps = key;
@@ -128,7 +158,7 @@ function drawStamps(cursed) {
   if (cursed)
     drawOptions(
       'stamp',
-      texts.stamps.map((_, i) => texts.quirks.witch.words[shift.quirks.curse[i]]),
+      texts.stamps.map((_, i) => texts.quirks.witch.words[shift.quirks.curse[i]!]!),
       { order: shift.quirks.order },
     );
   else drawOptions('stamp', texts.stamps);
@@ -143,7 +173,7 @@ function draw() {
     state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, shift.cases.length);
   $('waiting').hidden = state.case >= 0;
   $('others').textContent = texts.waiting.others(
-    Object.keys(DESKS[players()]).map((k) => texts.desks[k].name),
+    desksFor(players()).map(([k]) => texts.desks[k].name),
   );
   $('desk').hidden = state.case < 0 || !!state.end;
   $('end').hidden = !state.end;
@@ -175,9 +205,9 @@ function draw() {
   });
   $('window').classList.toggle('dark', dark);
   $('window').tabIndex = dark ? 0 : -1;
-  const story = storyFor(texts, R.REQUESTS[c.request].id, c, apparentSpecies());
+  const story = storyFor(texts, R.REQUESTS[c.request]!.id, c, apparentSpecies());
   $('speech').textContent = texts.counter.quote(
-    c.firstVisit === undefined ? story : `${texts.counter.grumbles[c.grumble]} ${story}`,
+    c.firstVisit === undefined ? story : `${texts.counter.grumbles[c.grumble!]} ${story}`,
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');
@@ -195,20 +225,23 @@ function draw() {
   tickQuirk();
 }
 
-function drawFields(c, quirk) {
+function drawFields(c: Applicant, quirk: R.Species | '') {
   const t = texts.counter;
-  const digits = (n) =>
-    `<span class="signs">${[...String(n)].map((d) => signArt(shift.quirks.digits[d], texts.quirks.alien.sign)).join('')}</span>`;
-  const number = (n) => (quirk === 'alien' ? digits(n) : n);
-  const unlessRobot = (value) => (quirk === 'robot' ? texts.quirks.robot.error : value);
-  const signature = (kind) => signatureArt(kind, t.signature[kind]);
+  const digits = (n: number) =>
+    `<span class="signs">${[...String(n)].map((d) => signArt(shift.quirks.digits[Number(d)]!, texts.quirks.alien.sign)).join('')}</span>`;
+  const number = (n: number) => (quirk === 'alien' ? digits(n) : n);
+  const unlessRobot = (value: string | number) =>
+    quirk === 'robot' ? texts.quirks.robot.error : value;
+  /* A missing signature has no name, because nothing is drawn */
+  const names: Partial<Record<R.Signature, string>> = t.signature;
+  const signature = (kind: R.Signature) => signatureArt(kind, names[kind]);
   const name = [...c.name].map((x, i) =>
     shift.quirks.burnt.includes(i)
       ? `<span class="hole" role="img" aria-label="${texts.quirks.dragon.hole}"></span>`
       : x,
   );
   /* What each head of the troll claims */
-  const claims = (claim) =>
+  const claims = (claim: (head: TrollHead) => string) =>
     shift.quirks.heads
       .map((head, i) => `<span class="claim">${texts.quirks.troll.heads[i]}: ${claim(head)}</span>`)
       .join('');
@@ -224,7 +257,7 @@ function drawFields(c, quirk) {
         ? claims((head) => signature(head.signature) || texts.quirks.troll.unsigned)
         : unlessRobot(signature(c.signature)),
   };
-  $('fields').innerHTML = Object.entries(values)
+  $('fields').innerHTML = (Object.entries(values) as [keyof typeof values, string | number][])
     .map(
       ([k, v]) =>
         `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten ? '' : v}</dd></div>`,
@@ -245,7 +278,7 @@ function drawCirculars() {
   const list = shift.circulars.filter((x) => state.case >= x.from);
   $('circulars').hidden = !list.length;
   $('circulars').innerHTML =
-    `<h3>${list.length ? texts.counter.circulars[list.length - 1](helper()) : ''}</h3><p>` +
+    `<h3>${list.length ? texts.counter.circulars[list.length - 1]!(helper()) : ''}</h3><p>` +
     list
       .map(
         (x, i) =>
@@ -257,14 +290,14 @@ function drawCirculars() {
 
 function drawFire() {
   const fire = shift.faults[state.case];
-  const burning = currentFault() === 'fire' && !state.firesOut.includes(state.case);
+  const burning = fire?.id === 'fire' && !state.firesOut.includes(state.case);
   $('fire').hidden = !burning;
   if (burning) {
     const t = texts.fax;
     $('fire').innerHTML =
       `<h2>${t.title}</h2><p>${t.text(helper())}</p>${faxMachine(fire.lamp, fire.symbol, t.label)}` +
       `<div class="buttons">${texts.grips.map((g, i) => `<button data-grip="${i}">${g}</button>`).join('')}</div>` +
-      `<p role="status" class="status">${state.grips.length ? t.first(texts.grips[state.grips[0]]) : state.fireNote}</p>`;
+      `<p role="status" class="status">${state.grips.length ? t.first(texts.grips[state.grips[0]!]!) : state.fireNote}</p>`;
   }
   return burning;
 }
@@ -273,7 +306,7 @@ function drawFire() {
 
 const lunchLeft = () => Math.ceil((state.lunchEndsAt - Date.now()) / 1000);
 
-const FAULT_BOXES = {
+const FAULT_BOXES: Partial<Record<R.FaultId, () => string>> = {
   powerCut() {
     const t = texts.faults.powerCut;
     return `<h2>${t.title}</h2><p>${t.text}</p>`;
@@ -290,39 +323,44 @@ const FAULT_BOXES = {
 };
 
 function drawFault() {
-  const box = FAULT_BOXES[currentFault()];
+  const fault = currentFault();
+  const box = fault && FAULT_BOXES[fault];
   $('fault').hidden = !box;
   $('fault').innerHTML = box ? box() : '';
 }
 
 function tickLunch() {
-  const left = $('lunch-left');
+  const left = $<HTMLElement | null>('lunch-left');
   if (!left || state.end) return;
   if (lunchLeft() > 0) left.textContent = minutes(lunchLeft());
   else drawFault();
 }
 
-function pointTorch(x, y) {
-  const within = (value, max) => Math.min(max, Math.max(0, value));
+function pointTorch(x: number, y: number) {
+  const within = (value: number, max: number) => Math.min(max, Math.max(0, value));
   torch = { x: within(x, 360), y: within(y, 290) };
-  $('torch-light').setAttribute('cx', torch.x);
-  $('torch-light').setAttribute('cy', torch.y);
+  $('torch-light').setAttribute('cx', String(torch.x));
+  $('torch-light').setAttribute('cy', String(torch.y));
 }
 
 $('window').onpointerdown = $('window').onpointermove = (e) => {
-  if (!$('torch-light')) return;
-  const box = $('window').querySelector('svg').getBoundingClientRect();
+  if (!$<Element | null>('torch-light')) return;
+  const box = $('window').querySelector('svg')!.getBoundingClientRect();
   pointTorch(
     ((e.clientX - box.left) / box.width) * 360,
     ((e.clientY - box.top) / box.height) * 290,
   );
 };
 
+const TORCH_KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 $('window').onkeydown = (e) => {
-  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
-    e.key
-  ];
-  if (!step || !$('torch-light')) return;
+  const step = TORCH_KEYS[e.key];
+  if (!step || !$<Element | null>('torch-light')) return;
   e.preventDefault();
   pointTorch(torch.x + step[0] * TORCH_STEP, torch.y + step[1] * TORCH_STEP);
 };
@@ -330,10 +368,10 @@ $('window').onkeydown = (e) => {
 /* ---------- Quirks ---------- */
 
 const quirkNote = () => `<p role="status" class="status">${state.quirk.note}</p>`;
-const choices = (kind, labels) =>
+const choices = (kind: string, labels: string[]) =>
   `<div class="buttons">${labels.map((x, i) => `<button data-${kind}="${i}">${x}</button>`).join('')}</div>`;
 
-const QUIRK_BOXES = {
+const QUIRK_BOXES: Partial<Record<R.Species, (c: Applicant) => string>> = {
   vampire() {
     const t = texts.quirks.vampire;
     if (state.quirk.ashes) return `<h2>${t.ashesTitle}</h2><p>${t.ashesText}</p>`;
@@ -396,13 +434,14 @@ const QUIRK_BOXES = {
   },
 };
 
-function drawQuirk(c, quirk) {
+function drawQuirk(c: Applicant, quirk: R.Species | '') {
   $('quirk').hidden = !quirk;
-  if (quirk) $('quirk').innerHTML = QUIRK_BOXES[quirk](c);
+  /* Only the shapeshifter has none, and it always shows the quirk of its disguise */
+  if (quirk) $('quirk').innerHTML = QUIRK_BOXES[quirk]!(c);
 }
 
 /* Shows how much time is left until something happens */
-function countDown(id, seconds, happen) {
+function countDown(id: string, seconds: number, happen: () => void) {
   if (seconds > 0) {
     $(id).textContent = minutes(Math.ceil(seconds));
     return;
@@ -442,9 +481,9 @@ function tickQuirk() {
   if (species === 'ghost') {
     const empty = seconds >= R.GHOST_SECONDS;
     $('fading').textContent = empty ? texts.quirks.ghost.empty : texts.quirks.ghost.fading;
-    $('quirk').querySelector('[data-do=refill]').hidden = !empty;
+    $('quirk').querySelector<HTMLElement>('[data-do=refill]')!.hidden = !empty;
     for (const el of $('fields').querySelectorAll('dd')) {
-      el.style.opacity = Math.max(0.08, 1 - seconds / R.GHOST_SECONDS);
+      el.style.opacity = String(Math.max(0.08, 1 - seconds / R.GHOST_SECONDS));
       if (empty) el.textContent = '';
     }
   }
@@ -453,7 +492,8 @@ function tickQuirk() {
 /* ---------- Actions ---------- */
 
 /* The record of the current case, which begins when the case is first drawn */
-const record = () => (state.records[state.case] ??= { startedAt: Date.now(), mistakes: [] });
+const record = (): CaseRecord =>
+  (state.records[state.case] ??= { startedAt: Date.now(), mistakes: [] });
 
 function stopRecord() {
   record().seconds = Math.round((Date.now() - record().startedAt) / 1000);
@@ -467,7 +507,7 @@ function complain() {
   return true;
 }
 
-function finish(how) {
+function finish(how: 'done' | 'time' | 'complaints') {
   stopRecord();
   state.end = { how, seconds: Math.round((Date.now() - state.startedAt) / 1000) };
   draw();
@@ -482,11 +522,11 @@ $('next').onclick = () => {
 };
 
 $('fire').onclick = (e) => {
-  const button = e.target.closest('[data-grip]');
+  const button = (e.target as Element).closest<HTMLElement>('[data-grip]');
   if (!button) return;
   state.grips.push(Number(button.dataset.grip));
   if (state.grips.length === 2) {
-    const { lamp, symbol } = shift.faults[state.case];
+    const { lamp, symbol } = shift.faults[state.case] as Extract<Fault, { id: 'fire' }>;
     if (state.grips.join() === shift.fax[`${lamp}-${symbol}`].join()) {
       state.firesOut.push(state.case);
       state.fireNote = '';
@@ -501,17 +541,17 @@ $('fire').onclick = (e) => {
 };
 
 $('quirk').onclick = (e) => {
-  const button = e.target.closest('button');
+  const button = (e.target as Element).closest('button');
   if (!button) return;
   const { question, stool, water, treat, do: action } = button.dataset;
   const quirk = state.quirk;
   if (question) {
-    quirk.asked.push(question);
+    quirk.asked.push(question as R.QuestionId);
     quirk.questionsLeft--;
   }
   if (stool) {
     const t = texts.quirks.dwarf;
-    const name = t.stools[stool];
+    const name = t.stools[Number(stool)]!;
     quirk.hasStool = Number(stool) === shift.quirks.stools[currentCase().hat];
     if (!quirk.hasStool) {
       lose(10);
@@ -521,7 +561,7 @@ $('quirk').onclick = (e) => {
   }
   if (water) {
     const t = texts.quirks.mermaid;
-    const name = t.waters[water];
+    const name = t.waters[Number(water)]!;
     if (Number(water) === shift.quirks.waters[shift.quirks.float]) {
       quirk.dry = false;
       quirk.start = Date.now();
@@ -534,7 +574,7 @@ $('quirk').onclick = (e) => {
   }
   if (treat) {
     const t = texts.quirks.werewolf;
-    const name = t.treats[treat];
+    const name = t.treats[Number(treat)]!;
     quirk.calm = Number(treat) === shift.quirks.treats[shift.moon];
     quirk.note = quirk.calm ? t.fits(name) : t.wrong(name);
     if (!quirk.calm) {
@@ -558,8 +598,9 @@ $('decision').onsubmit = (e) => {
   e.preventDefault();
   if (state.end) return;
   const t = texts.counter;
-  const chosen = new FormData(e.target);
-  const parts = ['stamp', 'fee', 'paper'];
+  const form = e.target as HTMLFormElement;
+  const chosen = new FormData(form);
+  const parts = ['stamp', 'fee', 'paper'] as const;
   if (!parts.every((k) => chosen.has(k))) {
     $('message').textContent = t.incomplete;
     return;
@@ -571,11 +612,11 @@ $('decision').onsubmit = (e) => {
     record().mistakes.push({ kind: 'answer', answer });
     if (complain()) return;
     draw();
-    $('message').textContent = t.wrong[wrong.length];
+    $('message').textContent = t.wrong[wrong.length]!;
     return;
   }
-  const done = texts.requests[R.REQUESTS[currentCase().request].id].title;
-  e.target.reset();
+  const done = texts.requests[R.REQUESTS[currentCase().request]!.id].title;
+  form.reset();
   if (state.case === shift.cases.length - 1) {
     finish('done');
     return;
@@ -591,54 +632,61 @@ $('decision').onsubmit = (e) => {
 /* ---------- End of the shift ---------- */
 
 /* A whole answer or only its wrong parts, in words. A cursed stamp also gets the word that was on it. */
-function answerText({ stamp, fee, paper }, c) {
+function answerText({ stamp, fee, paper }: Partial<R.Result>, c: Applicant) {
   const curse =
-    activeQuirk(c) === 'witch' ? ` (${texts.quirks.witch.words[shift.quirks.curse[stamp]]})` : '';
+    stamp !== undefined && activeQuirk(c) === 'witch'
+      ? ` (${texts.quirks.witch.words[shift.quirks.curse[stamp]!]})`
+      : '';
   return [
     stamp !== undefined && texts.stamps[stamp] + curse,
-    fee !== undefined && texts.end.fee(R.FEES[fee]),
+    fee !== undefined && texts.end.fee(R.FEES[fee]!),
     paper !== undefined && texts.papers[paper],
   ]
     .filter(Boolean)
     .join(', ');
 }
 
-const MISTAKES = {
+const MISTAKES: {
+  [K in Mistake['kind']]: (mistake: Extract<Mistake, { kind: K }>, c: Applicant) => string;
+} = {
   answer: ({ answer }, c) => texts.end.mistakes.answer(answerText(answer, c)),
   grips: () => texts.end.mistakes.grips,
-  stool: ({ stool }) => texts.end.mistakes.stool(texts.quirks.dwarf.stools[stool]),
-  water: ({ water }) => texts.end.mistakes.water(texts.quirks.mermaid.waters[water]),
-  treat: ({ treat }) => texts.end.mistakes.treat(texts.quirks.werewolf.treats[treat]),
+  stool: ({ stool }) => texts.end.mistakes.stool(texts.quirks.dwarf.stools[Number(stool)]!),
+  water: ({ water }) => texts.end.mistakes.water(texts.quirks.mermaid.waters[Number(water)]!),
+  treat: ({ treat }) => texts.end.mistakes.treat(texts.quirks.werewolf.treats[Number(treat)]!),
   ashes: () => texts.end.mistakes.ashes,
 };
 
 /* The same mistake several times is one line with a number */
-function mistakeList(mistakes, c) {
-  const counts = new Map();
+function mistakeList(mistakes: Mistake[], c: Applicant) {
+  const counts = new Map<string, number>();
   for (const mistake of mistakes) {
-    const text = MISTAKES[mistake.kind](mistake, c);
+    /* The compiler does not see that the function belongs to the kind of this mistake */
+    const describe = MISTAKES[mistake.kind] as (mistake: Mistake, c: Applicant) => string;
+    const text = describe(mistake, c);
     counts.set(text, (counts.get(text) ?? 0) + 1);
   }
   const lines = [...counts].map(([text, n]) => `<li>${text}${n > 1 ? ` (${n}×)` : ''}</li>`);
   return lines.length ? `<ul>${lines.join('')}</ul>` : `<p>${texts.end.noMistakes}</p>`;
 }
 
-function reviewCase(entry, i) {
+function reviewCase(entry: CaseRecord | null | undefined, i: number) {
   /* Missing if the shift began in a version without records */
   if (!entry) return '';
   const t = texts.end;
-  const c = shift.cases[i];
-  const open = state.end.how !== 'done' && i === state.case;
-  const fault = { fire: texts.fax, ...texts.faults }[shift.faults[i]?.id];
+  const c = shift.cases[i]!;
+  const open = state.end!.how !== 'done' && i === state.case;
+  const id = shift.faults[i]?.id;
+  const fault = id && { fire: texts.fax, ...texts.faults }[id];
   const notes = [
-    t.wanted(c.name, texts.requests[R.REQUESTS[c.request].id].title),
+    t.wanted(c.name, texts.requests[R.REQUESTS[c.request]!.id].title),
     c.firstVisit !== undefined && t.cameBack(c.firstVisit + 1),
     inDisguise(c) && t.shapeshifter(texts.species[shift.quirks.disguise.as][0]),
     fault && t.fault(fault.title),
   ];
   return (
     `<li><div class="heading"><h3>${t.case(i + 1, texts.species[c.species][0])}</h3>` +
-    `<span>${t.took(minutes(entry.seconds))}${open ? `, ${t.open}` : ''}</span></div>` +
+    `<span>${t.took(minutes(entry.seconds!))}${open ? `, ${t.open}` : ''}</span></div>` +
     `<p>${notes.filter(Boolean).join(' ')}</p>` +
     `<p>${t.correct(answerText(solve(shift, i), c))}</p>${mistakeList(entry.mistakes, c)}</li>`
   );
@@ -646,7 +694,7 @@ function reviewCase(entry, i) {
 
 function drawEnd() {
   const t = texts.end;
-  const { how, seconds } = state.end;
+  const { how, seconds } = state.end!;
   $('end').innerHTML =
     `<div class="verdict">${t.stamp[how]}</div><h2>${t.title[how]}</h2>` +
     `<p>${how === 'done' ? '' : t.solved(state.case, shift.cases.length) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
@@ -654,7 +702,7 @@ function drawEnd() {
     `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>` +
     `<h2>${t.review}</h2>${shift.motto ? `<p>${t.motto(texts.mottos[shift.motto])}</p>` : ''}<ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
   $('again').onclick = () => {
-    const { level } = readCode(state.code);
+    const { level } = readCode(state.code)!;
     openCounter(newCounter(newCode(language, players(), level), state.time, state.quirks));
   };
   $('home').onclick = () => {

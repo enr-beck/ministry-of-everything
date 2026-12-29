@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { LANGUAGES } from '../../src/lang/index.js';
-import { watchErrors } from './helpers.js';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import { watchErrors } from './helpers.ts';
 
 test('explains the game in the chosen language and leads back to it', async ({ page }) => {
   watchErrors(page);

@@ -1,38 +1,44 @@
 /* Everything the counter does not know, sorted into tabs. With more than two players, several desks
-   share the tabs (src/desks.js). */
-import { SIGNS, signArt } from './art.js';
-import { DESKS } from './desks.js';
-import { bold, list, table } from './html.js';
-import { texts } from './i18n.js';
-import * as R from './rules.js';
-import { $, enter, save, shift, state } from './session.js';
-import { linesOf, readCode } from './shift.js';
+   share the tabs (src/desks.ts). */
+import { SIGNS, signArt } from './art.ts';
+import { type Desk, type DeskLists, desksFor, type Tab } from './desks.ts';
+import { bold, list, table } from './html.ts';
+import { texts } from './i18n.ts';
+import * as R from './rules.ts';
+import { $, type ArchiveState, enter, save } from './session.ts';
+import { linesOf, readCode, type Shift } from './shift.ts';
 
-const players = () => readCode(state.code).players;
+/* Set by openArchive, before anything else here is used */
+let state: ArchiveState;
+let shift: Shift;
+
+const players = () => readCode(state.code)!.players;
 /* Without faults or a motto nobody needs the tab about them */
 const desks = () =>
   Object.fromEntries(
-    Object.entries(DESKS[players()]).map(([desk, tabs]) => [
+    desksFor(players()).map(([desk, tabs]) => [
       desk,
       tabs.filter(
         (tab) =>
           (tab !== 'fax' || Object.keys(shift.faults).length) && (tab !== 'motto' || shift.motto),
       ),
     ]),
-  );
+  ) as Partial<Record<Desk, Tab[]>>;
 
-export function openArchive(newState) {
-  enter(newState);
-  const names = Object.keys(desks());
-  if (names.length === 1) state.desk = names[0];
+export function openArchive(newState: ArchiveState) {
+  state = newState;
+  shift = enter(newState);
+  const names = Object.keys(desks()) as Desk[];
+  if (names.length === 1) state.desk = names[0]!;
   draw();
 }
 
-const PAGES = {
+/* Only drawn once a desk is chosen */
+const PAGES: Record<Tab, () => string> = {
   steps() {
     const t = texts.archive.steps;
-    const motto = desks()[state.desk].includes('motto') ? `<p>${t.motto}</p>` : '';
-    const steps = `<h2>${t.title}</h2>${motto}${list(t.lists[players()][state.desk])}`;
+    const motto = desks()[state.desk!]!.includes('motto') ? `<p>${t.motto}</p>` : '';
+    const steps = `<h2>${t.title}</h2>${motto}${list((t.lists as DeskLists)[players()][state.desk!]!)}`;
     if (state.desk !== 'archive') return steps;
     const hint = players() === 2 ? `<p>${t.speciesText}</p>` : '';
     return `${steps}<h2>${t.speciesTitle}</h2>${hint}${table(
@@ -43,7 +49,7 @@ const PAGES = {
   /* All of them, because only the counter sees which one it is */
   motto() {
     const t = texts.archive.motto;
-    const rows = Object.keys(R.MOTTOS).map((k) => [
+    const rows = (Object.keys(R.MOTTOS) as R.MottoId[]).map((k) => [
       bold(texts.mottos[k].title),
       texts.mottos[k].rule,
     ]);
@@ -53,9 +59,9 @@ const PAGES = {
     const t = texts.archive.rules;
     const requests = R.REQUESTS.map(({ id }, request) => {
       const words = texts.requests[id];
-      const lines = words.versions[shift.versions[request]];
+      const lines = words.versions[shift.versions[request]!]!;
       const items = linesOf(shift, request).map(
-        ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp])}`,
+        ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp]!)}`,
       );
       return `<details name="request"><summary>${words.title}</summary>${list(items)}</details>`;
     });
@@ -74,12 +80,12 @@ const PAGES = {
   },
   fees() {
     const t = texts.archive.fees;
-    const rows = R.SPECIES.map((k) => [texts.species[k][0], bold(R.FEES[shift.fees[k]])]);
+    const rows = R.SPECIES.map((k) => [texts.species[k][0], bold(R.FEES[shift.fees[k]]!)]);
     return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>${list(t.list)}`;
   },
   papers() {
     const t = texts.archive.papers;
-    const rows = R.ITEMS.map((k) => [texts.items[k], bold(texts.papers[shift.papers[k]])]);
+    const rows = R.ITEMS.map((k) => [texts.items[k], bold(texts.papers[shift.papers[k]]!)]);
     return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>`;
   },
   fax() {
@@ -101,7 +107,7 @@ const PAGES = {
     const t = texts.archive.circulars;
     const notes = shift.circulars.map((x, i) =>
       state.opened.includes(i)
-        ? `<div class="note"><h3>${x.password}</h3><p>${texts.circulars[R.CIRCULARS[x.id].id]}</p></div>`
+        ? `<div class="note"><h3>${x.password}</h3><p>${texts.circulars[R.CIRCULARS[x.id]!.id]}</p></div>`
         : '',
     );
     return (
@@ -115,13 +121,13 @@ const PAGES = {
     const { stools, curse, digits, missingDigit, honesty, waters, treats } = shift.quirks;
     const stoolRows = R.HATS.map((k) => [
       k === 'none' ? t.bald : texts.hats[k],
-      bold(texts.quirks.dwarf.stools[stools[k]]),
+      bold(texts.quirks.dwarf.stools[stools[k]]!),
     ]);
     const curseRows = texts.quirks.witch.words.map((word, i) => [
       word,
-      bold(texts.stamps[curse.indexOf(i)]),
+      bold(texts.stamps[curse.indexOf(i)]!),
     ]);
-    const signRows = SIGNS.map((_, sign) => [sign, digits.indexOf(sign)])
+    const signRows = SIGNS.map((_, sign) => [sign, digits.indexOf(sign)] as const)
       .filter(([, digit]) => digit !== missingDigit)
       .map(([sign, digit]) => [
         `<span class="signs">${signArt(sign, texts.quirks.alien.sign)}</span>`,
@@ -129,13 +135,13 @@ const PAGES = {
       ]);
     const waterRows = R.FLOATS.map((k) => [
       t.floats[k],
-      bold(texts.quirks.mermaid.waters[waters[k]]),
+      bold(texts.quirks.mermaid.waters[waters[k]]!),
     ]);
     const treatRows = R.MOONS.map((k) => [
       t.moons[k],
-      bold(texts.quirks.werewolf.treats[treats[k]]),
+      bold(texts.quirks.werewolf.treats[treats[k]]!),
     ]);
-    const realRows = Object.keys(R.DISGUISES).map((k) => [
+    const realRows = (Object.keys(R.DISGUISES) as R.Disguise[]).map((k) => [
       bold(texts.species[k][0]),
       texts.species[k][1],
     ]);
@@ -163,7 +169,7 @@ function draw() {
   $('desk-name').textContent = state.desk ? texts.desks[state.desk].name : '';
   $('choose-desk').hidden = !!state.desk;
   $('folder').hidden = !state.desk;
-  $('tabs').innerHTML = (state.desk ? desks()[state.desk] : [])
+  $('tabs').innerHTML = (state.desk ? desks()[state.desk]! : [])
     .map(
       (k) =>
         `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${texts.archive.tabs[k]}</button>`,
@@ -175,7 +181,7 @@ function draw() {
 
 function drawDesks() {
   const t = texts.archive.choose;
-  const buttons = Object.entries(desks()).map(([k, tabs]) => {
+  const buttons = (Object.entries(desks()) as [Desk, Tab[]][]).map(([k, tabs]) => {
     const folders = tabs.filter((x) => x !== 'steps').map((x) => texts.archive.tabs[x]);
     return `<button data-desk="${k}"><strong>${texts.desks[k].name}</strong><span>${folders.join(', ')}</span></button>`;
   });
@@ -183,23 +189,23 @@ function drawDesks() {
 }
 
 $('choose-desk').onclick = (e) => {
-  const button = e.target.closest('[data-desk]');
+  const button = (e.target as Element).closest<HTMLElement>('[data-desk]');
   if (!button) return;
-  state.desk = button.dataset.desk;
+  state.desk = button.dataset.desk as Desk;
   draw();
 };
 
 $('tabs').onclick = (e) => {
-  const button = e.target.closest('[data-tab]');
+  const button = (e.target as Element).closest<HTMLElement>('[data-tab]');
   if (!button) return;
-  state.tab = button.dataset.tab;
+  state.tab = button.dataset.tab as Tab;
   draw();
 };
 
 $('folder').onsubmit = (e) => {
   e.preventDefault();
   /* Spaces don't matter, the password is only heard */
-  const word = $('password')
+  const word = $<HTMLInputElement>('password')
     .value.toUpperCase()
     .replace(/[^A-Z]/g, '');
   const i = shift.circulars.findIndex((x) => x.password === word);

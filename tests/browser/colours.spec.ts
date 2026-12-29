@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLOURS } from '../../src/colours.js';
-import { newCode } from '../../src/shift.js';
-import { contrast, expectToFit, openArchive } from './helpers.js';
+import { COLOURS } from '../../src/colours.ts';
+import { newCode } from '../../src/shift.ts';
+import { contrast, expectToFit, openArchive } from './helpers.ts';
 
 const GREY_GREEN = 'rgb(198, 208, 195)';
 const PINK = 'rgb(244, 171, 184)';
@@ -44,7 +44,7 @@ test('everything is readable in all colours', async ({ page }) => {
       ['#desks dd', '#desks .card'],
       ['.result p', '.result'],
       ['#language', '#language'],
-    ])
+    ] as const)
       expect(await contrast(page, text, area), `${colours}: ${text}`).toBeGreaterThan(4.5);
   }
   expect(walls.size).toBe(COLOURS.length);

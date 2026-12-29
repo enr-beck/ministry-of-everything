@@ -1,5 +1,7 @@
-/* English texts, same structure as de.js. The stories and names are adapted rather than translated. */
-export default {
+/* English texts, same structure as de.ts. The stories and names are adapted rather than translated. */
+import type { Texts } from './de.ts';
+
+const en: Texts = {
   locale: 'en-GB',
   name: 'English',
   title: 'Ministry of Everything',
@@ -1730,3 +1732,5 @@ export default {
     },
   },
 };
+
+export default en;

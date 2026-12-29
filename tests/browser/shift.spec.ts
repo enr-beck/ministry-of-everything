@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { DESKS, helperDesk, PLAYERS } from '../../src/desks.js';
-import { LANGUAGES } from '../../src/lang/index.js';
-import * as R from '../../src/rules.js';
-import { linesOf, makeShift, solve } from '../../src/shift.js';
+import { expect, type Page, test } from '@playwright/test';
+import { type DeskLists, DESKS, desksFor, helperDesk, PLAYERS, type Tab } from '../../src/desks.ts';
+import { type LanguageId, LANGUAGES } from '../../src/lang/index.ts';
+import * as R from '../../src/rules.ts';
+import { type Fault, linesOf, makeShift, solve } from '../../src/shift.ts';
 import {
   codeWith,
   expectToFit,
@@ -11,9 +11,9 @@ import {
   openTab,
   readTables,
   stamp,
-} from './helpers.js';
+} from './helpers.ts';
 
-for (const language of Object.keys(LANGUAGES)) {
+for (const language of Object.keys(LANGUAGES) as LanguageId[]) {
   test.describe(language, () => {
     test.use({ locale: LANGUAGES[language].locale });
 
@@ -23,34 +23,34 @@ for (const language of Object.keys(LANGUAGES)) {
         const code = await openCounter(page, { players });
         const shift = makeShift(code);
         /* Everyone only has the tabs of their own desk */
-        const pageWith = {};
-        for (const [desk, tabs] of Object.entries(DESKS[players])) {
+        const pageWith = {} as Record<Tab, Page>;
+        for (const [desk, tabs] of desksFor(players)) {
           const other = await context.newPage();
           await openArchive(other, code, players > 2 ? desk : undefined);
           await expect(other.locator('[data-tab]')).toHaveCount(tabs.length);
           await expect(other.locator('#desk-name')).toHaveText(t.desks[desk].name);
           await expect(other.locator('#folder li')).toHaveCount(
-            t.archive.steps.lists[players][desk].length,
+            (t.archive.steps.lists as DeskLists)[players][desk]!.length,
           );
           for (const tab of tabs) pageWith[tab] = other;
         }
         const helper = pageWith.circulars;
 
         const [files] = await readTables(pageWith.files, 'files');
-        const fees = Object.fromEntries((await readTables(pageWith.fees, 'fees'))[0]);
-        const papers = Object.fromEntries((await readTables(pageWith.papers, 'papers'))[0]);
+        const fees = Object.fromEntries((await readTables(pageWith.fees, 'fees'))[0]!);
+        const papers = Object.fromEntries((await readTables(pageWith.papers, 'papers'))[0]!);
         const [fax] = await readTables(pageWith.fax, 'fax');
 
         /* The counter sees the motto, the archive has its rule */
-        const motto = R.MOTTOS[shift.motto];
+        const motto = R.MOTTOS[shift.motto!];
         await openTab(pageWith.motto, 'motto');
         await expect(
-          pageWith.motto.getByRole('row').filter({ hasText: t.mottos[shift.motto].title }),
-        ).toContainText(t.mottos[shift.motto].rule);
+          pageWith.motto.getByRole('row').filter({ hasText: t.mottos[shift.motto!].title }),
+        ).toContainText(t.mottos[shift.motto!].rule);
 
         for (let i = 0; i < shift.cases.length; i++) {
-          const c = shift.cases[i];
-          await expect(page.locator('#motto')).toContainText(t.mottos[shift.motto].title);
+          const c = shift.cases[i]!;
+          await expect(page.locator('#motto')).toContainText(t.mottos[shift.motto!].title);
           await expect(page.locator('#case-number')).toHaveText(
             t.bar.caseOf(i + 1, shift.cases.length),
           );
@@ -60,8 +60,8 @@ for (const language of Object.keys(LANGUAGES)) {
           await expect(page.locator('#lunch-left')).toHaveCount(fault?.id === 'lunchBreak' ? 1 : 0);
           if (fault?.id === 'fire') {
             await expect(page.locator('#decision')).toBeHidden();
-            const steps = fax
-              .find((r) => r[0] === t.lamps[fault.lamp] && r[1] === t.symbols[fault.symbol])[2]
+            const steps = fax!
+              .find((r) => r[0] === t.lamps[fault.lamp] && r[1] === t.symbols[fault.symbol])![2]!
               .split(t.archive.fax.then);
             for (const step of steps)
               await page.locator('#fire').getByRole('button', { name: step, exact: true }).click();
@@ -70,9 +70,9 @@ for (const language of Object.keys(LANGUAGES)) {
           await expectToFit(page);
 
           /* Open the circulars first, because some of them change what the rules get to see */
-          let circulars = [];
+          let circulars: Exclude<R.Circular, { changes: 'previous' }>[] = [];
           for (const x of shift.circulars.filter((x) => i >= x.from)) {
-            const rule = R.CIRCULARS[x.id];
+            const rule = R.CIRCULARS[x.id]!;
             await expect(page.locator('#circulars')).toContainText(x.password);
             await expect(page.locator('#circulars')).toContainText(
               t.desks[helperDesk(players)].the,
@@ -85,21 +85,21 @@ for (const language of Object.keys(LANGUAGES)) {
           }
 
           /* Work it out like a player: from the visible tables and the rule list */
-          const [, warnings] = files.find((f) => f[0] === c.name);
+          const [, warnings] = files!.find((f) => f[0] === c.name)!;
           /* Whoever comes back says so, and has one more warning */
           const comesBack = c.firstVisit !== undefined;
           if (comesBack)
-            await expect(page.locator('#speech')).toContainText(t.counter.grumbles[c.grumble]);
-          let seen = { ...c, warnings: Number(warnings) + comesBack };
+            await expect(page.locator('#speech')).toContainText(t.counter.grumbles[c.grumble!]!);
+          let seen: R.Facts = { ...c, warnings: Number(warnings) + Number(comesBack) };
           if (motto.applicant) seen = motto.applicant(seen);
           for (const x of circulars) if (x.changes === 'case') seen = x.apply(seen);
           let fee = R.FEES.indexOf(Number(fees[t.species[c.species][0]]));
           if (c.age >= 100) fee = Math.max(0, fee - 1);
           if (seen.warnings >= 2) fee = Math.min(3, fee + 1);
           let result = {
-            stamp: linesOf(shift, c.request).find(([fits]) => fits(seen))[1],
+            stamp: linesOf(shift, c.request).find(([fits]) => fits(seen))![1],
             fee,
-            paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]),
+            paper: c.signature === 'red' ? 1 : t.papers.indexOf(papers[t.items[c.item]]!),
           };
           if (motto.result) result = motto.result(result, seen, shift);
           for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, seen);
@@ -138,7 +138,7 @@ for (const language of Object.keys(LANGUAGES)) {
       await expectToFit(page);
       const archive = await context.newPage();
       await openArchive(archive, code);
-      for (const tab of DESKS[2].archive) {
+      for (const tab of DESKS[2].archive!) {
         await openTab(archive, tab);
         await expectToFit(archive);
       }
@@ -154,12 +154,12 @@ test('the archive shows the rules of this shift, and other shifts have other one
 }) => {
   const t = LANGUAGES.de;
   const at = R.REQUESTS.findIndex((r) => r.id === 'coffinParking');
-  for (let version = 0; version < R.REQUESTS[at].versions.length; version++) {
+  for (let version = 0; version < R.REQUESTS[at]!.versions.length; version++) {
     const code = codeWith('de', (c, shift) => shift.versions[at] === version);
     await openArchive(page, code);
     await openTab(page, 'rules');
-    const lines = R.REQUESTS[at].versions[version].map(
-      ([, stamp], i) => `${t.requests.coffinParking.versions[version][i]}: ${t.stamps[stamp]}`,
+    const lines = R.REQUESTS[at]!.versions[version]!.map(
+      ([, stamp], i) => `${t.requests.coffinParking.versions[version]![i]}: ${t.stamps[stamp]}`,
     );
     await expect(page.locator('.rules details').nth(at).locator('li')).toHaveText(lines);
     await page.evaluate(() => sessionStorage.clear());
@@ -181,22 +181,24 @@ test('whoever was rejected comes back offended, with one more warning', async ({
   const code = codeWith(
     'de',
     (c, { cases, faults }) =>
-      cases[2].firstVisit === 0 && faults[1].id !== 'fire' && faults[2].id !== 'fire',
+      cases[2]!.firstVisit === 0 && faults[1]!.id !== 'fire' && faults[2]!.id !== 'fire',
   );
   const shift = makeShift(code);
   await openCounter(page, { code, quirks: false });
-  await expect(page.locator('#speech')).not.toContainText(t.counter.grumbles[0]);
+  await expect(page.locator('#speech')).not.toContainText(t.counter.grumbles[0]!);
   await stamp(page, solve(shift, 0));
   await stamp(page, solve(shift, 1));
-  await expect(page.locator('#speech')).toContainText(t.counter.grumbles[shift.cases[2].grumble]);
-  await expect(page.locator('[data-field=name]')).toHaveText(shift.cases[0].name);
+  await expect(page.locator('#speech')).toContainText(
+    t.counter.grumbles[shift.cases[2]!.grumble!]!,
+  );
+  await expect(page.locator('[data-field=name]')).toHaveText(shift.cases[0]!.name);
   await expectToFit(page);
 
   const archive = await context.newPage();
   await openArchive(archive, code);
   const [files] = await readTables(archive, 'files');
-  const [, warnings] = files.find((f) => f[0] === shift.cases[2].name);
-  expect(Number(warnings)).toBe(shift.cases[2].warnings - 1);
+  const [, warnings] = files!.find((f) => f[0] === shift.cases[2]!.name)!;
+  expect(Number(warnings)).toBe(shift.cases[2]!.warnings - 1);
   await expect(archive.locator('#folder')).toContainText('eine Mahnung mehr');
 
   /* Whoever forgets the new warning gets a complaint */
@@ -212,13 +214,13 @@ test('three complaints end the shift and show the solution', async ({ page }) =>
   const right = solve(makeShift(code), 0);
   const wrong = { ...right, stamp: (right.stamp + 1) % 3 };
   await stamp(page, wrong);
-  await expect(page.locator('#message')).toHaveText(LANGUAGES.de.counter.wrong[1]);
+  await expect(page.locator('#message')).toHaveText(LANGUAGES.de.counter.wrong[1]!);
   await page.reload();
   await expect(page.locator('#complaints')).toHaveText('Beschwerden 1 von 3');
   await stamp(page, wrong);
   await stamp(page, wrong);
   await expect(page.locator('#end')).toContainText(LANGUAGES.de.end.title.complaints);
-  await expect(page.locator('#end')).toContainText(LANGUAGES.de.stamps[right.stamp]);
+  await expect(page.locator('#end')).toContainText(LANGUAGES.de.stamps[right.stamp]!);
   await page.locator('#home').click();
   await expect(page.locator('#start')).toBeVisible();
 });
@@ -244,8 +246,10 @@ test('the time can be chosen, and stays for the next shift', async ({ page }) =>
   await page.clock.install();
   await page.goto('./');
   const times = page.locator('#times label');
-  const labels = (...minutes) => [
-    ...['tight', 'normal', 'plenty'].map((k, i) => start.times[k] + start.minutes(minutes[i])),
+  const labels = (...minutes: [number, number, number]) => [
+    ...(['tight', 'normal', 'plenty'] as const).map(
+      (k, i) => start.times[k] + start.minutes(minutes[i]!),
+    ),
     start.times.none,
   ];
   await expect(times).toHaveText(labels(7, 10, 15));
@@ -278,7 +282,7 @@ test('the review shows time, mistakes and the right answer of each case', async 
   const code = codeWith(
     'de',
     (c, { cases, faults }) =>
-      c.species === 'dwarf' && faults[1].id === 'fire' && cases[1].species === 'robot',
+      c.species === 'dwarf' && faults[1]!.id === 'fire' && cases[1]!.species === 'robot',
   );
   const shift = makeShift(code);
   await page.clock.install();
@@ -286,7 +290,7 @@ test('the review shows time, mistakes and the right answer of each case', async 
   const [first, second] = [solve(shift, 0), solve(shift, 1)];
 
   /* The first case takes a minute, with two wrong stools and a wrong fee */
-  const stool = (shift.quirks.stools[shift.cases[0].hat] + 1) % R.STOOLS;
+  const stool = (shift.quirks.stools[shift.cases[0]!.hat] + 1) % R.STOOLS;
   await page.locator(`[data-stool="${stool}"]`).click();
   await page.locator(`[data-stool="${stool}"]`).click();
   const wrongFee = (first.fee + 1) % R.FEES.length;
@@ -296,8 +300,8 @@ test('the review shows time, mistakes and the right answer of each case', async 
   await stamp(page, first);
 
   /* The second one is still open when the time is up */
-  const { lamp, symbol } = shift.faults[1];
-  const wrongGrip = (shift.fax[`${lamp}-${symbol}`][0] + 1) % R.GRIPS;
+  const { lamp, symbol } = shift.faults[1] as Extract<Fault, { id: 'fire' }>;
+  const wrongGrip = (shift.fax[`${lamp}-${symbol}`][0]! + 1) % R.GRIPS;
   await page.locator(`[data-grip="${wrongGrip}"]`).click();
   await page.locator(`[data-grip="${wrongGrip}"]`).click();
   await page.clock.fastForward('10:01');
@@ -307,13 +311,13 @@ test('the review shows time, mistakes and the right answer of each case', async 
   await expect(cases.nth(0)).toContainText(/1:0\d Minuten/);
   await expect(cases.nth(0)).not.toContainText(t.end.open);
   await expect(cases.nth(0).locator('li')).toHaveText([
-    `${t.end.mistakes.stool(t.quirks.dwarf.stools[stool])} (2×)`,
-    t.end.mistakes.answer(t.end.fee(R.FEES[wrongFee])),
+    `${t.end.mistakes.stool(t.quirks.dwarf.stools[stool]!)} (2×)`,
+    t.end.mistakes.answer(t.end.fee(R.FEES[wrongFee]!)),
   ]);
   await expect(cases.nth(1)).toContainText(t.end.open);
   await expect(cases.nth(1)).toContainText(t.fax.title);
   await expect(cases.nth(1)).toContainText(
-    `${t.stamps[second.stamp]}, ${t.end.fee(R.FEES[second.fee])}, ${t.papers[second.paper]}`,
+    `${t.stamps[second.stamp]}, ${t.end.fee(R.FEES[second.fee]!)}, ${t.papers[second.paper]}`,
   );
   await expect(cases.nth(1).locator('li')).toHaveText([t.end.mistakes.grips]);
   await expectToFit(page);
@@ -324,7 +328,7 @@ test('the review shows time, mistakes and the right answer of each case', async 
 test('a shift that began in a version without records can go on', async ({ page }) => {
   const code = await openCounter(page, { quirks: false });
   await page.evaluate(() => {
-    const { records, ...old } = JSON.parse(sessionStorage.getItem('ministry-of-everything'));
+    const { records, ...old } = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
     sessionStorage.setItem(
       'ministry-of-everything',
       JSON.stringify({ ...old, case: 1, firesOut: [1] }),

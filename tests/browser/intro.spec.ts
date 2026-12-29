@@ -1,29 +1,29 @@
 /* The intro of Soft Cap Games before the start screen. */
-import { expect, test } from '@playwright/test';
-import { newCode } from '../../src/shift.js';
-import { openArchive, watchErrors } from './helpers.js';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { newCode } from '../../src/shift.ts';
+import { openArchive, watchErrors } from './helpers.ts';
 
-const intro = (page) => page.locator('#softcap-splash');
-const active = (page) => page.evaluate(() => window.softCapSplash.active);
+const intro = (page: Page) => page.locator('#softcap-splash');
+const active = (page: Page) => page.evaluate(() => window.softCapSplash.active);
 
 /* The intro stays away from controlled browsers, so this one pretends not to be one */
-const pretendToBeAPlayer = (context) =>
+const pretendToBeAPlayer = (context: BrowserContext) =>
   context.addInitScript(() =>
     Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }),
   );
 
 /* Time only passes with runFor, so that a slow computer does not miss the intro */
-async function stopTime(page) {
+async function stopTime(page: Page) {
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
 }
 
 /* The intro ignores input in the first moment, and fades out after it */
-const untilSkippable = (page) => page.clock.runFor(500);
+const untilSkippable = (page: Page) => page.clock.runFor(500);
 const FADE = 500;
 
-async function openWithIntro(page) {
+async function openWithIntro(page: Page) {
   watchErrors(page);
   await pretendToBeAPlayer(page.context());
   await stopTime(page);
@@ -74,7 +74,7 @@ test('a key that skips it does not reach the game', async ({ page }) => {
 test('a click that skips it does not reach the game', async ({ page }) => {
   await openWithIntro(page);
   await untilSkippable(page);
-  const box = await page.locator('#whats-new').boundingBox();
+  const box = (await page.locator('#whats-new').boundingBox())!;
   const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await click();
   await page.clock.runFor(FADE);
@@ -89,7 +89,8 @@ test('a click that skips it does not reach the game', async ({ page }) => {
 test('covers a shift that the installed app continues', async ({ context }) => {
   await context.addInitScript(() => {
     const real = window.matchMedia.bind(window);
-    window.matchMedia = (q) => (q.includes('standalone') ? { matches: true } : real(q));
+    window.matchMedia = (q) =>
+      q.includes('standalone') ? ({ matches: true } as MediaQueryList) : real(q);
   });
   const before = await context.newPage();
   await openArchive(before, newCode('de', 4), 'caretaker');
@@ -99,7 +100,7 @@ test('covers a shift that the installed app continues', async ({ context }) => {
   await openWithIntro(page);
   await untilSkippable(page);
   const tab = page.locator('[data-tab=quirks]');
-  const box = await tab.boundingBox();
+  const box = (await tab.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.clock.runFor(FADE);
   await expect(intro(page)).toHaveCount(0);

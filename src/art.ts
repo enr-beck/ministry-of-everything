@@ -1,7 +1,40 @@
 /* All drawings, as SVG text. */
+import type {
+  FaxSymbol,
+  Float,
+  Hat,
+  Item,
+  Lamp,
+  Moon,
+  Signature,
+  Species,
+  Tell,
+  TrollMark,
+} from './rules.ts';
+
+/* What can differ about somebody besides hat and item */
+interface Details {
+  /* The wrong detail of a disguised shapeshifter */
+  tell?: Tell | '';
+  /* One for each head of the troll */
+  marks?: TrollMark[];
+  /* What is in the mermaid's bathtub */
+  float?: Float;
+  /* The werewolf has the form in its mouth */
+  chewing?: boolean;
+}
+export interface SceneOptions extends Details {
+  mode?: 'ashes' | 'hidden' | '';
+  day?: string;
+  moon?: Moon | '';
+  offended?: boolean;
+  torch?: { x: number; y: number } | undefined;
+}
+
 const D = '#2a1014';
 /* Details that differ between the real vampire or witch and the shapeshifter in disguise */
-const ROSY = ['#f0b795', '#d8936f', '#f8cdb2'];
+type Skin = [light: string, dark: string, tip: string];
+const ROSY: Skin = ['#f0b795', '#d8936f', '#f8cdb2'];
 const COLLARS = {
   high: `<path d="M104 196L88 132 142 178ZM216 196L232 132 178 178Z" fill="#b3182b"/>`,
   flat: `<path d="M126 184L160 206 194 184 204 206 172 222 160 208 148 222 116 206Z" fill="#fff" stroke="${D}" stroke-width="2"/>`,
@@ -11,9 +44,9 @@ const TEETH = {
   straight: `<path d="M146 164Q160 169 174 164V173H146ZM153 166v7M160 167v6M167 166v7" fill="#fff" stroke="${D}" stroke-width="1.5"/>`,
 };
 const NOSES = {
-  long: (colour) =>
+  long: (colour: string) =>
     `<path d="M158 126Q146 146 126 158Q146 164 168 150Z" fill="${colour}" stroke="${D}" stroke-width="2"/>`,
-  button: (colour) =>
+  button: (colour: string) =>
     `<circle cx="160" cy="146" r="9" fill="${colour}" stroke="${D}" stroke-width="2"/>`,
 };
 const WART = `<circle cx="140" cy="153" r="4" fill="#5b3a1d"/>`;
@@ -21,7 +54,7 @@ const WART = `<circle cx="140" cy="153" r="4" fill="#5b3a1d"/>`;
    larger than the wart, never round and not right next to it, so that nobody mixes them up. */
 const BLOTCHES = `<g fill="#37521f"><path d="M147 104Q157 96 167 103T165 117Q157 112 150 117T147 104Z"/><path d="M190 107Q198 107 202 117T196 128Q194 119 189 117T190 107Z"/><path d="M181 141Q192 133 199 140T191 160Q186 153 178 157T181 141Z"/><path d="M136 172Q144 168 149 176T153 189Q144 186 139 180T136 172Z"/></g>`;
 /* What tells the heads of the troll apart */
-const MARK_ART = {
+const MARK_ART: Record<TrollMark, string> = {
   noseRing: `<circle cx="160" cy="163" r="10" fill="none" stroke="${D}" stroke-width="8"/><circle cx="160" cy="163" r="10" fill="none" stroke="#ffd22e" stroke-width="5"/>`,
   eyePatch: `<path d="M106 104L214 138" stroke="${D}" stroke-width="5"/><path d="M122 114H156V128Q154 146 139 146T122 128Z" fill="${D}"/>`,
   plaster: `<g transform="rotate(-24 188 156)"><rect x="168" y="148" width="40" height="17" rx="7" fill="#fff" stroke="${D}" stroke-width="2"/><rect x="181" y="148" width="14" height="17" fill="#f1919f"/></g>`,
@@ -29,15 +62,15 @@ const MARK_ART = {
 };
 const TROLL_HEAD = `<path d="M112 122Q92 104 84 122T108 152ZM208 122Q228 104 236 122T212 152Z" fill="#8c8350"/><path d="M106 124Q106 78 160 78T214 124Q220 190 160 192T106 124Z" fill="#b5ab6b"/><path d="M182 81Q214 92 214 124Q220 190 160 192Q204 160 182 81Z" fill="#8c8350"/><path d="M122 110Q160 96 198 110" stroke="#4d3a1c" stroke-width="9" fill="none"/><circle cx="140" cy="128" r="6" fill="${D}"/><circle cx="180" cy="128" r="6" fill="${D}"/><ellipse cx="160" cy="146" rx="17" ry="13" fill="#cfc588" stroke="${D}" stroke-width="2"/><path d="M134 170Q160 182 186 170" stroke="${D}" stroke-width="4" fill="none"/><path d="M140 172l4-13 8 16ZM180 172l-4-13-8 16Z" fill="#fff" stroke="${D}"/>`;
 /* Both heads are drawn like all others and then moved to the left and to the right */
-const besideEachOther = (heads) =>
+const besideEachOther = (heads: string[]) =>
   heads
     .map((head, i) => `<g transform="translate(${[-8, 88][i]} 52) scale(.72)">${head}</g>`)
     .join('');
 /* One of Medusa's snakes, with the place of its head */
-const snake = (path, x, y) =>
+const snake = (path: string, x: number, y: number) =>
   `<path d="${path}" stroke="${D}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#3f8f45" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#59b05f" stroke="${D}" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 1}" r="1.8" fill="${D}"/><circle cx="${x + 3}" cy="${y - 1}" r="1.8" fill="${D}"/>`;
 /* All heads start at y = 78, only the dwarf is moved down. Functions get the details of scene(). */
-const HEADS = {
+const HEADS: Record<Species, string | ((details?: Details) => string)> = {
   vampire({ tell } = {}) {
     const [light, dark] = tell === 'skin' ? ROSY : ['#efe6ee', '#d3c4d6'];
     const collar = tell === 'collar' ? COLLARS.flat : COLLARS.high;
@@ -47,7 +80,7 @@ const HEADS = {
   ghost: `<path d="M92 262V142Q92 78 160 78T228 142V262L212 248 194 262 177 248 160 262 143 248 126 262 109 248Z" fill="#fff" opacity=".86"/><path d="M190 86Q228 100 228 142V262L212 248 200 258Q214 150 190 86Z" fill="#c9d3f0" opacity=".9"/><ellipse cx="140" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="180" cy="136" rx="9" ry="14" fill="${D}"/><ellipse cx="160" cy="174" rx="10" ry="13" fill="${D}"/>`,
   robot: `<path d="M86 262V206Q86 194 98 194H222Q234 194 234 206V262Z" fill="#8a97a8"/><path d="M200 194H222Q234 194 234 206V262H208Z" fill="#69768a"/><rect x="146" y="180" width="28" height="18" fill="#56627a"/><rect x="108" y="78" width="104" height="104" rx="8" fill="#b9c3cf"/><path d="M188 78H204Q212 78 212 86V174Q212 182 204 182H188Z" fill="#8f9bac"/><rect x="96" y="116" width="12" height="28" fill="#56627a"/><rect x="212" y="116" width="12" height="28" fill="#56627a"/><rect x="124" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><rect x="168" y="108" width="26" height="22" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M130 148H190V168H130ZM145 148v20M160 148v20M175 148v20" stroke="${D}" stroke-width="3" fill="#56627a"/><g fill="#56627a"><circle cx="116" cy="87" r="3"/><circle cx="204" cy="87" r="3"/><circle cx="116" cy="174" r="3"/><circle cx="204" cy="174" r="3"/></g>`,
   witch({ tell } = {}) {
-    const [light, dark, tip] = tell === 'skin' ? ROSY : ['#8fb850', '#6f973a', '#a7cf63'];
+    const [light, dark, tip]: Skin = tell === 'skin' ? ROSY : ['#8fb850', '#6f973a', '#a7cf63'];
     const nose = tell === 'nose' ? NOSES.button : NOSES.long;
     const wart = tell === 'wart' ? '' : WART;
     const blotches = tell === 'skin' ? '' : BLOTCHES;
@@ -57,66 +90,68 @@ const HEADS = {
   alien: `<path d="M100 262Q106 196 160 196T220 262Z" fill="#d8dde8"/><path d="M148 176h24v26h-24Z" fill="#7a55b8"/><path d="M100 124Q100 78 160 78T220 124Q214 172 160 188Q106 172 100 124Z" fill="#9d78d8"/><path d="M186 82Q220 92 220 124Q214 172 160 188Q208 150 186 82Z" fill="#7a55b8"/><g fill="#fff" stroke="${D}" stroke-width="3"><circle cx="128" cy="132" r="14"/><circle cx="160" cy="120" r="15"/><circle cx="192" cy="132" r="14"/></g><g fill="${D}"><circle cx="129" cy="134" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="191" cy="134" r="6"/></g><path d="M150 164Q160 170 170 164" stroke="${D}" stroke-width="3" fill="none"/>`,
   dragon: `<path d="M84 262Q90 188 160 188T236 262Z" fill="#23857c"/><path d="M128 262Q128 200 160 198T192 262Z" fill="#f3d98b"/><path d="M132 220H188M129 240H191" stroke="#c9a64f" stroke-width="4"/><path d="M114 112Q84 108 74 78Q100 84 124 96ZM206 112Q236 108 246 78Q220 84 196 96Z" fill="#fff3d6" stroke="${D}" stroke-width="2"/><path d="M112 118Q112 78 160 78T208 118L204 150H116Z" fill="#35a99d"/><path d="M180 81Q208 90 208 118L204 150H186Z" fill="#23857c"/><path d="M104 162Q104 138 160 138T216 162Q216 194 160 194T104 162Z" fill="#4cc2b5"/><path d="M196 143Q216 150 216 162Q216 194 160 194Q204 180 196 143Z" fill="#23857c"/><g fill="#ffe26a" stroke="${D}" stroke-width="3"><ellipse cx="138" cy="118" rx="11" ry="12"/><ellipse cx="182" cy="118" rx="11" ry="12"/></g><path d="M138 109v18M182 109v18" stroke="${D}" stroke-width="5"/><ellipse cx="142" cy="156" rx="7" ry="5" fill="${D}"/><ellipse cx="178" cy="156" rx="7" ry="5" fill="${D}"/><path d="M122 176Q160 190 198 176" stroke="${D}" stroke-width="3" fill="none"/><g fill="#fffaf2" stroke="#b9a9ad" stroke-width="2"><circle cx="106" cy="142" r="9"/><circle cx="94" cy="128" r="12"/><circle cx="226" cy="140" r="8"/><circle cx="234" cy="126" r="10"/></g>`,
   troll: ({ marks = [] } = {}) =>
-    `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + (MARK_ART[marks[i]] ?? '')))}`,
+    `<path d="M66 262Q66 186 158 186T246 262Z" fill="#6b4a2b"/><path d="M200 192Q246 204 246 262H214Z" fill="#4f351d"/>${besideEachOther([0, 1].map((i) => TROLL_HEAD + (marks[i] ? MARK_ART[marks[i]] : '')))}`,
   shapeshifter: `<path d="M76 262Q70 220 108 204T160 180T216 206T246 262Z" fill="#a9a3b5"/><path d="M196 194Q220 200 230 220T246 262H206Q216 220 196 194Z" fill="#878095"/><path d="M112 122Q112 78 160 78T208 122Q212 160 198 176T186 208Q178 214 176 196T140 194Q134 216 126 200T112 122Z" fill="#c3bdce"/><path d="M180 81Q208 92 208 122Q212 160 198 176T186 208Q190 150 180 81Z" fill="#a19aaf"/><circle cx="140" cy="128" r="15" fill="#fff" stroke="${D}" stroke-width="3"/><circle cx="141" cy="130" r="6" fill="${D}"/><ellipse cx="182" cy="124" rx="9" ry="6" fill="#ffe26a" stroke="${D}" stroke-width="3"/><path d="M182 119v10" stroke="${D}" stroke-width="3"/><path d="M138 166Q150 158 160 166T184 162" stroke="${D}" stroke-width="3" fill="none"/>`,
   /* She stands behind a mirror frame, because nobody may look at her directly */
   medusa: `<rect x="88" y="8" width="144" height="270" rx="66" fill="#d5ecf2" stroke="${D}" stroke-width="13"/><rect x="88" y="8" width="144" height="270" rx="66" fill="none" stroke="#dda50f" stroke-width="9"/><path d="M104 96L134 44M106 120L118 98" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M98 262Q100 194 160 194T222 262Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M148 176h24v24q-12 10-24 0Z" fill="#b98a4e"/>${snake('M128 120Q104 116 108 94T116 76', 116, 74)}${snake('M192 120Q216 116 212 94T204 76', 204, 74)}${snake('M124 140Q98 142 106 166', 106, 168)}${snake('M196 140Q222 142 214 166', 214, 168)}${snake('M144 92Q130 74 144 60', 144, 58)}${snake('M176 92Q190 74 176 60', 176, 58)}${snake('M128 156Q116 176 124 196', 124, 198)}${snake('M192 156Q204 176 196 196', 196, 198)}<path d="M122 120Q122 80 160 80T198 120Q198 172 160 188Q122 172 122 120Z" fill="#d9ab6c"/><path d="M178 83Q198 92 198 120Q198 172 160 188Q190 152 178 83Z" fill="#b98a4e"/><path d="M130 122Q143 112 154 124Q142 132 130 122ZM166 124Q178 112 190 122Q178 132 166 124Z" fill="#fff" stroke="${D}" stroke-width="2"/><circle cx="143" cy="122" r="4" fill="#23857c"/><circle cx="177" cy="122" r="4" fill="#23857c"/><path d="M128 110L152 114M192 110L168 114" stroke="${D}" stroke-width="4"/><path d="M160 130L155 148H164" stroke="${D}" stroke-width="2.5" fill="none"/><path d="M145 162Q160 156 175 162Q160 174 145 162Z" fill="#b3182b"/>`,
   mermaid: ({ float } = {}) =>
-    `<path d="M104 214Q88 196 98 172Q74 172 66 148Q90 146 102 164Q108 144 130 140Q130 162 110 174Q108 194 122 208Z" fill="#23a08f" stroke="${D}" stroke-width="2"/><path d="M114 114Q96 170 110 216H210Q224 170 206 114Z" fill="#2c6fb5"/><path d="M116 216Q118 186 160 186T204 216Z" fill="#f0b795"/><path d="M118 118Q118 78 160 78T202 118Q202 170 160 188Q118 170 118 118Z" fill="#f8cdb2"/><path d="M180 81Q202 92 202 118Q202 170 160 188Q194 150 180 81Z" fill="#f0b795"/><path d="M112 132Q108 74 160 74T208 132Q198 98 164 96Q126 98 112 132Z" fill="#2c6fb5"/><g transform="translate(-60 46)"><path d="M176 98l5 9 10 1-7 7 2 10-10-5-9 5 2-10-8-7 11-1Z" fill="#ff8a5c" stroke="${D}" stroke-width="1.5"/></g><circle cx="142" cy="130" r="5" fill="${D}"/><circle cx="178" cy="132" r="5" fill="${D}"/><path d="M134 122l-6-4M186 124l6-4" stroke="${D}" stroke-width="3"/><path d="M148 158Q160 168 172 158" stroke="${D}" stroke-width="3" fill="none"/><ellipse cx="160" cy="212" rx="92" ry="9" fill="#8fd0ea"/>${FLOAT_ART[float] ?? ''}<path d="M62 210H258Q256 250 236 270H84Q64 250 62 210Z" fill="#fff" stroke="${D}" stroke-width="3"/><path d="M220 212H256Q254 250 236 268H204Q222 244 220 212Z" fill="#d3d9e6"/><rect x="56" y="204" width="208" height="11" rx="5" fill="#fff" stroke="${D}" stroke-width="3"/><g fill="#4aa8d8" stroke="${D}" stroke-width="1.5"><path d="M92 226q-7 11 0 13t0-13ZM142 232q-7 11 0 13t0-13ZM112 238q-5 9 0 10t0-10Z"/></g>`,
+    `<path d="M104 214Q88 196 98 172Q74 172 66 148Q90 146 102 164Q108 144 130 140Q130 162 110 174Q108 194 122 208Z" fill="#23a08f" stroke="${D}" stroke-width="2"/><path d="M114 114Q96 170 110 216H210Q224 170 206 114Z" fill="#2c6fb5"/><path d="M116 216Q118 186 160 186T204 216Z" fill="#f0b795"/><path d="M118 118Q118 78 160 78T202 118Q202 170 160 188Q118 170 118 118Z" fill="#f8cdb2"/><path d="M180 81Q202 92 202 118Q202 170 160 188Q194 150 180 81Z" fill="#f0b795"/><path d="M112 132Q108 74 160 74T208 132Q198 98 164 96Q126 98 112 132Z" fill="#2c6fb5"/><g transform="translate(-60 46)"><path d="M176 98l5 9 10 1-7 7 2 10-10-5-9 5 2-10-8-7 11-1Z" fill="#ff8a5c" stroke="${D}" stroke-width="1.5"/></g><circle cx="142" cy="130" r="5" fill="${D}"/><circle cx="178" cy="132" r="5" fill="${D}"/><path d="M134 122l-6-4M186 124l6-4" stroke="${D}" stroke-width="3"/><path d="M148 158Q160 168 172 158" stroke="${D}" stroke-width="3" fill="none"/><ellipse cx="160" cy="212" rx="92" ry="9" fill="#8fd0ea"/>${float ? FLOAT_ART[float] : ''}<path d="M62 210H258Q256 250 236 270H84Q64 250 62 210Z" fill="#fff" stroke="${D}" stroke-width="3"/><path d="M220 212H256Q254 250 236 268H204Q222 244 220 212Z" fill="#d3d9e6"/><rect x="56" y="204" width="208" height="11" rx="5" fill="#fff" stroke="${D}" stroke-width="3"/><g fill="#4aa8d8" stroke="${D}" stroke-width="1.5"><path d="M92 226q-7 11 0 13t0-13ZM142 232q-7 11 0 13t0-13ZM112 238q-5 9 0 10t0-10Z"/></g>`,
   werewolf: ({ chewing } = {}) =>
     `<path d="M74 262Q80 188 160 188T246 262Z" fill="#a33d2f"/><path d="M124 196L138 262M196 196L182 262M92 226H228" stroke="#74291f" stroke-width="7"/><path d="M118 130Q90 116 88 78Q118 84 134 104ZM202 130Q230 116 232 78Q202 84 186 104Z" fill="#7b5a3c" stroke="${D}" stroke-width="2"/><path d="M114 114Q100 104 98 90Q114 96 124 106ZM206 114Q220 104 222 90Q206 96 196 106Z" fill="#e0a48f"/><path d="M114 116Q114 78 160 78T206 116L220 142 206 146 214 168 196 168 194 190 176 184 160 200 144 184 126 190 124 168 106 168 114 146 100 142Z" fill="#94704d"/><path d="M182 81Q206 92 206 116L220 142 206 146 214 168 196 168 194 190 176 184 160 200Q198 152 182 81Z" fill="#7b5a3c"/><ellipse cx="160" cy="156" rx="30" ry="25" fill="#c9a57c"/><ellipse cx="160" cy="140" rx="12" ry="8" fill="${D}"/><g fill="#ffd22e" stroke="${D}" stroke-width="2"><ellipse cx="138" cy="122" rx="9" ry="7"/><ellipse cx="182" cy="122" rx="9" ry="7"/></g><circle cx="140" cy="122" r="3" fill="${D}"/><circle cx="180" cy="122" r="3" fill="${D}"/><path d="M124 108L150 116M196 108L170 116" stroke="${D}" stroke-width="5"/><path d="M160 148V158M136 160Q160 176 184 160" stroke="${D}" stroke-width="3" fill="none"/><path d="M142 164l4 12 6-9ZM178 164l-4 12-6-9Z" fill="#fff" stroke="${D}"/>${chewing ? `<path d="M132 168L186 164 194 202 182 196 174 208 162 198 150 210 142 200 130 204Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M142 178H180M144 187H182" stroke="#2134a6" stroke-width="3"/>` : ''}`,
 };
 /* What floats in the mermaid's bathtub */
-const FLOAT_ART = {
+const FLOAT_ART: Record<Float, string> = {
   duck: `<path d="M196 192Q194 208 214 208Q234 208 232 188Q224 196 214 190Q218 172 204 172T194 186Z" fill="#ffd22e" stroke="${D}" stroke-width="2"/><path d="M193 180l-10 4 11 4Z" fill="#e8652c"/><circle cx="202" cy="180" r="2.5" fill="${D}"/>`,
   boat: `<path d="M212 166L228 194H196Z" fill="#fff" stroke="${D}" stroke-width="2"/><path d="M186 190H238L226 208H198Z" fill="#fffaf2" stroke="${D}" stroke-width="2"/><path d="M212 166V190" stroke="${D}" stroke-width="2"/>`,
   bottle: `<g transform="rotate(-24 212 192)"><path d="M190 182H218Q224 182 226 187H236V197H226Q224 202 218 202H190Q186 202 186 198V186Q186 182 190 182Z" fill="#a9dcae" stroke="${D}" stroke-width="2"/><rect x="192" y="187" width="22" height="10" fill="#fffaf2" stroke="${D}"/><rect x="235" y="188" width="7" height="8" fill="#a5642d"/></g>`,
   lily: `<g transform="translate(0 -7)"><ellipse cx="212" cy="204" rx="27" ry="6" fill="#3f8f45" stroke="${D}" stroke-width="2"/><g fill="#f7b3cf" stroke="${D}" stroke-width="1.5"><path d="M212 202Q190 200 188 182Q204 184 212 202ZM212 202Q234 200 236 182Q220 184 212 202Z"/><path d="M212 202Q198 188 212 172Q226 188 212 202Z"/></g></g>`,
 };
-const HAT_ART = {
+const HAT_ART: Record<Hat, string> = {
   none: '',
   topHat: `<path d="M122 88V22H198V88Z" fill="#231a2c"/><path d="M182 22H198V88H182Z" fill="#110b17"/><path d="M122 70H198V86H122Z" fill="#b3182b"/><rect x="98" y="84" width="124" height="11" rx="5" fill="#231a2c"/>`,
   hardHat: `<path d="M108 92Q108 38 160 38T212 92Z" fill="#ffd22e"/><path d="M186 44Q212 56 212 92H190Z" fill="#dda50f"/><path d="M150 34H170V92H150Z" fill="#ffe67d"/><rect x="96" y="86" width="128" height="11" rx="5" fill="#dda50f"/>`,
-  flowers: [
-    [112, 96, '#fff'],
-    [128, 84, '#e8365d'],
-    [146, 77, '#ffd22e'],
-    [165, 76, '#fff'],
-    [184, 80, '#e8365d'],
-    [202, 91, '#ffd22e'],
-  ]
+  flowers: (
+    [
+      [112, 96, '#fff'],
+      [128, 84, '#e8365d'],
+      [146, 77, '#ffd22e'],
+      [165, 76, '#fff'],
+      [184, 80, '#e8365d'],
+      [202, 91, '#ffd22e'],
+    ] as const
+  )
     .map(
       ([x, y, c]) =>
         `<g fill="${c}" stroke="${D}" stroke-width="1">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x + 8 * Math.cos(a / 57.3)}" cy="${y + 8 * Math.sin(a / 57.3)}" r="7"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="5" fill="#7a3c10"/>`,
     )
     .join(''),
 };
-const ITEM_ART = {
+const ITEM_ART: Record<Item, string> = {
   umbrella: `<path d="M286 128V240Q286 254 298 254T310 242" stroke="#74291f" stroke-width="6" fill="none"/><path d="M286 118L264 218Q286 230 308 218Z" fill="#2134a6"/><path d="M286 118L292 224 308 218Z" fill="#141f70"/><path d="M286 106V122" stroke="#74291f" stroke-width="5"/>`,
   chicken: `<path d="M330 186Q344 254 290 256Q244 256 250 212L252 176Q256 156 274 160Q290 166 284 194Q306 212 330 186Z" fill="#fff"/><path d="M330 186Q344 254 290 256Q322 238 330 186Z" fill="#dcd2d8"/><path d="M256 164q-2-18 8-10q4-14 10 0q12-4 6 12Z" fill="#d8202f"/><path d="M252 178l-16 7 17 5Z" fill="#f5a11c"/><circle cx="264" cy="176" r="4" fill="${D}"/><path d="M284 218Q300 236 314 216" stroke="#bbaab4" stroke-width="4" fill="none"/>`,
   suitcase: `<path d="M274 194V180H308V194" stroke="${D}" stroke-width="6" fill="none"/><rect x="244" y="192" width="94" height="64" rx="6" fill="#a5642d"/><path d="M322 192h10q6 0 6 6v52q0 6-6 6h-10Z" fill="#7d4619"/><path d="M262 192v64M316 192v64" stroke="#5a2f10" stroke-width="7"/><rect x="284" y="212" width="14" height="10" fill="#ffd22e"/>`,
   plant: `<path d="M292 216Q250 206 254 160Q288 170 292 216Q288 152 310 136Q326 170 294 216Q306 180 338 178Q336 212 294 218Z" fill="#3f8f45"/><path d="M294 216Q306 180 338 178Q336 212 294 218Z" fill="#2c6b34"/><path d="M264 210H322L314 256H272Z" fill="#c9562f"/><path d="M306 210h16l-8 46h-12Z" fill="#9c3d1c"/><rect x="259" y="204" width="68" height="12" fill="#dd6d43"/>`,
 };
 const ASHES = `<path d="M84 262Q110 214 160 208T238 262Z" fill="#8d8590"/><path d="M176 210Q214 220 238 262H196Q200 230 176 210Z" fill="#6d6572"/><path d="M92 262L104 226 134 262ZM228 262L216 226 188 262Z" fill="#b3182b"/>`;
-const figure = (species, hat, details) => {
+const figure = (species: Species, hat: Hat, details?: Details) => {
   const head = HEADS[species];
   const hats = species === 'troll' ? besideEachOther([HAT_ART[hat], HAT_ART[hat]]) : HAT_ART[hat];
   return (typeof head === 'function' ? head(details) : head) + hats;
 };
 /* A calendar on the wall. Some rules depend on the day. */
-const calendar = (day) =>
+const calendar = (day: string) =>
   `<rect x="318" y="46" width="36" height="46" rx="3" fill="#fffaf2" stroke="#74291f" stroke-width="3"/><path d="M318 46H354V58H318Z" fill="#b3182b"/><path d="M327 41V51M345 41V51" stroke="${D}" stroke-width="3"/><text x="336" y="80" font-size="14" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">${day}</text>`;
-const MOON_ART = {
+const MOON_ART: Record<Moon, string> = {
   new: '',
   waxing: `<path d="M55 35A13 13 0 0 1 55 61Z" fill="#fff3b8"/>`,
   full: `<circle cx="55" cy="48" r="13" fill="#fff3b8"/><circle cx="50" cy="44" r="3" fill="#e6d48c"/><circle cx="59" cy="53" r="4" fill="#e6d48c"/>`,
   waning: `<path d="M55 35A13 13 0 0 0 55 61Z" fill="#fff3b8"/>`,
 };
 /* The moon in a small window above the door */
-const moonWindow = (moon) =>
+const moonWindow = (moon: Moon) =>
   `<g transform="translate(-7)"><rect x="30" y="29" width="50" height="38" rx="3" fill="#1d2747" stroke="#74291f" stroke-width="3"/><circle cx="55" cy="48" r="13" fill="#33406b" stroke="#6d7cab"/>${MOON_ART[moon]}</g>`;
 /* Everything is dark except where the torch points. The outlines are only just visible. */
-const darkness = ({ x, y }) =>
+const darkness = ({ x, y }: { x: number; y: number }) =>
   `<mask id="torch"><rect width="360" height="290" fill="#fff"/><circle id="torch-light" cx="${x}" cy="${y}" r="42"/></mask><rect width="360" height="290" fill="#0c0a14" fill-opacity=".985" mask="url(#torch)"/>`;
 /* Floats next to the head of somebody who was rejected before */
 const OFFENDED = `<g transform="translate(101 45) rotate(-12)" fill="none" stroke="#e01f2f" stroke-width="6" stroke-linecap="round"><path d="M-6 -18Q-6 -6 -18 -6M6 -18Q6 -6 18 -6M-6 18Q-6 6 -18 6M6 18Q6 6 18 6"/></g>`;
@@ -127,14 +162,14 @@ const OFFENDED = `<g transform="translate(101 45) rotate(-12)" fill="none" strok
    offended: for somebody who comes back after being rejected
    torch: where it points during a power cut */
 export const scene = (
-  species,
-  hat,
-  item,
-  label,
-  { mode = '', day = '', moon = '', offended = false, torch, ...details } = {},
+  species: Species,
+  hat: Hat,
+  item: Item,
+  label: string,
+  { mode = '', day = '', moon = '', offended = false, torch, ...details }: SceneOptions = {},
 ) =>
   `<svg viewBox="0 0 360 290" role="img" aria-label="${label}"><rect width="360" height="290" fill="#fbd3d8"/><rect y="0" width="360" height="26" fill="#f1919f"/><path d="M22 262V70H88V262Z" fill="#c8626f"/><path d="M30 262V78H80V262Z" fill="#b04f5d"/><circle cx="73" cy="176" r="4" fill="#ffd22e"/><rect x="34" y="92" width="42" height="18" fill="#fffaf2"/><text x="55" y="105" font-size="12" font-weight="700" text-anchor="middle" fill="${D}" font-family="Chivo,sans-serif">404</text><circle cx="284" cy="70" r="27" fill="#fffaf2" stroke="#74291f" stroke-width="6"/><path d="M284 70V52M284 70L297 78" stroke="${D}" stroke-width="4"/>${day && calendar(day)}${moon && moonWindow(moon)}${mode === 'ashes' ? ASHES + `<g transform="translate(0 126)">${HAT_ART[hat]}</g>` : `<g transform="translate(0 ${mode === 'hidden' ? 150 : species === 'dwarf' ? 48 : 0})">${figure(species, hat, details)}</g>`}${offended ? OFFENDED : ''}<rect y="252" width="360" height="38" fill="#74291f"/><rect y="252" width="360" height="9" fill="#a34a3a"/>${mode === 'hidden' ? '' : ITEM_ART[item]}${torch ? darkness(torch) : ''}</svg>`;
-export const faxMachine = (lamp, symbol, label) => {
+export const faxMachine = (lamp: Lamp, symbol: FaxSymbol, label: string) => {
   const light = { red: '#e01f2f', white: '#fff', blue: '#2c50e8' }[lamp];
   const drawing = {
     snail: `<path d="M206 88h42q8 0 8-12" stroke-width="6"/><circle cx="222" cy="70" r="16"/><path d="M222 70a6 6 0 1 1-6 8"/><path d="M256 76l-4-12M256 76l7-10"/>`,
@@ -143,9 +178,9 @@ export const faxMachine = (lamp, symbol, label) => {
   }[symbol];
   return `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><path d="M60 60Q40 30 70 6Q72 26 88 30Q92 8 114 0Q108 26 128 36Q146 60 120 70Z" fill="#e8452c"/><path d="M78 62Q72 42 92 32Q96 48 108 48Q118 60 104 68Z" fill="#fff3b8"/><path d="M30 66H290L306 150H14Z" fill="#dcd3cd"/><path d="M14 150H306V162H14Z" fill="#9b8f8a"/><rect x="186" y="34" width="86" height="68" rx="5" fill="#fffaf2" stroke="${D}" stroke-width="4"/><g fill="none" stroke="${D}" stroke-width="4" stroke-linecap="round">${drawing}</g><circle cx="60" cy="108" r="19" fill="${light}" stroke="${D}" stroke-width="5"/><g fill="#8d807b">${[0, 1, 2].map((i) => [0, 1, 2].map((j) => `<rect x="${100 + i * 20}" y="${84 + j * 18}" width="14" height="12" rx="2"/>`).join('')).join('')}</g><path d="M190 118H270V126H190Z" fill="${D}"/></svg>`;
 };
-export const sandwich = (label) =>
+export const sandwich = (label: string) =>
   `<svg viewBox="0 0 320 170" role="img" aria-label="${label}"><ellipse cx="160" cy="140" rx="136" ry="22" fill="#9b8f8a"/><ellipse cx="160" cy="134" rx="136" ry="22" fill="#fffaf2" stroke="${D}" stroke-width="4"/><path d="M62 104H258V122Q258 134 246 134H74Q62 134 62 122Z" fill="#d9a05b"/><path d="M54 98Q66 112 80 100T108 100 136 100 164 100 192 100 220 100 246 100 266 98V88H54Z" fill="#3f8f45"/><path d="M58 78H262L236 96 214 82 188 102 164 86H58Z" fill="#f5a11c"/><path d="M62 80Q58 34 108 30H206Q214 44 228 42 226 58 242 58 244 72 258 80Z" fill="#a5642d"/><path d="M72 74Q70 44 110 40H200Q208 54 220 52 220 66 234 68L240 74Z" fill="#d9a05b"/><g fill="#a5642d"><circle cx="108" cy="58" r="4"/><circle cx="142" cy="52" r="4"/><circle cx="176" cy="62" r="4"/></g><g fill="#d9a05b"><circle cx="272" cy="70" r="5"/><circle cx="288" cy="92" r="4"/><circle cx="274" cy="126" r="5"/></g></svg>`;
-export const signatureArt = (kind, label) => {
+export const signatureArt = (kind: Signature, label: string | undefined) => {
   if (kind === 'missing') return '';
   const drips = kind === 'red' ? 'M60 18v9M100 16v7' : '';
   return `<svg viewBox="0 0 130 30" role="img" aria-label="${label}"><path d="M4 22Q18-6 22 14T38 18Q46 2 50 16T72 14Q84 4 88 18T126 10${drips}" stroke="${kind === 'red' ? '#c4101f' : '#2134a6'}" stroke-width="3" fill="none"/></svg>`;
@@ -163,8 +198,8 @@ export const SIGNS = [
   '<path d="M12 4V36M28 4V36M12 13H28M12 26H28"/>',
   '<path d="M21 20a4 4 0 1 0-5 4a9 9 0 1 0-4-12a14 14 0 1 0 22 0"/>',
 ];
-export const signArt = (sign, label) =>
+export const signArt = (sign: number, label: string) =>
   `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;
 
-/* Only for the app icons, see scripts/icons.js */
-export const portrait = (species, hat) => figure(species, hat);
+/* Only for the app icons, see scripts/icons.ts */
+export const portrait = (species: Species, hat: Hat) => figure(species, hat);

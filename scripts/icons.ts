@@ -1,6 +1,6 @@
-/* Draws the app icons from the drawings of the game: node scripts/icons.js */
+/* Draws the app icons from the drawings of the game: node scripts/icons.ts */
 import { chromium } from '@playwright/test';
-import { portrait } from '../src/art.js';
+import { portrait } from '../src/art.ts';
 
 /* size of the picture, edge length of the section of the drawing, transparent corners */
 const ICONS = [
@@ -9,7 +9,7 @@ const ICONS = [
   /* Phones cut these into their own shape, so more space around the head */
   ['icon-maskable-512.png', 512, 256, false],
   ['apple-touch-icon.png', 180, 210, false],
-];
+] as const;
 
 /* A shade stronger than the wall in src/style.css, so that the icon stands out: --tab of the default colours */
 const BACKGROUND = '#a3b3a1';

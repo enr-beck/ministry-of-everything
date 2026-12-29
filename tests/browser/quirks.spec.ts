@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { LANGUAGES } from '../../src/lang/index.js';
-import { REQUESTS } from '../../src/rules.js';
-import { fallFor, makeShift, solve } from '../../src/shift.js';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import { type Disguise, REQUESTS, type Species } from '../../src/rules.ts';
+import { fallFor, makeShift, solve } from '../../src/shift.ts';
 import {
   codeWith,
   expectToFit,
@@ -10,10 +10,10 @@ import {
   openTab,
   readTables,
   stamp,
-} from './helpers.js';
+} from './helpers.ts';
 
 const t = LANGUAGES.de;
-const first = (species) => codeWith('de', (c) => c.species === species);
+const first = (species: Species) => codeWith('de', (c) => c.species === species);
 
 test('the vampire crumbles once', async ({ page }) => {
   await page.clock.install();
@@ -38,17 +38,17 @@ test('the form of the ghost fades and can be filled in again', async ({ page }) 
   const code = await openCounter(page, { code: first('ghost') });
   const name = page.locator('[data-field=name]');
   const refill = page.locator('[data-do=refill]');
-  await expect(name).toHaveText(makeShift(code).cases[0].name);
+  await expect(name).toHaveText(makeShift(code).cases[0]!.name);
   await expect(refill).toBeHidden();
   await page.clock.fastForward(21_000);
   await expect(name).toHaveText('');
   await refill.click();
-  await expect(name).toHaveText(makeShift(code).cases[0].name);
+  await expect(name).toHaveText(makeShift(code).cases[0]!.name);
 });
 
 test('the robot answers three questions', async ({ page }) => {
   const code = await openCounter(page, { code: first('robot') });
-  const c = makeShift(code).cases[0];
+  const c = makeShift(code).cases[0]!;
   await expect(page.locator('[data-field=age]')).toHaveText(t.quirks.robot.error);
   for (const id of ['old', 'signedRed', 'byThree'])
     await page.locator(`[data-question=${id}]`).click();
@@ -63,22 +63,22 @@ test('the archive knows the words of the witch', async ({ page, context }) => {
   /* The next one must not be a shapeshifter, who could curse the stamps as well */
   const witch = codeWith(
     'de',
-    (c, { cases }) => c.species === 'witch' && cases[1].species !== 'shapeshifter',
+    (c, { cases }) => c.species === 'witch' && cases[1]!.species !== 'shapeshifter',
   );
   const code = await openCounter(page, { code: witch });
   const archive = await context.newPage();
   await openArchive(archive, code);
   const right = solve(makeShift(code), 0);
   const [, words] = await readTables(archive, 'quirks');
-  const [word] = words.find((r) => r[1] === t.stamps[right.stamp]);
+  const [word] = words!.find((r) => r[1] === t.stamps[right.stamp])!;
   await expectToFit(page);
   await stamp(page, { ...right, fee: (right.fee + 1) % 4 });
   await expect(page.locator('#stamp-options :checked')).toHaveCount(1);
-  await page.locator('#stamp-options').getByText(word, { exact: true }).click();
+  await page.locator('#stamp-options').getByText(word!, { exact: true }).click();
   await page.locator(`#fee${right.fee}`).check();
   await page.locator('#submit').click();
   await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
-  await expect(page.locator('#stamp-options')).toContainText(t.stamps[0]);
+  await expect(page.locator('#stamp-options')).toContainText(t.stamps[0]!);
 });
 
 test('the archive knows the stool for the dwarf', async ({ page, context }) => {
@@ -86,10 +86,10 @@ test('the archive knows the stool for the dwarf', async ({ page, context }) => {
   const archive = await context.newPage();
   await openArchive(archive, code);
   const [stools] = await readTables(archive, 'quirks');
-  const { hat } = makeShift(code).cases[0];
+  const { hat } = makeShift(code).cases[0]!;
   const seen = hat === 'none' ? t.archive.quirks.bald : t.hats[hat];
-  const right = stools.find((r) => r[0] === seen)[1];
-  const wrong = stools.find((r) => r[0] !== seen)[1];
+  const right = stools!.find((r) => r[0] === seen)![1]!;
+  const wrong = stools!.find((r) => r[0] !== seen)![1]!;
   await page.getByRole('button', { name: wrong, exact: true }).click();
   await expect(page.locator('#quirk')).toContainText('wackelt');
   await page.getByRole('button', { name: right, exact: true }).click();
@@ -104,25 +104,25 @@ test('the numbers of the alien can be read with the dictionary', async ({ page, 
   const dictionary = Object.fromEntries(
     await archive
       .locator('#folder tr:has(svg)')
-      .evaluateAll((rows) =>
-        rows.map((r) => [r.querySelector('svg').innerHTML, r.cells[1].textContent]),
+      .evaluateAll((rows: HTMLTableRowElement[]) =>
+        rows.map((r) => [r.querySelector('svg')!.innerHTML, r.cells[1]!.textContent]),
       ),
   );
   const known = Object.values(dictionary);
   expect(known).toHaveLength(9);
   const missing = [...'0123456789'].find((d) => !known.includes(d));
-  const read = async (field) =>
+  const read = async (field: 'number' | 'age') =>
     (await page.locator(`[data-field=${field}] svg`).evaluateAll((s) => s.map((x) => x.innerHTML)))
       .map((sign) => dictionary[sign] ?? missing)
       .join('');
-  const c = makeShift(code).cases[0];
+  const c = makeShift(code).cases[0]!;
   expect(await read('number')).toBe(String(c.number));
   expect(await read('age')).toBe(String(c.age));
 });
 
 test('only one file fits the burnt name of the dragon', async ({ page, context }) => {
   const code = await openCounter(page, { code: first('dragon') });
-  const c = makeShift(code).cases[0];
+  const c = makeShift(code).cases[0]!;
   const archive = await context.newPage();
   await openArchive(archive, code);
   const [files] = await readTables(archive, 'files');
@@ -130,7 +130,7 @@ test('only one file fits the burnt name of the dragon', async ({ page, context }
     .locator('[data-field=name]')
     .evaluate((e) => [...e.childNodes].map((n) => n.textContent || '.').join(''));
   expect(read).toContain('.');
-  expect(files.map((f) => f[0]).filter((n) => new RegExp(`^${read}$`).test(n))).toEqual([c.name]);
+  expect(files!.map((f) => f[0]!).filter((n) => new RegExp(`^${read}$`).test(n))).toEqual([c.name]);
   await expectToFit(page);
 });
 
@@ -142,16 +142,16 @@ test('the archive knows the honest head of the troll', async ({ page, context })
   await openTab(archive, 'quirks');
   const order = await archive.locator('#folder li').allTextContents();
   const seen = quirks.heads.map((head) => t.quirks.troll.marks[head.mark]);
-  const honest = seen.indexOf(order.find((mark) => seen.includes(mark)));
+  const honest = seen.indexOf(order.find((mark) => seen.includes(mark))!);
   const claims = page.locator('[data-field=age] .claim');
   await expect(claims).toHaveCount(2);
-  await expect(claims.nth(honest)).toContainText(t.counter.years(cases[0].age));
-  await expect(claims.nth(1 - honest)).not.toContainText(t.counter.years(cases[0].age));
+  await expect(claims.nth(honest)).toContainText(t.counter.years(cases[0]!.age));
+  await expect(claims.nth(1 - honest)).not.toContainText(t.counter.years(cases[0]!.age));
   await expect(page.locator('[data-field=signature] .claim')).toHaveCount(2);
   await expectToFit(page);
 });
 
-const disguisedAs = (species) =>
+const disguisedAs = (species: Disguise) =>
   codeWith('de', (c, { quirks }) => c.species === 'shapeshifter' && quirks.disguise.as === species);
 
 test('the shapeshifter copies the vampire, but does not crumble', async ({ page }) => {
@@ -170,7 +170,7 @@ test('falling for the shapeshifter leads to a complaint', async ({ page }) => {
   for (let i = 0; i < 3; i++) await stamp(page, solve(fallFor(shift), 0));
   await expect(page.locator('#end')).toContainText(t.end.shapeshifter(t.species.witch[0]));
   /* The fee was wrong, the stamp was right and is shown with its cursed word */
-  const word = t.quirks.witch.words[shift.quirks.curse[solve(shift, 0).stamp]];
+  const word = t.quirks.witch.words[shift.quirks.curse[solve(shift, 0).stamp]!]!;
   await expect(page.locator('.review b').last()).toContainText(word);
   await expect(page.locator('.review ul')).toContainText('(3×)');
 });
@@ -190,7 +190,7 @@ test('without quirks the dragon does not sneeze', async ({ page }) => {
 test('the form of Medusa is in mirror writing', async ({ page }) => {
   const code = await openCounter(page, { code: first('medusa') });
   await expect(page.locator('#fields')).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
-  await expect(page.locator('[data-field=name]')).toHaveText(makeShift(code).cases[0].name);
+  await expect(page.locator('[data-field=name]')).toHaveText(makeShift(code).cases[0]!.name);
   await expectToFit(page);
   /* Whoever comes next has a normal form again */
   await stamp(page, solve(makeShift(code), 0));
@@ -205,8 +205,8 @@ test('the archive knows the water for the mermaid', async ({ page, context }) =>
   await openArchive(archive, code);
   const [, , , waters] = await readTables(archive, 'quirks');
   const seen = t.archive.quirks.floats[makeShift(code).quirks.float];
-  const right = waters.find((r) => r[0] === seen)[1];
-  const wrong = waters.find((r) => r[0] !== seen)[1];
+  const right = waters!.find((r) => r[0] === seen)![1]!;
+  const wrong = waters!.find((r) => r[0] !== seen)![1]!;
   await expect(page.locator('#decision')).toBeVisible();
   await page.clock.fastForward(61_000);
   await expect(page.locator('#quirk')).toContainText(t.quirks.mermaid.emptyTitle);
@@ -234,15 +234,15 @@ test('the werewolf eats the form unless the moon is taken into account', async (
   await openArchive(archive, code);
   const [, , , , treats] = await readTables(archive, 'quirks');
   const seen = t.archive.quirks.moons[shift.moon];
-  const right = treats.find((r) => r[0] === seen)[1];
-  const wrong = treats.find((r) => r[1] !== right)[1];
+  const right = treats!.find((r) => r[0] === seen)![1]!;
+  const wrong = treats!.find((r) => r[1] !== right)![1]!;
   const name = page.locator('[data-field=name]');
   const refill = page.locator('[data-do=refill]');
-  await expect(name).toHaveText(shift.cases[0].name);
+  await expect(name).toHaveText(shift.cases[0]!.name);
   await page.clock.fastForward(46_000);
   await expect(name).toHaveText('');
   await refill.click();
-  await expect(name).toHaveText(shift.cases[0].name);
+  await expect(name).toHaveText(shift.cases[0]!.name);
   await page.getByRole('button', { name: wrong, exact: true }).click();
   await expect(page.locator('#quirk')).toContainText(t.quirks.werewolf.eatenTitle);
   await expect(name).toHaveText('');
@@ -251,7 +251,7 @@ test('the werewolf eats the form unless the moon is taken into account', async (
   await page.getByRole('button', { name: right, exact: true }).click();
   await expect(page.locator('#quirk')).toContainText(t.quirks.werewolf.calmTitle);
   await page.clock.fastForward(100_000);
-  await expect(name).toHaveText(shift.cases[0].name);
+  await expect(name).toHaveText(shift.cases[0]!.name);
 });
 
 test('the shapeshifter tells the story of its disguise, and its own without quirks', async ({
@@ -259,7 +259,7 @@ test('the shapeshifter tells the story of its disguise, and its own without quir
 }) => {
   const code = codeWith('de', (c) => c.species === 'shapeshifter' && c.story > 0);
   const shift = makeShift(code);
-  const { id } = REQUESTS[shift.cases[0].request];
+  const { id } = REQUESTS[shift.cases[0]!.request]!;
   const speech = page.locator('#speech');
   await openCounter(page, { code });
   await expect(speech).toContainText(t.ownStories[shift.quirks.disguise.as][id]);

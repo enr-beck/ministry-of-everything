@@ -1,17 +1,73 @@
 /* A shift is computed from its code alone. The two devices are not connected, so both have to get
    exactly the same result: any change to the order of the random numbers changes every shift. */
-import { PLAYERS } from './desks.js';
-import { LANGUAGES } from './lang/index.js';
-import * as R from './rules.js';
+import { type Players, PLAYERS } from './desks.ts';
+import { type LanguageId, LANGUAGES } from './lang/index.ts';
+import * as R from './rules.ts';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
 export const SHIFT_VERSION = 7;
 
+export interface Applicant extends R.Facts {
+  name: string;
+  /* Which of the stories they tell, see src/stories.ts */
+  story: number;
+  /* Only for somebody who comes back: what they say first, and the case of their first visit */
+  grumble?: number;
+  firstVisit?: number;
+}
+/* The name, warnings and ban in the files of the archive */
+export type PersonFile = Pick<Applicant, 'name' | 'warnings' | 'banned'>;
+export type Fault =
+  { id: 'fire'; lamp: R.Lamp; symbol: R.FaxSymbol } | { id: Exclude<R.FaultId, 'fire'> };
+export interface TrollHead {
+  mark: R.TrollMark;
+  age: number;
+  signature: R.Signature;
+}
+export interface Quirks {
+  curse: number[];
+  order: number[];
+  stools: Record<R.Hat, number>;
+  digits: number[];
+  missingDigit: number;
+  burnt: number[];
+  honesty: R.TrollMark[];
+  heads: TrollHead[];
+  disguise: { as: R.Disguise; tell: R.Tell };
+  float: R.Float;
+  waters: Record<R.Float, number>;
+  treats: Record<R.Moon, number>;
+}
+export interface Shift extends R.Solvable {
+  cases: Applicant[];
+  files: PersonFile[];
+  fees: Record<R.Species, number>;
+  papers: Record<R.Item, number>;
+  circulars: { id: number; password: string; from: number }[];
+  /* For each lamp and symbol the two buttons to press */
+  fax: Record<`${R.Lamp}-${R.FaxSymbol}`, number[]>;
+  /* By the place of the case. The first one has none. */
+  faults: Record<number, Fault | undefined>;
+  quirks: Quirks;
+  moon: R.Moon;
+}
+interface Random {
+  below: (n: number) => number;
+  pick: <T>(list: readonly T[]) => T;
+  shuffle: <T>(list: readonly T[]) => T[];
+}
+/* What a code says besides the random part */
+export interface Mode {
+  language: LanguageId;
+  players: Players;
+  level: R.LevelId;
+}
+
 const LETTERS = 'ABDEFHKLMNPRSTUW';
 /* Everything about a shift that has to be known on all devices. Only ever add at the end. */
-const CODE_LANGUAGES = ['de', 'en'];
-const CODE_MODES = Object.keys(R.LEVELS).flatMap((level) =>
+const CODE_LANGUAGES: LanguageId[] = ['de', 'en'];
+const CODE_MODES: Mode[] = (Object.keys(R.LEVELS) as R.LevelId[]).flatMap((level) =>
   CODE_LANGUAGES.flatMap((language) => PLAYERS.map((players) => ({ language, players, level }))),
 );
 
@@ -19,44 +75,49 @@ const CODE_MODES = Object.keys(R.LEVELS).flatMap((level) =>
    of the number is the mode, the rest is random. The version and the check letter have to stay where
    they are, otherwise older devices do not recognise a newer code.
    The check letter notices every single wrong letter. */
-const checkLetter = (letters) =>
+const checkLetter = (letters: string) =>
   LETTERS[
-    [...letters].reduce((sum, x, i) => sum + LETTERS.indexOf(x) * [3, 5, 7, 9, 11][i], 4) % 16
+    [...letters].reduce((sum, x, i) => sum + LETTERS.indexOf(x) * [3, 5, 7, 9, 11][i]!, 4) % 16
   ];
 
-export function newCode(language, players = 2, level = 'clerk', random = Math.random) {
+export function newCode(
+  language: LanguageId,
+  players: Players = 2,
+  level: R.LevelId = 'clerk',
+  random = Math.random,
+) {
   const mode = CODE_MODES.findIndex(
     (m) => m.language === language && m.players === players && m.level === level,
   );
   const number =
     Math.floor(random() * Math.floor(16 ** 4 / CODE_MODES.length)) * CODE_MODES.length + mode;
   const four = [12, 8, 4, 0].map((bits) => LETTERS[(number >> bits) & 15]).join('');
-  const five = LETTERS[SHIFT_VERSION % 16] + four;
+  const five = LETTERS[SHIFT_VERSION % 16]! + four;
   return five + checkLetter(five);
 }
 
 /* Compares the version of a code with the one on this device: 0 if they are the same, -1 if the code is
    from an older version and 1 if it is from a newer one, or undefined if there is no such code */
-export function compareVersion(code) {
+export function compareVersion(code: string): -1 | 0 | 1 | undefined {
   if (code.length < 5 || code.length > 6) return undefined;
   if ([...code].some((x) => !LETTERS.includes(x))) return undefined;
   if (checkLetter(code.slice(0, -1)) !== code.at(-1)) return undefined;
   /* Before codes had a version, they had five letters, and the fourth was one of the first six */
-  if (code.length === 5) return LETTERS.indexOf(code[3]) < 6 ? -1 : undefined;
+  if (code.length === 5) return LETTERS.indexOf(code[3]!) < 6 ? -1 : undefined;
   /* The letters start again after 16 versions, so the shorter way round decides */
-  const ahead = (LETTERS.indexOf(code[0]) - SHIFT_VERSION) & 15;
+  const ahead = (LETTERS.indexOf(code[0]!) - SHIFT_VERSION) & 15;
   if (!ahead) return 0;
   return ahead <= 8 ? 1 : -1;
 }
 
 /* Language, number of players and level of a code, or undefined if it does not work on this device */
-export function readCode(code) {
+export function readCode(code: string): Mode | undefined {
   if (compareVersion(code) !== 0) return undefined;
   const number = [...code.slice(1, 5)].reduce((sum, x) => sum * 16 + LETTERS.indexOf(x), 0);
   return CODE_MODES[number % CODE_MODES.length];
 }
 
-function randomFrom(code) {
+function randomFrom(code: string) {
   let a = 2166136261;
   for (const c of code) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -67,19 +128,21 @@ function randomFrom(code) {
   };
 }
 
-export function makeShift(code) {
-  const { language, players, level } = readCode(code);
+/* Only for codes that readCode understands */
+export function makeShift(code: string): Shift {
+  const { language, players, level } = readCode(code)!;
   const { cases: count, faults, motto: withMotto } = R.LEVELS[level];
   const { names, passwords, locale } = LANGUAGES[language];
   /* Without the version, so that a new one does not change the shifts by itself */
   const random = randomFrom(code.slice(1));
-  const below = (n) => Math.floor(random() * n);
-  const pick = (list) => list[below(list.length)];
-  const shuffle = (list) => {
+  const below = (n: number) => Math.floor(random() * n);
+  /* Never called with an empty list */
+  const pick = <T>(list: readonly T[]) => list[below(list.length)]!;
+  const shuffle = <T>(list: readonly T[]) => {
     const a = [...list];
     for (let i = a.length - 1; i > 0; i--) {
       const j = below(i + 1);
-      [a[i], a[j]] = [a[j], a[i]];
+      [a[i], a[j]] = [a[j]!, a[i]!];
     }
     return a;
   };
@@ -87,44 +150,50 @@ export function makeShift(code) {
   const species = shuffle(R.SPECIES);
   const requests = shuffle([...R.REQUESTS.keys()]);
   const groups = shuffle(names);
-  const files = [];
-  const cases = [];
+  const files: PersonFile[] = [];
+  const cases: Applicant[] = [];
   for (let i = 0; i < count; i++) {
-    const group = shuffle(groups[i]).map((name) => ({
+    const group = shuffle(groups[i]!).map((name) => ({
       name,
       warnings: below(4),
       banned: random() < 0.3,
     }));
     files.push(...group);
     cases.push({
-      ...group[0],
-      species: species[i],
-      request: requests[i],
+      ...group[0]!,
+      species: species[i]!,
+      request: requests[i]!,
       hat: pick(R.HATS),
       item: pick(R.ITEMS),
       age: pick(R.AGES),
       signature: pick(R.SIGNATURES),
       number: 100 + below(900),
-    });
+      /* "story" and "day" follow below, because their random numbers come later */
+    } as Applicant);
   }
   files.sort((a, b) => a.name.localeCompare(b.name, locale));
 
-  const byKey = (keys, values) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+  const byKey = <K extends string>(keys: readonly K[], values: number[]) =>
+    Object.fromEntries(keys.map((k, i) => [k, values[i]])) as Record<K, number>;
   const fees = byKey(R.SPECIES, shuffle([0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, below(4)]));
   const papers = byKey(R.ITEMS, shuffle([0, 1, 2, below(3)]));
   /* Two that change different things. The one that cancels the previous one cannot come first. */
   const circularIds = shuffle([...R.CIRCULARS.keys()]);
-  const changes = (id) => R.CIRCULARS[id].changes;
-  const first = circularIds.find((id) => changes(id) !== 'previous');
-  const second = circularIds.find((id) => changes(id) !== changes(first));
+  const changes = (id: number) => R.CIRCULARS[id]!.changes;
+  const first = circularIds.find((id) => changes(id) !== 'previous')!;
+  const second = circularIds.find((id) => changes(id) !== changes(first))!;
   const words = shuffle(passwords);
   /* With four players the first one comes right away, otherwise the caretaker has nothing to do */
   const from = players === 4 ? [0, 3] : [1, 3];
-  const circulars = [first, second].map((id, i) => ({ id, password: words[i], from: from[i] }));
+  const circulars = [first, second].map((id, i) => ({
+    id,
+    password: words[i]!,
+    from: from[i]!,
+  }));
 
-  const fax = {};
+  const fax = {} as Shift['fax'];
   for (const lamp of R.LAMPS)
-    for (const symbol of R.SYMBOLS) fax[lamp + '-' + symbol] = shuffle([0, 1, 2, 3]).slice(0, 2);
+    for (const symbol of R.SYMBOLS) fax[`${lamp}-${symbol}`] = shuffle([0, 1, 2, 3]).slice(0, 2);
   const fire = () => ({ lamp: pick(R.LAMPS), symbol: pick(R.SYMBOLS) });
   const fires = [fire(), fire()];
 
@@ -143,14 +212,27 @@ export function makeShift(code) {
     /* For each digit its sign, and the digit missing in the dictionary */
     digits: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
     missingDigit: below(10),
-  };
+    /* The rest follows below, because it depends on the finished cases */
+  } as Quirks;
   /* Before the quirks, because the shapeshifter needs the right fees */
-  const motto = withMotto ? pick(Object.keys(R.MOTTOS)) : undefined;
-  const shift = { motto, cases, files, versions, fees, papers, circulars, fax, faults: {}, quirks };
+  const motto = withMotto ? pick(Object.keys(R.MOTTOS) as R.MottoId[]) : undefined;
+  /* Only the moon is missing, it follows at the end */
+  const shift = {
+    motto,
+    cases,
+    files,
+    versions,
+    fees,
+    papers,
+    circulars,
+    fax,
+    faults: {},
+    quirks,
+  } as Omit<Shift, 'moon'> as Shift;
 
   /* The other quirks depend on the case. So far every species comes at most once, and whoever comes back
      at the end of this function keeps everything that the quirks depend on. */
-  const indexOf = (kind) => cases.findIndex((c) => c.species === kind);
+  const indexOf = (kind: R.Species) => cases.findIndex((c) => c.species === kind);
 
   /* Places of the burnt letters. What is left of the name still fits only one file. */
   quirks.burnt = [];
@@ -179,14 +261,14 @@ export function makeShift(code) {
     quirks.heads = marks.map((mark) => ({ mark, ...(mark === honest ? { age, signature } : lie) }));
   }
 
-  const as = pick(Object.keys(R.DISGUISES));
-  quirks.disguise = { as, tell: pick(R.DISGUISES[as]) };
+  const as = pick(Object.keys(R.DISGUISES) as R.Disguise[]);
+  quirks.disguise = { as, tell: pick<R.Tell>(R.DISGUISES[as]) };
   const shapeshifter = indexOf('shapeshifter');
   if (shapeshifter >= 0) {
     /* Whoever falls for the disguise has to get the wrong fee. If both would pay the same in the end,
        the shapeshifter swaps fees with somebody else. 0 and 40 never end up the same, so this works.
        At full moon the disguise is free, so there it can also take the fee of whoever it pretends to be. */
-    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as), as]) {
+    for (const other of ['shapeshifter', ...R.SPECIES.filter((k) => k !== as), as] as const) {
       shift.fees = { ...fees, [other]: fees.shapeshifter, shapeshifter: fees[other] };
       if (solve(shift, shapeshifter).fee !== solve(fallFor(shift), shapeshifter).fee) break;
     }
@@ -194,7 +276,7 @@ export function makeShift(code) {
 
   /* For each case its fault, the first one has none */
   shuffle(faults).forEach((id, i) => {
-    shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop() } : { id };
+    shift.faults[i + 1] = id === 'fire' ? { id, ...fires.pop()! } : { id };
   });
 
   /* What floats in the mermaid's bathtub, and which water belongs to it */
@@ -209,18 +291,18 @@ export function makeShift(code) {
 /* Somebody who was rejected takes the place of a later case, with the same request and one more warning
    than in the file. The counter only gets on with the right stamp, so every device knows from the code
    alone who was rejected. In some shifts there is nobody suitable. */
-function bringBack(shift, { below, pick, shuffle }) {
+function bringBack(shift: Shift, { below, pick, shuffle }: Random): Shift {
   const { cases } = shift;
   const visits = cases.flatMap((_, first) =>
     cases.flatMap((_, again) => (again >= first + R.RETURN_AFTER ? [{ first, again }] : [])),
   );
   for (const { first, again } of shuffle(visits)) {
-    const c = cases[first];
+    const c = cases[first]!;
     const back = {
       ...c,
       item: pick(R.ITEMS.filter((x) => x !== c.item)),
       number: 100 + below(900),
-      /* Another story than the first time, see src/stories.js */
+      /* Another story than the first time, see src/stories.ts */
       story: c.story ? 0 : 1,
       grumble: below(R.GRUMBLES),
       firstVisit: first,
@@ -228,7 +310,7 @@ function bringBack(shift, { below, pick, shuffle }) {
     /* With one warning in the file, the second one raises the fee. If every warning counts twice,
        the first one already does. */
     for (const warnings of [c.warnings, 1, 0]) {
-      const withBack = (warningsNow) => ({
+      const withBack = (warningsNow: number): Shift => ({
         ...shift,
         cases: cases.map((x, i) => {
           if (i === first) return { ...c, warnings };
@@ -239,8 +321,10 @@ function bringBack(shift, { below, pick, shuffle }) {
       const result = withBack(warnings + 1);
       const rejected = solve(result, first).stamp === R.REJECTED;
       /* Whoever forgets the new warning has to get something wrong */
-      const [right, forgotten] = [result, withBack(warnings)].map((x) => solve(x, again));
-      const matters = Object.keys(right).some((k) => right[k] !== forgotten[k]);
+      const [right, forgotten] = [solve(result, again), solve(withBack(warnings), again)];
+      const matters = (Object.keys(right) as (keyof R.Result)[]).some(
+        (k) => right[k] !== forgotten[k],
+      );
       /* The disguise still has to matter, both times */
       const fooled = fallFor(result);
       const disguised =
@@ -253,7 +337,7 @@ function bringBack(shift, { below, pick, shuffle }) {
 }
 
 /* All files that fit what is left of a name. A hole is exactly one letter. */
-export const matchingFiles = (files, name, burnt) =>
+export const matchingFiles = (files: PersonFile[], name: string, burnt: number[]) =>
   files.filter(
     (f) =>
       f.name.length === name.length &&
@@ -261,7 +345,7 @@ export const matchingFiles = (files, name, burnt) =>
   );
 
 /* The same shift for players who take the shapeshifter for what it pretends to be */
-export const fallFor = (shift) => ({
+export const fallFor = (shift: Shift): Shift => ({
   ...shift,
   cases: shift.cases.map((c) =>
     c.species === 'shapeshifter' ? { ...c, species: shift.quirks.disguise.as } : c,
@@ -269,32 +353,33 @@ export const fallFor = (shift) => ({
 });
 
 /* The lines that apply to a request in this shift */
-export const linesOf = (shift, request) => R.REQUESTS[request].versions[shift.versions[request]];
+export const linesOf = (shift: Pick<R.Solvable, 'versions'>, request: number) =>
+  R.REQUESTS[request]!.versions[shift.versions[request]!]!;
 
 /* The circulars that apply to a case, in the order in which they arrived */
-function circularsFor(shift, i) {
-  const rules = [];
+function circularsFor(shift: R.Solvable, i: number) {
+  const rules: Exclude<R.Circular, { changes: 'previous' }>[] = [];
   for (const x of shift.circulars) {
     if (i < x.from) continue;
-    const rule = R.CIRCULARS[x.id];
+    const rule = R.CIRCULARS[x.id]!;
     if (rule.changes === 'previous') rules.pop();
     else rules.push(rule);
   }
   return rules;
 }
 
-export function solve(shift, i) {
-  const motto = R.MOTTOS[shift.motto];
+export function solve(shift: R.Solvable, i: number): R.Result {
+  const motto = shift.motto && R.MOTTOS[shift.motto];
   const circulars = circularsFor(shift, i);
-  let c = motto?.applicant?.(shift.cases[i]) ?? shift.cases[i];
+  let c = motto?.applicant?.(shift.cases[i]!) ?? shift.cases[i]!;
   for (const x of circulars) if (x.changes === 'case') c = x.apply(c);
-  let fee = shift.fees[c.species];
+  let fee = shift.fees[c.species]!;
   if (c.age >= 100) fee = R.stepDown(fee);
   if (c.warnings >= 2) fee = R.stepUp(fee);
   let result = {
-    stamp: linesOf(shift, c.request).find(([fits]) => fits(c))[1],
+    stamp: linesOf(shift, c.request).find(([fits]) => fits(c))![1],
     fee,
-    paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item],
+    paper: c.signature === 'red' ? R.YELLOW : shift.papers[c.item]!,
   };
   if (motto?.result) result = motto.result(result, c, shift);
   for (const x of circulars) if (x.changes !== 'case') result = x.apply(result, c);

@@ -67,11 +67,11 @@ The devices are not connected. All of them compute the same shift from the code.
 
 A code consists of a letter for the version, four letters that stand for a number, and a check letter. The number contains the language, the number of players and the difficulty, the rest of it is random. The time is not in it, because the clock only runs at the counter. The language is part of it because names and passwords differ. The other devices switch to that language when the code is entered.
 
-The version in the code is `SHIFT_VERSION` in `src/shift.js`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
+The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by one whenever the same code leads to a different shift or different rules, and `npm test` fails if that was forgotten. Changes that do not affect the shift, such as colours, leave it alone, so devices with and without them can still play together. The version on the start screen, in contrast, changes with every build, and the one in the changelog with every change that players notice.
 
 ## Development
 
-You need Node.js 22.13 or newer.
+You need Node.js 22.18 or newer.
 
 ```bash
 npm install
@@ -81,6 +81,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run build` | Builds the game and the page "How to play" into `dist` |
+| `npm run typecheck` | Checks the types, also of the tests and of the service worker |
 | `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run format` | Formats the code |
@@ -92,22 +93,24 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | File | Content |
 |---|---|
 | `src/index.html` | The game |
-| `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.js` |
-| `src/rules.js` | Requests, themes (`MOTTOS`), circulars, faults, levels of difficulty and all other rules, without any text |
-| `src/shift.js` | Computes a shift and the right answers from a code |
-| `src/stories.js` | Which story an applicant tells at the counter |
+| `src/how-to-play/` | The page "How to play". Its texts are in `src/lang/`, the example case is in `example.ts` |
+| `src/rules.ts` | Requests, themes (`MOTTOS`), circulars, faults, levels of difficulty and all other rules, without any text |
+| `src/shift.ts` | Computes a shift and the right answers from a code |
+| `src/stories.ts` | Which story an applicant tells at the counter |
 | `src/lang/` | All texts, one file per language |
-| `src/desks.js` | Which desk has which tabs |
-| `src/counter.js`, `src/archive.js` | The counter, and all other desks |
-| `src/art.js` | All drawings |
-| `src/colours.js` | The choice of colours, their values are in `src/style.css` |
-| `src/changelog.js`, `src/whats-new.js` | Reads the changelog, and shows it under "What's new?" |
+| `src/desks.ts` | Which desk has which tabs |
+| `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
+| `src/art.ts` | All drawings |
+| `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
+| `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |
 | `CHANGELOG.md`, `CHANGELOG.de.md` | What players notice in each version, in English and German. Both are built into the game |
-| `src/html.js` | Small pieces of HTML that several pages need |
-| `src/pwa.js`, `src/service-worker.js` | Installable app and offline copy |
+| `src/html.ts` | Small pieces of HTML that several pages need |
+| `src/pwa.ts`, `src/service-worker.ts` | Installable app and offline copy |
 | `public/softcap-splash.js` | The intro of Soft Cap Games before the start screen. An unchanged copy, the original is in [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
-| `scripts/icons.js` | Draws the app icons again: `node scripts/icons.js` |
+| `scripts/icons.ts` | Draws the app icons again: `node scripts/icons.ts` |
 
-**Adding a language:** copy `src/lang/en.js`, translate it, add a manifest in `public`, and add the language in `src/lang/index.js` and at the end of `CODE_LANGUAGES` in `src/shift.js`. `npm test` reports anything missing. "What's new?" then shows the English changelog. Names should sound alike within each group of three, so they are better adapted than translated.
+The code is TypeScript. Vite and Node only strip the types, Node 22.18 and newer runs the tests and scripts without any other tool. `tsconfig.json` covers everything except the service worker, which has its own `tsconfig.worker.json`. The structure of the texts comes from `src/lang/de.ts`, so a missing or needless text in another language is already an error in the type check.
+
+**Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts` and at the end of `CODE_LANGUAGES` in `src/shift.ts`. `npm test` reports anything missing. "What's new?" then shows the English changelog. Names should sound alike within each group of three, so they are better adapted than translated.

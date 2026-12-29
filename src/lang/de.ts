@@ -1,5 +1,12 @@
-/* German texts. en.js has the same structure, tests/check.js compares the two. */
-export default {
+/* German texts. en.ts has the same structure, tests/check.ts compares the two. */
+import type { Players } from '../desks.ts';
+import type { Species } from '../rules.ts';
+
+/* A desk as it is called in the middle and at the beginning of a sentence */
+type DeskName = { name: string; the: string; The: string; toThe: string };
+type Talk = { title: string; lines: ['counter' | 'archive', string][]; note: string };
+
+const de = {
   locale: 'de-DE',
   name: 'Deutsch',
   title: 'Amt für Alles',
@@ -10,7 +17,7 @@ export default {
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',
     colours: 'Farben',
-    version: (v) => `Version ${v}. Sie muss auf allen Geräten gleich sein.`,
+    version: (v: string) => `Version ${v}. Sie muss auf allen Geräten gleich sein.`,
     counter: 'Schalter',
     counterIntro:
       'Du beschreibst, wer da steht, liest vor, was die Person erzählt, und gibst das Formular durch. Dann stempelst du. Bei drei Beschwerden ist Schluss.',
@@ -18,20 +25,20 @@ export default {
     levels: {
       internship: {
         name: 'Praktikum',
-        text: (cases) => `${cases} Fälle ohne Störungen. Gut für die erste Runde.`,
+        text: (cases: number) => `${cases} Fälle ohne Störungen. Gut für die erste Runde.`,
       },
       clerk: {
         name: 'Sachbearbeitung',
-        text: (cases) => `${cases} Fälle mit Störungen.`,
+        text: (cases: number) => `${cases} Fälle mit Störungen.`,
       },
       headOfOffice: {
         name: 'Amtsleitung',
-        text: (cases) => `${cases} Fälle in weniger Zeit und mit noch mehr Störungen.`,
+        text: (cases: number) => `${cases} Fälle in weniger Zeit und mit noch mehr Störungen.`,
       },
     },
     time: 'Wie viel Zeit wollt ihr haben?',
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
-    minutes: (n) => `${n} Min.`,
+    minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
@@ -55,12 +62,12 @@ export default {
     title: 'Was ist neu?',
     back: 'Zurück',
     unread: 'Ungelesen',
-    unreadCount: (n) => `${n} ungelesen`,
+    unreadCount: (n: number) => `${n} ungelesen`,
     today: 'Heute',
     yesterday: 'Gestern',
     newer: 'Neuere',
     older: 'Ältere',
-    page: (n, all) => `Seite ${n} von ${all}`,
+    page: (n: number, all: number) => `Seite ${n} von ${all}`,
   },
   howToPlay: {
     title: 'So wird gespielt',
@@ -81,7 +88,7 @@ export default {
     desks: {
       title: 'Wer was weiß',
       text: 'Je mehr ihr seid, desto weniger weiß jeder Einzelne.',
-      players: (n) => `Zu ${{ 2: 'zweit', 3: 'dritt', 4: 'viert' }[n]}`,
+      players: (n: Players) => `Zu ${{ 2: 'zweit', 3: 'dritt', 4: 'viert' }[n]}`,
       counter: 'Antragsteller, Formular, Stempel',
     },
     example: {
@@ -155,8 +162,8 @@ export default {
           ],
           note: 'Das ist die Macke der Hexe. Fast jedes Wesen hat eine eigene.',
         },
-      },
-      feeAndPaper: (fee, paper) => `${fee} Taler, ${paper}`,
+      } satisfies Record<string, Talk>,
+      feeAndPaper: (fee: number, paper: string) => `${fee} Taler, ${paper}`,
       result: 'Richtig gestempelt, auch wenn Wilma das anders sieht. Der Nächste, bitte.',
     },
     trouble: {
@@ -226,22 +233,22 @@ export default {
   },
   bar: {
     code: 'Code',
-    caseOf: (n, all) => `Fall ${n} von ${all}`,
-    complaints: (n, all) => `Beschwerden ${n} von ${all}`,
+    caseOf: (n: number, all: number) => `Fall ${n} von ${all}`,
+    complaints: (n: number, all: number) => `Beschwerden ${n} von ${all}`,
     leave: 'Verlassen',
     sure: 'Wirklich?',
     noClock: 'Ohne Uhr',
   },
   waiting: {
     title: 'Gib diesen Code weiter',
-    others: (desks) => `Außer dir gibt es: ${desks.join(', ')}.`,
+    others: (desks: string[]) => `Außer dir gibt es: ${desks.join(', ')}.`,
     text: 'Die Uhr läuft erst, wenn du den Ersten hereinrufst. Wartet, bis alle auf ihrem Platz sind.',
     next: 'Der Nächste, bitte',
   },
   counter: {
     scene: 'Eine Gestalt am Schalter',
     form: 'Formular',
-    quote: (t) => `„${t}“`,
+    quote: (t: string) => `„${t}“`,
     fields: {
       request: 'Antrag',
       name: 'Name',
@@ -252,7 +259,7 @@ export default {
     },
     requestAnswer: 'weiß ich nicht mehr',
     speciesAnswer: 'geht Sie nichts an',
-    years: (n) => `${n} Jahre`,
+    years: (n: string | number) => `${n} Jahre`,
     signature: { blue: 'Unterschrift in Blau', red: 'Unterschrift in Rot' },
     stamp: 'Stempel',
     fee: 'Gebühr in Talern',
@@ -265,14 +272,15 @@ export default {
       'Beschwerde! Zwei Angaben waren falsch.',
       'Beschwerde! Alle drei Angaben waren falsch.',
     ],
-    right: (request) => `Richtig gestempelt: ${request}.`,
+    right: (request: string) => `Richtig gestempelt: ${request}.`,
     motto: {
-      title: (motto) => `Motto der Schicht: ${motto}`,
-      text: (who) => `Sag es weiter. ${who.The} kennt die Sonderregel, sie gilt für alle Fälle.`,
+      title: (motto: string) => `Motto der Schicht: ${motto}`,
+      text: (who: DeskName) =>
+        `Sag es weiter. ${who.The} kennt die Sonderregel, sie gilt für alle Fälle.`,
     },
     circulars: [
-      (who) => `Ein Rundschreiben ist da. Nur ${who.the} kann es öffnen.`,
-      (who) => `Es gibt zwei Rundschreiben. Nur ${who.the} kann sie öffnen.`,
+      (who: DeskName) => `Ein Rundschreiben ist da. Nur ${who.the} kann es öffnen.`,
+      (who: DeskName) => `Es gibt zwei Rundschreiben. Nur ${who.the} kann sie öffnen.`,
     ],
     password: 'Kennwort',
     /* What somebody says first who was rejected earlier in the shift */
@@ -284,10 +292,10 @@ export default {
   },
   fax: {
     title: 'Das Faxgerät brennt',
-    text: (who) =>
+    text: (who: DeskName) =>
       `Erst löschen, dann stempeln. ${who.The} kennt die zwei Handgriffe und ihre Reihenfolge.`,
     label: 'Brennendes Faxgerät mit Lampe und Symbol',
-    first: (grip) => `Erster Handgriff: ${grip}.`,
+    first: (grip: string) => `Erster Handgriff: ${grip}.`,
     worse: 'Es brennt mehr als vorher. Nochmal.',
     worseTimed: 'Es brennt mehr als vorher. 15 Sekunden verloren.',
   },
@@ -305,7 +313,7 @@ export default {
     },
   },
   quirks: {
-    price: (s) => ` (${s} Sekunden)`,
+    price: (s: number) => ` (${s} Sekunden)`,
     vampire: {
       title: 'Sonnenaufgang in',
       text: 'Bis dahin muss gestempelt sein, sonst zerfällt der Antragsteller.',
@@ -325,7 +333,7 @@ export default {
     },
     robot: {
       title: 'Antwortet nur mit Ja und Nein',
-      text: (n) =>
+      text: (n: number) =>
         `Drei Fragen, dann überhitzt er. Klärt vorher gemeinsam, was ihr wirklich wissen müsst. Noch ${n} übrig.`,
       error: 'FEHLER 17',
       yes: 'JA',
@@ -341,35 +349,35 @@ export default {
     },
     witch: {
       title: 'Die Stempel sind verflucht',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Auf den Stempeln stehen jetzt andere Wörter. ${who.The} weiß, welches wofür steht.`,
       words: ['Krötenschleim', 'Krötenbein', 'Krötenstein'],
     },
     dwarf: {
       title: 'Da steht jemand hinter der Theke',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Man sieht kaum etwas. Beschreib ${who.toThe}, was herausschaut. Dort steht, welcher Hocker passt.`,
       doneTitle: 'Jetzt sieht man etwas',
       stools: ['Dreibein', 'Klapptritt', 'Melkschemel', 'Bierkasten'],
-      fits: (stool) => `${stool} passt.`,
-      wobbles: (stool) => `${stool} wackelt, er steigt wieder ab.`,
+      fits: (stool: string) => `${stool} passt.`,
+      wobbles: (stool: string) => `${stool} wackelt, er steigt wieder ab.`,
       lost: ' 10 Sekunden verloren.',
     },
     alien: {
       title: 'Fremde Zahlen',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Jedes Zeichen ist eine Ziffer. Beschreib sie ${who.toThe}. Dort gibt es ein Wörterbuch.`,
       sign: 'Fremdes Zeichen',
     },
     dragon: {
       title: 'Löcher im Formular',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Er musste niesen. Buchstabier ${who.toThe} den Namen und sag die Löcher mit an. Jedes Loch war ein Buchstabe.`,
       hole: 'Brandloch',
     },
     troll: {
       title: 'Zwei Köpfe, zwei Meinungen',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Einer der beiden lügt, bei Alter und Unterschrift. Beschreib ${who.toThe} beide Köpfe. Dort steht, welcher ehrlich ist.`,
       heads: ['links', 'rechts'],
       unsigned: 'nichts',
@@ -386,24 +394,24 @@ export default {
     },
     mermaid: {
       title: 'Die Wanne ist leer in',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Sie ist undicht. Beschreib ${who.toThe}, was darin schwimmt. Dort steht, mit welchem Wasser du nachfüllst.`,
       emptyTitle: 'Die Wanne ist leer',
-      emptyText: (who) =>
+      emptyText: (who: DeskName) =>
         `Auf dem Trockenen wird nicht gestempelt. Beschreib ${who.toThe}, was in der Wanne liegt, und füll das richtige Wasser nach.`,
       waters: ['Meerwasser', 'Regenwasser', 'Sprudelwasser', 'Leitungswasser'],
-      fits: (water) =>
+      fits: (water: string) =>
         `${water} ist genau richtig. Die Wanne ist wieder voll, aber immer noch undicht.`,
-      wrong: (water) => `${water}? Davon bekommt sie Schuppen. Alles wieder raus.`,
+      wrong: (water: string) => `${water}? Davon bekommt sie Schuppen. Alles wieder raus.`,
       lost: ' 10 Sekunden verloren.',
     },
     werewolf: {
       title: 'Er frisst das Formular in',
-      text: (who) =>
+      text: (who: DeskName) =>
         `Es sei denn, er bekommt das Richtige. Das hängt vom Mond im Fenster über der Tür ab. Beschreib ihn ${who.toThe}.`,
       treats: ['Knochen', 'Bürste', 'Ball'],
-      fits: (treat) => `${treat} war richtig. Er wedelt.`,
-      wrong: (treat) => `${treat} war falsch.`,
+      fits: (treat: string) => `${treat} war richtig. Er wedelt.`,
+      wrong: (treat: string) => `${treat} war falsch.`,
       calmTitle: 'Er ist jetzt ganz brav',
       eatenTitle: 'Er hat das Formular gefressen',
       eatenText: 'Lass ein neues ausfüllen. Hungrig ist er danach immer noch.',
@@ -417,26 +425,27 @@ export default {
       time: 'Die Zeit ist um.',
       complaints: 'Drei Beschwerden waren zu viel.',
     },
-    solved: (n, all) => `Erledigt habt ihr ${n} von ${all} Fällen.`,
-    used: (time, n) => `Gebraucht: ${time} Minuten, Beschwerden: ${n}.`,
-    wanted: (name, request) => `${name} wollte: <b>${request}</b>.`,
-    motto: ({ title, rule }) => `Motto der Schicht: <b>${title}</b>. ${rule}`,
+    solved: (n: number, all: number) => `Erledigt habt ihr ${n} von ${all} Fällen.`,
+    used: (time: string, n: number) => `Gebraucht: ${time} Minuten, Beschwerden: ${n}.`,
+    wanted: (name: string, request: string) => `${name} wollte: <b>${request}</b>.`,
+    motto: ({ title, rule }: { title: string; rule: string }) =>
+      `Motto der Schicht: <b>${title}</b>. ${rule}`,
     review: 'Fall für Fall',
-    case: (n, species) => `Fall ${n}: ${species}`,
-    took: (time) => `${time} Minuten`,
+    case: (n: number, species: string) => `Fall ${n}: ${species}`,
+    took: (time: string) => `${time} Minuten`,
     open: 'nicht erledigt',
-    fault: (title) => `Störung: ${title}.`,
-    fee: (n) => `${n} Taler`,
-    correct: (answer) => `Richtig: <b>${answer}</b>`,
-    cameBack: (n) =>
+    fault: (title: string) => `Störung: ${title}.`,
+    fee: (n: number) => `${n} Taler`,
+    correct: (answer: string) => `Richtig: <b>${answer}</b>`,
+    cameBack: (n: number) =>
       `Wurde schon bei Fall ${n} abgelehnt und hatte deshalb eine Mahnung mehr als in der Akte.`,
-    shapeshifter: (as) => `Hat sich als ${as} ausgegeben.`,
+    shapeshifter: (as: string) => `Hat sich als ${as} ausgegeben.`,
     mistakes: {
-      answer: (parts) => `Falsch gestempelt: ${parts}`,
+      answer: (parts: string) => `Falsch gestempelt: ${parts}`,
       grips: 'Falsche Handgriffe am Faxgerät',
-      stool: (stool) => `Falscher Hocker: ${stool}`,
-      water: (water) => `Falsches Wasser: ${water}`,
-      treat: (treat) => `Formular gefressen, falsch war: ${treat}`,
+      stool: (stool: string) => `Falscher Hocker: ${stool}`,
+      water: (water: string) => `Falsches Wasser: ${water}`,
+      treat: (treat: string) => `Formular gefressen, falsch war: ${treat}`,
       ashes: 'Zu Asche zerfallen',
     },
     noMistakes: 'Keine Fehler.',
@@ -447,7 +456,7 @@ export default {
   archive: {
     choose: {
       title: 'Welcher Platz ist deiner?',
-      text: (n) =>
+      text: (n: number) =>
         `Ihr spielt zu ${n === 3 ? 'dritt' : 'viert'}. Sprecht euch ab, jeden Platz gibt es nur einmal.`,
     },
     tabs: {
@@ -656,7 +665,7 @@ export default {
     medusa: ['Medusa', 'Schlangen statt Haare, nur im Spiegel zu sehen'],
     mermaid: ['Nixe', 'Sitzt mit Fischschwanz in einer Badewanne'],
     werewolf: ['Werwolf', 'Braunes Fell, spitze Ohren, Schnauze'],
-  },
+  } satisfies Record<Species, [name: string, looks: string]>,
   hats: { none: 'ohne', topHat: 'Zylinder', hardHat: 'Bauhelm', flowers: 'Blumenkranz' },
   items: { umbrella: 'Regenschirm', chicken: 'Huhn', suitcase: 'Koffer', plant: 'Topfpflanze' },
   /* As short as on the calendar at the counter */
@@ -1750,3 +1759,6 @@ export default {
     },
   },
 };
+
+export default de;
+export type Texts = typeof de;

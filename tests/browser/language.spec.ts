@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { newCode } from '../../src/shift.js';
-import { openArchive } from './helpers.js';
+import { expect, type Page, test } from '@playwright/test';
+import { newCode } from '../../src/shift.ts';
+import { openArchive } from './helpers.ts';
 
-const title = (page) => page.locator('h1');
+const title = (page: Page) => page.locator('h1');
 
 test('starts in the language of the browser', async ({ page }) => {
   await page.goto('./');

@@ -1,23 +1,25 @@
 /* The page that explains the game, with one example case. Everything it shows comes from the rules and
    texts of the game itself. */
-import { faxMachine, sandwich, scene, signatureArt } from '../art.js';
-import { fillColourMenu } from '../colours.js';
-import { DESKS, PLAYERS } from '../desks.js';
-import { bold, list, table } from '../html.js';
-import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from '../i18n.js';
-import * as R from '../rules.js';
-import { linesOf, solve } from '../shift.js';
-import { makeExample } from './example.js';
+import { faxMachine, sandwich, scene, type SceneOptions, signatureArt } from '../art.ts';
+import { fillColourMenu } from '../colours.ts';
+import { desksFor, PLAYERS, type Tab } from '../desks.ts';
+import { bold, list, table } from '../html.ts';
+import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from '../i18n.ts';
+import type { Texts } from '../lang/index.ts';
+import * as R from '../rules.ts';
+import { linesOf, solve } from '../shift.ts';
+import { type Example, makeExample } from './example.ts';
 
-const $ = (id) => document.getElementById(id);
-const items = (entries) => entries.map((x) => `<li>${x}</li>`).join('');
-const card = (picture, title, body) =>
+/* All of them are in index.html */
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const items = (entries: string[]) => entries.map((x) => `<li>${x}</li>`).join('');
+const card = (picture: string, title: string, body: string) =>
   `<article class="card">${picture}<div><h3>${title}</h3>${body}</div></article>`;
 
 function drawDesks() {
   const t = texts.howToPlay.desks;
   $('desks').innerHTML = PLAYERS.map((players) => {
-    const rows = Object.entries(DESKS[players]).map(([desk, tabs]) => [
+    const rows = desksFor(players).map(([desk, tabs]) => [
       texts.desks[desk].name,
       tabs
         .filter((x) => x !== 'steps')
@@ -33,11 +35,11 @@ function drawDesks() {
   }).join('');
 }
 
-function drawCounter(example) {
+function drawCounter(example: Example) {
   const [c] = example.cases;
   const t = texts.counter;
   const helper = texts.desks.archive;
-  $('speech').textContent = t.quote(texts.requests[R.REQUESTS[c.request].id].stories[c.story]);
+  $('speech').textContent = t.quote(texts.requests[R.REQUESTS[c.request]!.id].stories[c.story]!);
   $('window').innerHTML = scene(c.species, c.hat, c.item, t.scene, { day: texts.days[c.day] });
   const values = {
     request: t.requestAnswer,
@@ -45,23 +47,30 @@ function drawCounter(example) {
     number: c.number,
     age: t.years(c.age),
     species: t.speciesAnswer,
-    signature: signatureArt(c.signature, t.signature[c.signature]),
+    signature: signatureArt(
+      c.signature,
+      (t.signature as Partial<Record<R.Signature, string>>)[c.signature],
+    ),
   };
-  $('fields').innerHTML = Object.entries(values)
+  $('fields').innerHTML = (Object.entries(values) as [keyof typeof values, string | number][])
     .map(([k, v]) => `<div><dt>${t.fields[k]}</dt><dd>${v}</dd></div>`)
     .join('');
   $('circular').innerHTML =
-    `<h4>${t.circulars[0](helper)}</h4><p>${t.password}: ${bold(example.circulars[0].password)}</p>`;
+    `<h4>${t.circulars[0]!(helper)}</h4><p>${t.password}: ${bold(example.circulars[0].password)}</p>`;
   const { title, text } = texts.quirks.witch;
   $('curse').innerHTML = `<h4>${title}</h4><p>${text(helper)}</p>`;
 }
 
 /* What the archive looks up in each step of the conversation: the tab and the part of it that matters */
-const EXCERPTS = {
+type Excerpts = [tab: Tab, body: string][];
+const EXCERPTS: Record<
+  keyof Texts['howToPlay']['example']['steps'],
+  (example: Example) => Excerpts
+> = {
   request({ cases: [c] }) {
     const t = texts.archive.steps;
     const [name, looks] = texts.species[c.species];
-    const titles = ['curseRenewal', 'curseFirst'].map((id) => texts.requests[id].title);
+    const titles = (['curseRenewal', 'curseFirst'] as const).map((id) => texts.requests[id].title);
     return [
       ['steps', table(t.head, [[bold(name), looks]])],
       ['rules', list(titles, 'ul')],
@@ -76,41 +85,43 @@ const EXCERPTS = {
     ]);
     return [['files', table(t.head, rows)]];
   },
-  stamp(example) {
+  stamp(example: Example) {
     const { request } = example.cases[0];
-    const words = texts.requests[R.REQUESTS[request].id];
-    const lines = words.versions[example.versions[request]];
+    const words = texts.requests[R.REQUESTS[request]!.id];
+    const lines = words.versions[example.versions[request]!]!;
     const rules = linesOf(example, request).map(
-      ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp])}`,
+      ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp]!)}`,
     );
     return [['rules', `<h4>${words.title}</h4>${list(rules)}`]];
   },
   feeAndPaper({ cases: [c], fees, papers }) {
     const { fees: fee, papers: paper } = texts.archive;
-    const feeRow = [texts.species[c.species][0], bold(R.FEES[fees[c.species]])];
-    const paperRow = [texts.items[c.item], bold(texts.papers[papers[c.item]])];
+    const feeRow = [texts.species[c.species][0], bold(R.FEES[fees[c.species]!]!)];
+    const paperRow = [texts.items[c.item], bold(texts.papers[papers[c.item]!]!)];
     return [
       ['fees', `${table(fee.head, [feeRow])}<p>${fee.text}</p>${list(fee.list)}`],
       ['papers', `${table(paper.head, [paperRow])}<p>${paper.text}</p>`],
     ];
   },
   circular({ circulars: [x] }) {
-    const text = texts.circulars[R.CIRCULARS[x.id].id];
+    const text = texts.circulars[R.CIRCULARS[x.id]!.id];
     return [['circulars', `<h4>${x.password}</h4><p>${text}</p>`]];
   },
   curse({ quirks: { curse } }) {
     const rows = texts.quirks.witch.words.map((word, i) => [
       word,
-      bold(texts.stamps[curse.indexOf(i)]),
+      bold(texts.stamps[curse.indexOf(i)]!),
     ]);
     return [['quirks', table(texts.archive.quirks.witchHead, rows)]];
   },
 };
 
-function drawTalk(example) {
+function drawTalk(example: Example) {
   const speakers = { counter: texts.start.counter, archive: texts.desks.archive.name };
   const { steps } = texts.howToPlay.example;
-  $('talk').innerHTML = Object.entries(EXCERPTS)
+  $('talk').innerHTML = (
+    Object.entries(EXCERPTS) as [keyof typeof EXCERPTS, (example: Example) => Excerpts][]
+  )
     .map(([step, excerpt]) => {
       const { title, lines, note } = steps[step];
       const talk = lines.map(
@@ -126,13 +137,14 @@ function drawTalk(example) {
     .join('');
   const { stamp, fee, paper } = solve(example, 0);
   $('verdict').innerHTML =
-    `${texts.stamps[stamp]}<br />${texts.howToPlay.example.feeAndPaper(R.FEES[fee], texts.papers[paper])}`;
+    `${texts.stamps[stamp]}<br />${texts.howToPlay.example.feeAndPaper(R.FEES[fee]!, texts.papers[paper]!)}`;
 }
 
 function drawTrouble() {
   const t = texts.howToPlay.trouble;
   const lunch = texts.faults.lunchBreak;
-  const looks = {
+  type Look = [hat: R.Hat, item: R.Item, details?: SceneOptions, as?: R.Species];
+  const looks: Record<R.Species, Look> = {
     vampire: ['topHat', 'suitcase'],
     ghost: ['none', 'plant'],
     robot: ['hardHat', 'umbrella'],
@@ -152,7 +164,7 @@ function drawTrouble() {
     const [hat, item, details, as = k] = looks[k];
     return card(scene(as, hat, item, name, details), name, `<p>${t.species[k]}</p>`);
   });
-  const inBox = (picture) => `<div class="fax">${picture}</div>`;
+  const inBox = (picture: string) => `<div class="fax">${picture}</div>`;
   const dark = scene('witch', 'topHat', 'plant', texts.faults.powerCut.title, {
     torch: { x: 160, y: 135 },
   });
@@ -175,8 +187,8 @@ function draw() {
   const t = texts.howToPlay;
   const example = makeExample(texts);
   document.title = `${t.title}: ${texts.title}`;
-  $('language').value = language;
-  fillColourMenu($('colours'), texts.colours);
+  $<HTMLSelectElement>('language').value = language;
+  fillColourMenu($<HTMLSelectElement>('colours'), texts.colours);
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
   $('start-steps').innerHTML = items(t.start.steps);
   $('tips').innerHTML = items(t.tips.list);
@@ -186,6 +198,6 @@ function draw() {
   drawTrouble();
 }
 
-fillLanguageMenu($('language'), draw);
+fillLanguageMenu($<HTMLSelectElement>('language'), draw);
 useLanguage(chosenLanguage());
 draw();

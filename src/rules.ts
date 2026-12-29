@@ -3,10 +3,17 @@ export const APPROVED = 0;
 export const REJECTED = 1;
 export const ROOM_404 = 2;
 
+/* What a case leads to: places in "stamps" and "papers" in src/lang and in FEES */
+export interface Result {
+  stamp: number;
+  fee: number;
+  paper: number;
+}
+
 export const FEES = [0, 5, 13, 40];
 /* One step up or down, as far as there is one */
-export const stepUp = (fee) => Math.min(FEES.length - 1, fee + 1);
-export const stepDown = (fee) => Math.max(0, fee - 1);
+export const stepUp = (fee: number) => Math.min(FEES.length - 1, fee + 1);
+export const stepDown = (fee: number) => Math.max(0, fee - 1);
 export const PINK = 0;
 export const YELLOW = 1;
 export const BLUE = 2;
@@ -24,22 +31,31 @@ export const SPECIES = [
   'medusa',
   'mermaid',
   'werewolf',
-];
-export const HATS = ['none', 'topHat', 'hardHat', 'flowers'];
-export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'];
+] as const;
+export type Species = (typeof SPECIES)[number];
+export const HATS = ['none', 'topHat', 'hardHat', 'flowers'] as const;
+export type Hat = (typeof HATS)[number];
+export const ITEMS = ['umbrella', 'chicken', 'suitcase', 'plant'] as const;
+export type Item = (typeof ITEMS)[number];
 export const AGES = [7, 34, 61, 99, 100, 212, 481];
-export const SIGNATURES = ['blue', 'red', 'missing'];
+export const SIGNATURES = ['blue', 'red', 'missing'] as const;
+export type Signature = (typeof SIGNATURES)[number];
 /* The office is closed at weekends. Every shift takes place on one of these days. */
-export const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-export const LAMPS = ['red', 'white', 'blue'];
-export const SYMBOLS = ['snail', 'pretzel', 'anchor'];
+export const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const;
+export type Day = (typeof DAYS)[number];
+export const LAMPS = ['red', 'white', 'blue'] as const;
+export type Lamp = (typeof LAMPS)[number];
+export const SYMBOLS = ['snail', 'pretzel', 'anchor'] as const;
+export type FaxSymbol = (typeof SYMBOLS)[number];
 /* Number of buttons on the burning fax machine and of stools for the dwarf */
 export const GRIPS = 4;
 export const STOOLS = 4;
 /* The phase of the moon is the same for the whole shift, like the day */
-export const MOONS = ['new', 'waxing', 'full', 'waning'];
+export const MOONS = ['new', 'waxing', 'full', 'waning'] as const;
+export type Moon = (typeof MOONS)[number];
 /* What floats in the mermaid's bathtub shows which of the kinds of water it needs */
-export const FLOATS = ['duck', 'boat', 'bottle', 'lily'];
+export const FLOATS = ['duck', 'boat', 'bottle', 'lily'] as const;
+export type Float = (typeof FLOATS)[number];
 export const WATERS = 4;
 /* Number of things that can calm the werewolf */
 export const TREATS = 3;
@@ -47,7 +63,15 @@ export const TREATS = 3;
 /* How difficult a shift is. The first case is always quiet. After that every case has one of the faults,
    in a new order in every shift. At most two of them can be a fire and one a lunch break.
    With "motto", the whole shift has one of the MOTTOS. */
-export const LEVELS = {
+export type LevelId = 'internship' | 'clerk' | 'headOfOffice';
+export type FaultId = 'fire' | 'powerCut' | 'lunchBreak';
+export interface Level {
+  cases: number;
+  minutes: number;
+  motto: boolean;
+  faults: readonly FaultId[];
+}
+export const LEVELS: Record<LevelId, Level> = {
   internship: { cases: 5, minutes: 10, motto: false, faults: [] },
   clerk: { cases: 5, minutes: 10, motto: true, faults: ['fire', 'fire', 'powerCut', 'lunchBreak'] },
   headOfOffice: {
@@ -60,7 +84,9 @@ export const LEVELS = {
 /* How much time there is, compared to the minutes of the level. Only the clock at the counter depends
    on it, so it is not part of the code. 0 means that there is no clock. */
 export const TIMES = { tight: 0.7, normal: 1, plenty: 1.5, none: 0 };
-export const minutesFor = (level, time) => Math.round(LEVELS[level].minutes * TIMES[time]);
+export type TimeId = keyof typeof TIMES;
+export const minutesFor = (level: LevelId, time: TimeId) =>
+  Math.round(LEVELS[level].minutes * TIMES[time]);
 export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
 export const VAMPIRE_SECONDS = 90;
@@ -78,32 +104,85 @@ export const GRUMBLES = 3;
 /* Most letters of the name that the dragon burns */
 export const BURNT_LETTERS = 7;
 /* Every head of the troll has one of these, and they show which one is honest */
-export const TROLL_MARKS = ['noseRing', 'eyePatch', 'plaster', 'monocle'];
+export const TROLL_MARKS = ['noseRing', 'eyePatch', 'plaster', 'monocle'] as const;
+export type TrollMark = (typeof TROLL_MARKS)[number];
 /* Who the shapeshifter pretends to be, and the detail that is wrong. They are the ones listed for the
    real vampire and witch under "species" in src/lang. */
 export const DISGUISES = {
   vampire: ['skin', 'fangs', 'collar'],
   witch: ['skin', 'nose', 'wart'],
-};
+} as const;
+export type Disguise = keyof typeof DISGUISES;
+export type Tell = (typeof DISGUISES)[Disguise][number];
 
-const always = () => true;
-const old = (c) => c.age >= 100;
-const unsigned = (c) => c.signature === 'missing';
-const redInk = (c) => c.signature === 'red';
-const evenNumber = (c) => c.number % 2 === 0;
-const byThree = (c) => c.number % 3 === 0;
-const banned = (c) => c.banned;
-const warned = (c) => c.warnings > 0;
-const is = (species) => (c) => c.species === species;
-const wears = (hat) => (c) => c.hat === hat;
-const brings = (item) => (c) => c.item === item;
-const on = (day) => (c) => c.day === day;
+/* What the rules know about a case */
+export interface Facts {
+  species: Species;
+  /* Place in REQUESTS */
+  request: number;
+  hat: Hat;
+  item: Item;
+  age: number;
+  signature: Signature;
+  number: number;
+  warnings: number;
+  banned: boolean;
+  day: Day;
+}
+type Condition = (c: Facts) => boolean;
+
+const always: Condition = () => true;
+const old: Condition = (c) => c.age >= 100;
+const unsigned: Condition = (c) => c.signature === 'missing';
+const redInk: Condition = (c) => c.signature === 'red';
+const evenNumber: Condition = (c) => c.number % 2 === 0;
+const byThree: Condition = (c) => c.number % 3 === 0;
+const banned: Condition = (c) => c.banned;
+const warned: Condition = (c) => c.warnings > 0;
+const is =
+  (species: Species): Condition =>
+  (c) =>
+    c.species === species;
+const wears =
+  (hat: Hat): Condition =>
+  (c) =>
+    c.hat === hat;
+const brings =
+  (item: Item): Condition =>
+  (c) =>
+    c.item === item;
+const on =
+  (day: Day): Condition =>
+  (c) =>
+    c.day === day;
+
+export type RequestId =
+  | 'coffinParking'
+  | 'coffinReturn'
+  | 'hauntingPermit'
+  | 'hauntingComplaint'
+  | 'dragonUpstairs'
+  | 'dragonGroundFloor'
+  | 'curseRenewal'
+  | 'curseFirst'
+  | 'gravityExemption'
+  | 'gravityReturn'
+  | 'shadowExchange'
+  | 'shadowLoss'
+  | 'mondayAbolition'
+  | 'weekendExtension'
+  | 'timeTravelPast'
+  | 'timeTravelFuture'
+  | 'treasureBurial'
+  | 'treasureDig';
+/* When a line fits, and the stamp it leads to */
+export type Line = readonly [fits: Condition, stamp: number];
 
 /* Every request has several versions of its rules, and the shift code decides which one applies. The
    first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
    so every story in src/lang may only fit one of the two. The example on the page "How to play" uses
    the first version. */
-export const REQUESTS = [
+export const REQUESTS: readonly { id: RequestId; versions: readonly Line[][] }[] = [
   {
     id: 'coffinParking',
     versions: [
@@ -535,27 +614,68 @@ export const REQUESTS = [
 ];
 
 /* Who pays nothing at full moon */
-export const NIGHT_SPECIES = ['vampire', 'ghost', 'witch', 'werewolf'];
+export const NIGHT_SPECIES: readonly Species[] = ['vampire', 'ghost', 'witch', 'werewolf'];
+
+/* The part of a shift that decides the results. The example on the page "How to play" only has the fees
+   and papers that its case needs. */
+export interface Solvable {
+  motto?: MottoId | undefined;
+  cases: readonly Facts[];
+  /* For each request the version of its rules */
+  versions: readonly number[];
+  /* Places in FEES, and the colours of the paper */
+  fees: Partial<Record<Species, number>>;
+  papers: Partial<Record<Item, number>>;
+  /* Places in CIRCULARS, and the case from which each one applies */
+  circulars: readonly { id: number; from: number }[];
+}
 
 /* The motto of a shift is one special rule for all of its cases. "applicant" changes what the rules get
    to see, "result" changes the result, before any circulars. */
-export const MOTTOS = {
+export type MottoId = 'fullMoon' | 'openDay' | 'inspection' | 'savingsWeek' | 'anniversary';
+export interface Motto {
+  applicant?: (c: Facts) => Facts;
+  result?: (r: Result, c: Facts, shift: Pick<Solvable, 'papers'>) => Result;
+}
+export const MOTTOS: Record<MottoId, Motto> = {
   fullMoon: { result: (r, c) => (NIGHT_SPECIES.includes(c.species) ? { ...r, fee: 0 } : r) },
   openDay: { result: (r) => ({ ...r, stamp: r.stamp === REJECTED ? ROOM_404 : r.stamp }) },
   inspection: { applicant: (c) => ({ ...c, warnings: c.warnings * 2 }) },
-  savingsWeek: { result: (r, c, shift) => ({ ...r, paper: shift.papers[c.item] }) },
+  savingsWeek: { result: (r, c, shift) => ({ ...r, paper: shift.papers[c.item]! }) },
   anniversary: { result: (r, c) => (old(c) ? r : { ...r, fee: stepDown(r.fee) }) },
 };
+
+export type CircularId =
+  | 'stampsSwapped'
+  | 'coffeePrice'
+  | 'noPink'
+  | 'no404'
+  | 'noYellow'
+  | 'secondSignature'
+  | 'plantsWelcome'
+  | 'sale'
+  | 'rejectionFee'
+  | 'chickenFee'
+  | 'blueWashed'
+  | 'approvedYellow'
+  | 'hatsOff'
+  | 'warningsExpired'
+  | 'joke';
+export type Circular = { id: CircularId } & (
+  | { changes: 'stamp' | 'fee' | 'paper'; apply: (r: Result, c: Facts) => Result }
+  | { changes: 'case'; apply: (c: Facts) => Facts }
+  | { changes: 'previous' }
+);
 
 /* What a circular "changes" says how it works. Those for the stamp, the fee or the paper get the finished
    result and the case. Those for the case change what the rules get to see. "previous" cancels the circular
    before it, so it only ever comes second. The two circulars of a shift never change the same thing.
    None of them may ask for age, signature or number, because the robot only answers three questions. */
-export const CIRCULARS = [
+export const CIRCULARS: readonly Circular[] = [
   {
     id: 'stampsSwapped',
     changes: 'stamp',
-    apply: (r) => ({ ...r, stamp: [REJECTED, APPROVED, ROOM_404][r.stamp] }),
+    apply: (r) => ({ ...r, stamp: [REJECTED, APPROVED, ROOM_404][r.stamp]! }),
   },
   { id: 'coffeePrice', changes: 'fee', apply: (r) => ({ ...r, fee: stepUp(r.fee) }) },
   {
@@ -610,7 +730,8 @@ export const CIRCULARS = [
 ];
 
 /* What the robot answers. Three of these are always enough. */
-export const QUESTIONS = [
+export type QuestionId = 'old' | 'signed' | 'signedRed' | 'evenNumber' | 'byThree';
+export const QUESTIONS: readonly { id: QuestionId; answer: Condition }[] = [
   { id: 'old', answer: old },
   { id: 'signed', answer: (c) => !unsigned(c) },
   { id: 'signedRed', answer: redInk },

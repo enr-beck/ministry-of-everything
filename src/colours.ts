@@ -12,7 +12,8 @@ export const COLOURS = [
   'apricot',
   'stoneGrey',
   'nightShift',
-];
+] as const;
+export type Colours = (typeof COLOURS)[number];
 
 const KEY = 'ministry-of-everything-colours';
 const root = () => document.documentElement;
@@ -20,14 +21,14 @@ const root = () => document.documentElement;
 /* The frame of the browser or the installed app gets the colour of the bar */
 function colourFrame() {
   const bar = getComputedStyle(root()).getPropertyValue('--dark').trim();
-  document.querySelector('meta[name=theme-color]').content = bar;
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = bar;
 }
 
 /* Lists all colours in a <select> with the names of the current language */
-export function fillColourMenu(menu, names) {
+export function fillColourMenu(menu: HTMLSelectElement, names: Record<Colours, string>) {
   menu.innerHTML = COLOURS.map((k) => `<option value="${k}">${names[k]}</option>`).join('');
   const chosen = root().dataset.colours;
-  menu.value = COLOURS.includes(chosen) ? chosen : COLOURS[0];
+  menu.value = COLOURS.find((k) => k === chosen) ?? COLOURS[0];
   menu.onchange = () => {
     root().dataset.colours = menu.value;
     try {

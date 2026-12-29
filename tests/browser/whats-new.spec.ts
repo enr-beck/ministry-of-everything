@@ -1,18 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import { parseChangelog } from '../../src/changelog.js';
-import { COLOURS } from '../../src/colours.js';
-import { LANGUAGES } from '../../src/lang/index.js';
-import { contrast, expectToFit, watchErrors } from './helpers.js';
+import { expect, type Page, test } from '@playwright/test';
+import { parseChangelog } from '../../src/changelog.ts';
+import { COLOURS } from '../../src/colours.ts';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import { contrast, expectToFit, watchErrors } from './helpers.ts';
 
-const read = (file) =>
+const read = (file: string) =>
   parseChangelog(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
 const versions = { de: read('CHANGELOG.de.md'), en: read('CHANGELOG.md') };
 const PAGES = Math.ceil(versions.de.length / 10);
 const KEY = 'ministry-of-everything-seen-version';
 
-const details = (page) => page.locator('#versions details');
-const open = async (page) => {
+const details = (page: Page) => page.locator('#versions details');
+const open = async (page: Page) => {
   await page.locator('#whats-new').click();
   await expect(page.locator('#changelog')).toBeVisible();
 };
@@ -20,14 +20,14 @@ const open = async (page) => {
 test('shows all versions page by page in the chosen language', async ({ page }) => {
   watchErrors(page);
   await page.goto('./');
-  for (const language of ['de', 'en']) {
+  for (const language of ['de', 'en'] as const) {
     const all = versions[language];
     const t = LANGUAGES[language].changelog;
     await page.locator('#language').selectOption(language);
     await open(page);
     await expect(page.locator('#changelog h2')).toHaveText(t.title);
     await expect(page.locator('#newer')).toBeDisabled();
-    const titles = [];
+    const titles: string[] = [];
     for (let n = 1; n <= PAGES; n++) {
       await expect(page.locator('#page')).toHaveText(t.page(n, PAGES));
       await expect(details(page)).toHaveCount(Math.min(10, all.length - (n - 1) * 10));
@@ -55,7 +55,7 @@ test('only the newest version is open at first, the others open by click and key
   await expect(page.locator('#versions details[open]')).toHaveCount(1);
   await expect(details(page).first()).toHaveAttribute('open');
   const second = details(page).nth(1);
-  const [version] = versions.de.slice(1);
+  const version = versions.de[1]!;
   await expect(second.locator('li').first()).toBeHidden();
   /* The closed version shows time, number and what kinds of changes there are */
   await expect(second.locator('summary')).toContainText(version.version);
@@ -75,7 +75,10 @@ test('counts unread versions, but none on the very first visit', async ({ page }
   await page.goto('./');
   const count = page.locator('#unread');
   await expect(count).toBeHidden();
-  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, versions.de[3].version]);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [
+    KEY,
+    versions.de[3]!.version,
+  ] as const);
   await page.reload();
   await expect(count).toHaveText(LANGUAGES.de.changelog.unreadCount(3));
   await expectToFit(page);
@@ -93,15 +96,15 @@ test.describe('in another time zone', () => {
   test.use({ timezoneId: 'Pacific/Auckland' });
   test('groups the versions by the day of the player', async ({ page }) => {
     const { today, yesterday } = LANGUAGES.de.changelog;
-    const newest = new Date(versions.de[0].time);
+    const newest = new Date(versions.de[0]!.time);
     const zone = { timeZone: 'Pacific/Auckland' };
-    const date = { day: 'numeric', month: 'long', year: 'numeric', ...zone };
+    const date = { day: 'numeric', month: 'long', year: 'numeric', ...zone } as const;
     await page.goto('./');
     for (const [days, name] of [
       [0, today],
       [1, yesterday],
       [2, newest.toLocaleDateString('de-DE', date)],
-    ]) {
+    ] as const) {
       await page.clock.setFixedTime(newest.getTime() + days * 24 * 3600_000);
       await open(page);
       await expect(page.locator('#versions h3').first()).toHaveText(name);
@@ -115,17 +118,20 @@ test.describe('in another time zone', () => {
 
 test('is readable in all colours', async ({ page }) => {
   await page.goto('./');
-  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, versions.de[1].version]);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [
+    KEY,
+    versions.de[1]!.version,
+  ] as const);
   await page.reload();
   await open(page);
   /* All three kinds, whatever the changelog contains at the moment */
   await page.evaluate(() => {
     const [heading] = document.querySelectorAll('#versions h5');
     for (const kind of ['added', 'changed', 'fixed']) {
-      const copy = heading.cloneNode(true);
-      copy.className = copy.querySelector('.kind').id = kind;
-      copy.querySelector('.kind').className = `kind ${kind}`;
-      heading.after(copy);
+      const copy = heading!.cloneNode(true) as Element;
+      copy.className = copy.querySelector('.kind')!.id = kind;
+      copy.querySelector('.kind')!.className = `kind ${kind}`;
+      heading!.after(copy);
     }
   });
   for (const colours of COLOURS) {
@@ -142,7 +148,7 @@ test('is readable in all colours', async ({ page }) => {
         [`#versions h5.${kind}`, '#versions details'],
         [`#${kind}`, `#${kind}`],
       ]),
-    ])
+    ] as [string, string][])
       expect(await contrast(page, text, area), `${colours}: ${text}`).toBeGreaterThan(4.5);
   }
 });
