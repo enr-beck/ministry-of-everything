@@ -7,7 +7,7 @@ import type { RoomEvent } from './room-messages.ts';
 import { SPECIES, type Species } from './rules.ts';
 import { drawWith, randomFrom, readCode, type Shift } from './shift.ts';
 
-export type StationFault = Exclude<RoomEvent, 'powerCut'>;
+export type StationFault = Extract<RoomEvent, 'jammedDrawer' | 'tornFees' | 'jammedLocker'>;
 /* The ones with a lock. The page behind it cannot be read before it is open. */
 export type Jam = Exclude<StationFault, 'tornFees'>;
 /* The page that each fault makes useless. Whichever desk has it is hit. */
@@ -16,6 +16,9 @@ export const STATION_FAULTS: Record<StationFault, { tab: Tab }> = {
   tornFees: { tab: 'fees' },
   jammedLocker: { tab: 'circulars' },
 };
+/* Other events hit every desk */
+const isStationFault = (event: RoomEvent | null): event is StationFault =>
+  event !== null && Object.hasOwn(STATION_FAULTS, event);
 export const isJam = (fault: StationFault | undefined): fault is Jam =>
   fault === 'jammedDrawer' || fault === 'jammedLocker';
 
@@ -94,5 +97,5 @@ export function whoIsHit(fault: StationFault, players: Players) {
 export function stationFault(room: RoomView | null, players: Players): StationFault | undefined {
   if (room?.status !== 'open' || !room.host || room.phase !== 'running') return;
   if (room.others < desksFor(players).length) return;
-  return room.event && room.event !== 'powerCut' ? room.event : undefined;
+  return isStationFault(room.event) ? room.event : undefined;
 }
