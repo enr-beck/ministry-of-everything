@@ -90,6 +90,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
         run: |
           echo "$GITHUB_SHA" > dist/version.txt
+          cp -r dist-server dist/server
           tar -czf release.tgz -C dist .
       - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''

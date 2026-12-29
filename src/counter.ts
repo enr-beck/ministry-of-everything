@@ -3,7 +3,9 @@ import { bossArt, faxMachine, sandwich, scene, signArt, signatureArt, tubePost }
 import { gradeOf, remarkOf, solvedCases, titleOf } from './certificate.ts';
 import { canShare, type Certificate, drawCertificate, shareOrSave } from './certificate-image.ts';
 import { desksFor, helperDesk } from './desks.ts';
+import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
+import { enterRoom, leaveRoom, newKey, type RoomView, share } from './room.ts';
 import * as R from './rules.ts';
 import {
   $,
@@ -40,6 +42,8 @@ let state: CounterState;
 let shift: Shift;
 let timer: ReturnType<typeof setInterval> | undefined;
 let torch = TORCH_START;
+/* null until something is known about the room */
+let room: RoomView | null = null;
 
 const freshQuirk = (): QuirkState => ({
   start: 0,
@@ -67,7 +71,12 @@ const freshFault = (): FaultState => ({
   note: '',
 });
 
-export const newCounter = (code: string, time: R.TimeId, quirks: boolean): CounterState => ({
+export const newCounter = (
+  code: string,
+  time: R.TimeId,
+  quirks: boolean,
+  room?: string,
+): CounterState => ({
   role: 'counter',
   code,
   /* One of the TIMES, for the next shift */
@@ -87,6 +96,7 @@ export const newCounter = (code: string, time: R.TimeId, quirks: boolean): Count
   fault: freshFault(),
   /* For each case so far: when it began, how long it took and what went wrong */
   records: [],
+  room,
   end: null,
 });
 
@@ -95,6 +105,7 @@ export function openCounter(newState: CounterState) {
   const defaults = { records: [], time: newState.minutes ? 'normal' : 'none' } as const;
   state = { ...defaults, ...newState };
   shift = enter(state);
+  openRoom();
   $<HTMLFormElement>('decision').reset();
   $('message').textContent = '';
   drawOptions('fee', R.FEES);
@@ -105,6 +116,44 @@ export function openCounter(newState: CounterState) {
   draw();
   clearInterval(timer);
   timer = setInterval(tick, 500);
+}
+
+/* ---------- The room, if the devices are connected ---------- */
+
+function openRoom() {
+  room = null;
+  if (!state.room) {
+    leaveRoom();
+    return;
+  }
+  const onChange = (view: RoomView) => {
+    room = view;
+    drawRoom();
+  };
+  enterRoom({ code: state.code, key: state.room, onChange });
+}
+
+/* Only the clock and what happens at every desk, nothing about the case */
+function shareShift() {
+  const running = state.case >= 0;
+  share({
+    phase: state.end ? 'over' : running ? 'running' : 'waiting',
+    clock: !state.minutes
+      ? null
+      : running
+        ? { endsAt: state.endsAt }
+        : { left: state.minutes * 60000 },
+    event: running && !state.end && currentFault() === 'powerCut' ? 'powerCut' : null,
+  });
+}
+
+function drawRoom() {
+  const t = texts.room;
+  const all = desksFor(players()).length;
+  const isOpen = room?.status === 'open';
+  const others = isOpen ? t.connected(room!.others, all) : t.lost;
+  $('counter-room').textContent = state.room ? others : '';
+  $('connected').textContent = !state.room ? '' : room?.status === 'taken' ? t.taken : others;
 }
 
 function tick() {
@@ -118,8 +167,6 @@ function tick() {
   tickQuirk();
 }
 
-const minutes = (seconds: number) =>
-  Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 const lose = (seconds: number) => {
   if (state.minutes) state.endsAt -= seconds * 1000;
 };
@@ -188,6 +235,8 @@ function drawStamps(cursed: boolean) {
 function draw() {
   if (state.case >= 0 && !state.end) record();
   save();
+  shareShift();
+  drawRoom();
   $('counter-code').textContent = $('big-code').textContent = state.code;
   $('complaints').textContent = texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS);
   $('case-number').textContent =
@@ -947,7 +996,9 @@ function drawEnd() {
   drawCertificateBox();
   $('again').onclick = () => {
     const { level } = readCode(state.code)!;
-    openCounter(newCounter(newCode(language, players(), level), state.time, state.quirks));
+    const code = newCode(language, players(), level);
+    /* The others leave the old room and find the new one with the new code */
+    openCounter(newCounter(code, state.time, state.quirks, state.room && newKey()));
   };
   $('home').onclick = () => {
     leave();

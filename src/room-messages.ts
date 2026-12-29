@@ -1,0 +1,78 @@
+/* What the devices and the room server (server/) tell each other. Only the clock and events: the server
+   never learns anything about a case or its solution. */
+
+/* Below the page, so that the game also works in a subfolder */
+export const ROOM_PATH = 'room';
+/* The server says something at least this often. After a longer silence the connection is dead. */
+export const HEARTBEAT_SECONDS = 20;
+
+export const PHASES = ['waiting', 'running', 'over'] as const;
+export const EVENTS = ['powerCut'] as const;
+export type RoomEvent = (typeof EVENTS)[number];
+export interface RoomState {
+  phase: (typeof PHASES)[number];
+  /* Milliseconds instead of a time of day, because the clocks of the devices may differ. null: no clock */
+  left: number | null;
+  /* What is happening at every desk right now */
+  event: RoomEvent | null;
+}
+
+/* The counter opens the room with its first message and repeats the message whenever something changes.
+   The key proves that it is the same counter, for example after a reload. */
+export type ClientMessage =
+  | { type: 'host'; code: string; key: string; state: RoomState }
+  | { type: 'join'; code: string }
+  | { type: 'close' };
+export type ServerMessage =
+  /* "others" does not count the counter, "host" says whether the counter is connected */
+  | { type: 'room'; state: RoomState; others: number; host: boolean }
+  /* There is no such room, the room is over, another counter has a room with this code */
+  | { type: 'none' }
+  | { type: 'closed' }
+  | { type: 'taken' };
+
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
+const isOneOf = <T>(list: readonly T[], x: unknown): x is T => list.includes(x as T);
+const DAY = 24 * 60 * 60 * 1000;
+
+function readState(x: unknown): RoomState | undefined {
+  if (!isRecord(x)) return;
+  const { phase, left, event } = x;
+  if (!isOneOf(PHASES, phase)) return;
+  if (event !== null && !isOneOf(EVENTS, event)) return;
+  if (left !== null && !(typeof left === 'number' && left >= 0 && left < DAY)) return;
+  /* Only what is known, so that nothing else can be passed on */
+  return { phase, left, event };
+}
+
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return;
+  }
+}
+
+export function readClientMessage(text: string): ClientMessage | undefined {
+  const x = parse(text);
+  if (!isRecord(x)) return;
+  if (x.type === 'close') return { type: 'close' };
+  const { code, key } = x;
+  if (typeof code !== 'string' || !/^[A-Z]{6}$/.test(code)) return;
+  if (x.type === 'join') return { type: 'join', code };
+  const state = readState(x.state);
+  if (x.type === 'host' && typeof key === 'string' && /^[0-9a-f]{32}$/.test(key) && state)
+    return { type: 'host', code, key, state };
+  return;
+}
+
+export function readServerMessage(text: string): ServerMessage | undefined {
+  const x = parse(text);
+  if (!isRecord(x)) return;
+  const { type, others, host } = x;
+  if (type === 'none' || type === 'closed' || type === 'taken') return { type };
+  const state = readState(x.state);
+  if (type === 'room' && state && typeof others === 'number' && typeof host === 'boolean')
+    return { type, state, others, host };
+  return;
+}

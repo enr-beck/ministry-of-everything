@@ -1,0 +1,126 @@
+/* The rooms: who is in which one, its clock and its event. Everything is only in memory. After a restart
+   the counter opens its room again by itself. */
+import type { ClientMessage, RoomState, ServerMessage } from '../src/room-messages.ts';
+
+/* A connected device */
+export interface Member {
+  send(message: ServerMessage): void;
+}
+interface Room {
+  key: string;
+  host: Member | undefined;
+  others: Set<Member>;
+  state: RoomState;
+  /* When the time in the state was right */
+  setAt: number;
+  hostSeenAt: number;
+}
+
+export const MAX_ROOMS = 500;
+export const MAX_OTHERS = 8;
+/* As long as a device remembers its shift, see KEEP in src/session.ts */
+export const KEEP_WITHOUT_HOST = 60 * 60 * 1000;
+
+export class Rooms {
+  #rooms = new Map<string, Room>();
+  #codes = new Map<Member, string>();
+  #now: () => number;
+
+  constructor(now = Date.now) {
+    this.#now = now;
+  }
+
+  get size() {
+    return this.#rooms.size;
+  }
+
+  receive(member: Member, message: ClientMessage) {
+    if (message.type === 'close') {
+      this.#close(member);
+      return;
+    }
+    /* A connection belongs to one room for good */
+    const before = this.#codes.get(member);
+    if (before !== undefined && before !== message.code) return;
+    if (message.type === 'join') this.#join(member, message.code);
+    else this.#host(member, message);
+  }
+
+  /* The connection is gone. The room waits for its counter, because phones like to be locked. */
+  left(member: Member) {
+    const room = this.#roomOf(member);
+    this.#codes.delete(member);
+    if (!room) return;
+    room.others.delete(member);
+    if (room.host === member) {
+      room.host = undefined;
+      room.hostSeenAt = this.#now();
+    }
+    this.#tell(room);
+  }
+
+  /* Now and then: shows everyone that the connection is alive, and removes abandoned rooms */
+  heartbeat() {
+    for (const [code, room] of this.#rooms)
+      if (!room.host && this.#now() - room.hostSeenAt > KEEP_WITHOUT_HOST) this.#remove(code);
+      else this.#tell(room);
+  }
+
+  #roomOf(member: Member) {
+    return this.#rooms.get(this.#codes.get(member) ?? '');
+  }
+
+  #host(member: Member, { code, key, state }: Extract<ClientMessage, { type: 'host' }>) {
+    let room = this.#rooms.get(code);
+    if (room ? room.key !== key : this.#rooms.size >= MAX_ROOMS) {
+      member.send({ type: 'taken' });
+      return;
+    }
+    const now = this.#now();
+    room ??= { key, host: member, others: new Set(), state, setAt: now, hostSeenAt: now };
+    /* After a reload the old connection may still look alive */
+    if (room.host && room.host !== member) this.#codes.delete(room.host);
+    Object.assign(room, { host: member, state, setAt: now });
+    this.#rooms.set(code, room);
+    this.#codes.set(member, code);
+    this.#tell(room);
+  }
+
+  #join(member: Member, code: string) {
+    const room = this.#rooms.get(code);
+    if (!room || room.host === member || room.others.size >= MAX_OTHERS) {
+      member.send({ type: 'none' });
+      return;
+    }
+    room.others.add(member);
+    this.#codes.set(member, code);
+    this.#tell(room);
+  }
+
+  #close(member: Member) {
+    const code = this.#codes.get(member);
+    if (code !== undefined && this.#rooms.get(code)?.host === member) this.#remove(code);
+  }
+
+  #remove(code: string) {
+    const room = this.#rooms.get(code)!;
+    this.#rooms.delete(code);
+    if (room.host) this.#codes.delete(room.host);
+    for (const other of room.others) {
+      this.#codes.delete(other);
+      other.send({ type: 'closed' });
+    }
+  }
+
+  #tell(room: Room) {
+    const { phase, left, event } = room.state;
+    const passed = phase === 'running' ? this.#now() - room.setAt : 0;
+    const message: ServerMessage = {
+      type: 'room',
+      state: { phase, left: left === null ? null : Math.max(0, left - passed), event },
+      others: room.others.size,
+      host: !!room.host,
+    };
+    for (const member of [room.host, ...room.others]) member?.send(message);
+  }
+}

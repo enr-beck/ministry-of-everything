@@ -2,6 +2,7 @@
 node_modules/
 dist/
 dist-move/
+dist-server/
 deploy_key*
 test-results/
 playwright-report/

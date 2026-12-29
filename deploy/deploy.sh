@@ -25,7 +25,7 @@ trap 'rm -rf "$RELEASE"' ERR EXIT
 tar -xzf "$ARCHIVE" -C "$RELEASE"
 rm -f "$ARCHIVE"
 [ "$(cat "$RELEASE/version.txt" 2> /dev/null)" = "$VERSION" ] || fail "the archive is not $VERSION"
-for file in index.html service-worker.js settings.js; do
+for file in index.html service-worker.js settings.js server/rooms.mjs; do
   [ -s "$RELEASE/$file" ] || fail "$file is missing in the archive"
 done
 # Caddy runs as its own user and only needs to read

@@ -1,0 +1,145 @@
+/* Connected devices: one room, one clock, and a power cut at every desk. */
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { LANGUAGES } from '../../src/lang/index.ts';
+import { makeShift, newCode, solve } from '../../src/shift.ts';
+import { expectToFit, openArchive, openTab, stamp, watchErrors } from './helpers.ts';
+
+const t = LANGUAGES.de;
+
+/* A shift whose second case has a power cut */
+function codeWithPowerCut() {
+  for (;;) {
+    const code = newCode('de');
+    if (makeShift(code).faults[1]!.id === 'powerCut') return code;
+  }
+}
+
+/* The counter with a room, still waiting for the first applicant */
+async function openRoom(page: Page, code: string) {
+  watchErrors(page);
+  await page.goto('./');
+  await page.locator('#with-quirks').uncheck();
+  await page.locator('#with-room').check();
+  await expectToFit(page);
+  await page.locator('#counter-form button').click();
+  await page.evaluate((c) => {
+    const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
+    sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
+  }, code);
+  await page.reload();
+  await expect(page.locator('#connected')).toHaveText('Verbunden: 0 von 1');
+}
+
+async function openBoth(page: Page, context: BrowserContext) {
+  const code = codeWithPowerCut();
+  await openRoom(page, code);
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  await expect(archive.locator('#shared-clock')).toHaveText('10:00');
+  await expect(page.locator('#connected')).toHaveText('Verbunden: 1 von 1');
+  return { code, archive };
+}
+
+const seconds = async (page: Page, id: string) => {
+  const [m, s] = (await page.locator(id).textContent())!.split(':').map(Number);
+  return m! * 60 + s!;
+};
+
+test('everyone sees the clock, and a power cut hits every desk', async ({ page, context }) => {
+  const { code, archive } = await openBoth(page, context);
+  const shift = makeShift(code);
+  await page.locator('#next').click();
+  await expect(archive.locator('#shared-clock')).toHaveText(/^9:5\d$/);
+  const difference = (await seconds(page, '#clock')) - (await seconds(archive, '#shared-clock'));
+  expect(Math.abs(difference)).toBeLessThanOrEqual(1);
+  await expectToFit(page);
+
+  const darkness = archive.locator('#darkness');
+  await expect(darkness).toBeHidden();
+  await stamp(page, solve(shift, 0));
+  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(darkness).toBeVisible();
+  await expect(darkness).toContainText('Stromausfall');
+  await expectToFit(archive);
+
+  /* The torch follows the pointer, and everything can still be used */
+  await openTab(archive, 'files');
+  const file = archive.locator('#folder td').first();
+  await file.hover();
+  const box = (await file.boundingBox())!;
+  const y = await darkness.evaluate((el) => parseFloat(el.style.getPropertyValue('--y')));
+  expect(Math.abs(y - (box.y + box.height / 2))).toBeLessThan(2);
+
+  /* Also after a reload */
+  await archive.reload();
+  await expect(darkness).toBeVisible();
+  await stamp(page, solve(shift, 1));
+  await expect(page.locator('#case-number')).toHaveText('Fall 3 von 5');
+  await expect(darkness).toBeHidden();
+
+  /* When the counter leaves, the room is over, but the folders stay */
+  for (let i = 0; i < 2; i++) await page.locator('#counter .leave').click();
+  await expect(archive.locator('#archive-room')).toHaveText(t.room.closed);
+  await expect(archive.locator('#shared-clock')).toBeHidden();
+  await expect(archive.locator('#folder')).toBeVisible();
+});
+
+test('without a connection the light comes back, and the room is found again', async ({
+  page,
+  context,
+}) => {
+  const { code, archive } = await openBoth(page, context);
+  await page.locator('#next').click();
+  await stamp(page, solve(makeShift(code), 0));
+  await expect(archive.locator('#darkness')).toBeVisible();
+
+  /* The counter's page is gone, but not its shift */
+  const url = page.url();
+  await page.goto('about:blank');
+  await expect(archive.locator('#archive-room')).toHaveText(t.room.counterAway);
+  await expect(archive.locator('#darkness')).toBeHidden();
+  await expect(archive.locator('#shared-clock')).toHaveText(/^9:/);
+  await page.goto(url);
+  await expect(archive.locator('#darkness')).toBeVisible();
+  await expect(page.locator('#counter-room')).toHaveText('Verbunden: 1 von 1');
+});
+
+test('a second counter with the same code does not disturb the first', async ({
+  page,
+  context,
+}) => {
+  const { code, archive } = await openBoth(page, context);
+  const other = await context.newPage();
+  watchErrors(other);
+  await other.goto('./');
+  await other.locator('#with-room').check();
+  await other.locator('#counter-form button').click();
+  await other.evaluate((c) => {
+    const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
+    sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
+  }, code);
+  await other.reload();
+  await expect(other.locator('#connected')).toHaveText(t.room.taken);
+  await expectToFit(other);
+  await expect(archive.locator('#shared-clock')).toHaveText('10:00');
+});
+
+test('without a room server the option is missing and nothing else changes', async ({
+  page,
+  context,
+}) => {
+  await context.route('**/room', (route) => route.fulfill({ status: 404 }));
+  await context.routeWebSocket('**/room', (socket) => socket.close());
+  const asked = page.waitForResponse('**/room');
+  watchErrors(page);
+  await page.goto('./');
+  await asked;
+  await expect(page.locator('#room-option')).toBeHidden();
+  await page.locator('#counter-form button').click();
+  await expect(page.locator('#connected')).toBeEmpty();
+  const code = (await page.locator('#counter-code').textContent())!;
+  const archive = await context.newPage();
+  await openArchive(archive, code);
+  await expect(archive.locator('#shared-clock')).toBeHidden();
+  await expect(archive.locator('#archive-room')).toBeEmpty();
+});

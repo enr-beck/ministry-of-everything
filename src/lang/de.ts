@@ -40,6 +40,7 @@ const de = {
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
+    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr, und ein Stromausfall trifft jeden Platz. Braucht Internet.',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
@@ -251,6 +252,17 @@ const de = {
     sure: 'Wirklich?',
     noClock: 'Ohne Uhr',
     sounds: 'Geräusche',
+  },
+  /* Only if the counter has connected the devices */
+  room: {
+    connected: (n: number, all: number) => `Verbunden: ${n} von ${all}`,
+    lost: 'Keine Verbindung',
+    counterAway: 'Schalter nicht verbunden',
+    closed: 'Raum geschlossen',
+    over: 'Schicht zu Ende',
+    taken:
+      'Diesen Code benutzt gerade jemand anders. Verlass die Schicht und öffne den Schalter noch einmal.',
+    powerCut: 'Stromausfall! Deine Taschenlampe folgt dem Finger oder der Maus.',
   },
   waiting: {
     title: 'Gib diesen Code weiter',

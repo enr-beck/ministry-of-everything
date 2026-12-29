@@ -2,6 +2,7 @@
 import type { Desk, Tab } from './desks.ts';
 import { chosenLanguage, useLanguage } from './i18n.ts';
 import type { QuestionId, Result, TimeId } from './rules.ts';
+import { leaveRoom } from './room.ts';
 import { makeShift, readCode } from './shift.ts';
 
 const KEY = 'ministry-of-everything';
@@ -70,6 +71,8 @@ export interface CounterState {
   fault: FaultState;
   /* Has gaps if the shift began in a version without records */
   records: (CaseRecord | null | undefined)[];
+  /* The key to the room, if the devices are connected */
+  room?: string | undefined;
   end: { how: 'done' | 'time' | 'complaints'; seconds: number } | null;
 }
 export interface ArchiveState {
@@ -82,6 +85,8 @@ export interface ArchiveState {
   sorted?: boolean;
   /* The number at this desk's lever of the tube post */
   pressure?: number;
+  /* This desk has been in the room of the counter */
+  room?: boolean;
 }
 export type State = CounterState | ArchiveState;
 
@@ -137,6 +142,7 @@ export function enter(newState: State) {
 }
 
 export function leave() {
+  leaveRoom();
   state = null;
   save();
   useLanguage(chosenLanguage());

@@ -5,6 +5,7 @@ import { newCounter, openCounter } from './counter.ts';
 import type { Players } from './desks.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import { hasRooms, newKey } from './room.ts';
 import { type Level, type LevelId, LEVELS, minutesFor, type TimeId, TIMES } from './rules.ts';
 import { $, leave, savedState, state } from './session.ts';
 import { compareVersion, newCode } from './shift.ts';
@@ -41,6 +42,9 @@ function drawStart() {
   drawTimes();
   drawUnread();
   $('code-error').textContent = '';
+  hasRooms().then((found) => {
+    $('room-option').hidden = !found;
+  });
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
 }
@@ -56,9 +60,10 @@ $('counter-form').onsubmit = (e) => {
     Number(data.get('players')) as Players,
     data.get('level') as LevelId,
   );
-  openCounter(
-    newCounter(code, data.get('time') as TimeId, $<HTMLInputElement>('with-quirks').checked),
-  );
+  const time = data.get('time') as TimeId;
+  const quirks = $<HTMLInputElement>('with-quirks').checked;
+  const connected = !$('room-option').hidden && $<HTMLInputElement>('with-room').checked;
+  openCounter(newCounter(code, time, quirks, connected ? newKey() : undefined));
 };
 
 $('archive-form').onsubmit = (e) => {

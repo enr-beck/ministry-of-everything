@@ -1,4 +1,5 @@
 dist/
 dist-move/
+dist-server/
 package-lock.json
 *.md

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin, transformWithOxc } from 'vite';
+import { ROOM_PATH } from './src/room-messages.ts';
 
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
    The same version is in the page, so that it notices when it is outdated (src/pwa.ts). */
@@ -34,6 +35,11 @@ const serviceWorker: Plugin = {
   },
 };
 
+/* On the server, Caddy passes this on to the room server. During development "npm run rooms" starts it. */
+const proxy = {
+  [`^/${ROOM_PATH}$`]: { target: `http://127.0.0.1:${process.env.ROOM_PORT ?? 18431}`, ws: true },
+};
+
 /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /ministry-of-everything/). */
 export default defineConfig({
   /* The pages live in src, their folders become the addresses. The paths below are relative to it. */
@@ -41,6 +47,8 @@ export default defineConfig({
   base: './',
   publicDir: '../public',
   plugins: [serviceWorker],
+  server: { proxy },
+  preview: { proxy },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.move.config.ts",
+    "build": "vite build && vite build --config vite.move.config.ts && vite build --config vite.server.config.ts",
+    "rooms": "node server/main.ts",
     "preview": "vite preview",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
-    "test": "node tests/check.ts",
+    "test": "node tests/check.ts && node tests/rooms.ts",
     "test:deploy": "node tests/deploy.ts",
     "test:browser": "npm run build && playwright test",
     "format": "prettier --write .",
@@ -23,8 +24,10 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "ws": "^8.23.4"
   }
 }

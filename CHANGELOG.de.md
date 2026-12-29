@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.31] - 2026-12-29 18:29 UTC - Verbundene Geräte
+
+### Neu
+
+- Der Schalter kann auf dem Startbildschirm die Geräte verbinden. Dann sehen alle Plätze die Uhr. Das ist ein Probebetrieb und braucht Internet, alles andere geht wie bisher.
+
+### Geändert
+
+- Sind die Geräte verbunden, trifft ein Stromausfall jeden Platz. Euch bleibt nur eine Taschenlampe.
+
 ## [0.1.30] - 2026-12-29 18:08 UTC - Dienstzeugnis
 
 ### Neu
