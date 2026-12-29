@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.24] - 2026-12-29 00:02 UTC - Ein kurzes Intro
+
+### Neu
+
+- Vor der Startseite erscheint jetzt das Logo von Soft Cap Games. Es dauert etwa drei Sekunden und lässt sich mit jeder Taste, einem Klick oder Tippen überspringen.
+
 ## [0.1.23] - 2026-12-28 23:39 UTC - Zeit nach Wahl
 
 ### Neu
