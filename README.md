@@ -28,7 +28,7 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
-**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, and a power cut leaves all of them with only a torch. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
+**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, a power cut leaves all of them with only a torch, and after the shift everyone gets the service certificate and the review, not only the counter. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -75,7 +75,7 @@ The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by on
 
 ### Rooms
 
-Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and whether there is a power cut, and the server passes that on. All rules stay on the devices, and the server never learns anything about a case or its solution. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and whether there is a power cut, and the server passes that on. After the shift the counter also sends how it went (`src/shift-review.ts`): how it ended, how long each case took and what the counter got wrong. All rules stay on the devices, and the server never learns a solution: every device computes what would have been correct from the code. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
 
 The option only appears where a room server answers. Another event for all desks is a new entry in `EVENTS` in `src/room-messages.ts`, sent by `src/counter.ts` and shown by `src/archive.ts`.
 
@@ -114,6 +114,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
 | `src/room.ts`, `src/room-messages.ts` | The connection to the room, and what is said over it |
 | `server/` | The room server |
+| `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
 | `src/art.ts` | All drawings |
 | `src/sounds.ts` | The sounds at the counter, all of them computed, and the button that turns them off |

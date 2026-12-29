@@ -1,7 +1,5 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
 import { bossArt, faxMachine, sandwich, scene, signArt, signatureArt, tubePost } from './art.ts';
-import { gradeOf, remarkOf, solvedCases, titleOf } from './certificate.ts';
-import { canShare, type Certificate, drawCertificate, shareOrSave } from './certificate-image.ts';
 import { desksFor, helperDesk } from './desks.ts';
 import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
@@ -14,7 +12,6 @@ import {
   enter,
   type FaultState,
   leave,
-  type Mistake,
   type QuirkState,
   save,
   state as current,
@@ -30,6 +27,8 @@ import {
   stainedName,
   type TrollHead,
 } from './shift.ts';
+import { drawShiftEnd } from './shift-end.ts';
+import { reviewOf } from './shift-review.ts';
 import { drawSoundButton, play } from './sounds.ts';
 import { storyFor } from './stories.ts';
 
@@ -133,7 +132,7 @@ function openRoom() {
   enterRoom({ code: state.code, key: state.room, onChange });
 }
 
-/* Only the clock and what happens at every desk, nothing about the case */
+/* Only the clock and what happens at every desk, nothing about the case. After the shift also how it went. */
 function shareShift() {
   const running = state.case >= 0;
   share({
@@ -144,6 +143,7 @@ function shareShift() {
         ? { endsAt: state.endsAt }
         : { left: state.minutes * 60000 },
     event: running && !state.end && currentFault() === 'powerCut' ? 'powerCut' : null,
+    review: state.end ? reviewOf(state, state.end) : undefined,
   });
 }
 
@@ -871,129 +871,17 @@ $('decision').onsubmit = (e) => {
 
 /* ---------- End of the shift ---------- */
 
-/* A whole answer or only its wrong parts, in words. A cursed stamp also gets the word that was on it. */
-function answerText({ stamp, fee, paper }: Partial<R.Result>, c: Applicant) {
-  const curse =
-    stamp !== undefined && activeQuirk(c) === 'witch'
-      ? ` (${texts.quirks.witch.words[shift.quirks.curse[stamp]!]})`
-      : '';
-  return [
-    stamp !== undefined && texts.stamps[stamp] + curse,
-    fee !== undefined && texts.end.fee(R.FEES[fee]!),
-    paper !== undefined && texts.papers[paper],
-  ]
-    .filter(Boolean)
-    .join(', ');
-}
-
-const MISTAKES: {
-  [K in Mistake['kind']]: (mistake: Extract<Mistake, { kind: K }>, c: Applicant) => string;
-} = {
-  answer: ({ answer }, c) => texts.end.mistakes.answer(answerText(answer, c)),
-  grips: () => texts.end.mistakes.grips,
-  stool: ({ stool }) => texts.end.mistakes.stool(texts.quirks.dwarf.stools[Number(stool)]!),
-  water: ({ water }) => texts.end.mistakes.water(texts.quirks.mermaid.waters[Number(water)]!),
-  treat: ({ treat }) => texts.end.mistakes.treat(texts.quirks.werewolf.treats[Number(treat)]!),
-  ashes: () => texts.end.mistakes.ashes,
-  tube: () => texts.end.mistakes.tube,
-  boss: () => texts.end.mistakes.boss,
-};
-
-/* The same mistake several times is one line with a number */
-function mistakeList(mistakes: Mistake[], c: Applicant) {
-  const counts = new Map<string, number>();
-  for (const mistake of mistakes) {
-    /* The compiler does not see that the function belongs to the kind of this mistake */
-    const describe = MISTAKES[mistake.kind] as (mistake: Mistake, c: Applicant) => string;
-    const text = describe(mistake, c);
-    counts.set(text, (counts.get(text) ?? 0) + 1);
-  }
-  const lines = [...counts].map(([text, n]) => `<li>${text}${n > 1 ? ` (${n}×)` : ''}</li>`);
-  return lines.length ? `<ul>${lines.join('')}</ul>` : `<p>${texts.end.noMistakes}</p>`;
-}
-
-function reviewCase(entry: CaseRecord | null | undefined, i: number) {
-  /* Missing if the shift began in a version without records */
-  if (!entry) return '';
-  const t = texts.end;
-  const c = shift.cases[i]!;
-  const open = state.end!.how !== 'done' && i === state.case;
-  const id = shift.faults[i]?.id;
-  const fault = id && { fire: texts.fax, ...texts.faults }[id];
-  const notes = [
-    t.wanted(c.name, texts.requests[R.REQUESTS[c.request]!.id].title),
-    c.firstVisit !== undefined && t.cameBack(c.firstVisit + 1),
-    inDisguise(c) && t.shapeshifter(texts.species[shift.quirks.disguise.as][0]),
-    fault && t.fault(fault.title),
-  ];
-  return (
-    `<li><div class="heading"><h3>${t.case(i + 1, texts.species[c.species][0])}</h3>` +
-    `<span>${t.took(minutes(entry.seconds!))}${open ? `, ${t.open}` : ''}</span></div>` +
-    `<p>${notes.filter(Boolean).join(' ')}</p>` +
-    `<p>${t.correct(answerText(solve(shift, i), c))}</p>${mistakeList(entry.mistakes, c)}</li>`
-  );
-}
-
-async function drawCertificateBox() {
-  const t = texts.certificate;
-  const end = state.end!;
-  const ended = { ...state, end };
-  const all = shift.cases.length;
-  const grade = t.grades[gradeOf(ended, all)]!;
-  const title = grade.titles[titleOf(state.code)]!;
-  const remark = t.remarks[remarkOf(ended)];
-  /* Whoever was at the counter last */
-  const { name, species, hat } = currentCase();
-  const content: Certificate = {
-    office: texts.title,
-    heading: t.heading,
-    reference: t.reference(
-      state.code,
-      new Date(state.startedAt + end.seconds * 1000).toLocaleDateString(texts.locale, {
-        dateStyle: 'long',
-      }),
-    ),
-    sentence: grade.sentence,
-    gradeLabel: t.gradeLabel,
-    mark: grade.mark,
-    grade: grade.name,
-    title,
-    remarkLabel: t.remarkLabel,
-    remark,
-    facts: [
-      t.cases(solvedCases(ended, all), all),
-      t.complaints(state.complaints),
-      texts.start.levels[readCode(state.code)!.level].name,
-    ],
-    witnessLabel: t.witnessLabel,
-    witness: t.witness(name, texts.species[species][0]),
-    photo: { species, hat },
-    stamp: texts.end.stamp[end.how],
-  };
-  const picture = $<HTMLImageElement>('certificate');
-  const button = $<HTMLButtonElement>('share');
-  picture.alt = t.alt(grade.mark, grade.name, title, grade.sentence, remark);
-  const { blob, url } = await drawCertificate(content);
-  const file = new File([blob], t.file, { type: 'image/png' });
-  /* The next shift may already have begun */
-  if (!picture.isConnected) return;
-  picture.src = url;
-  button.textContent = canShare(file) ? t.share : t.save;
-  button.onclick = () => shareOrSave(file, url);
-  button.hidden = false;
-}
-
 function drawEnd() {
   const t = texts.end;
-  const { how, seconds } = state.end!;
-  $('end').innerHTML =
-    `<div class="verdict">${t.stamp[how]}</div><h2>${t.title[how]}</h2>` +
-    `<p>${how === 'done' ? '' : t.solved(state.case, shift.cases.length) + ' '}${t.used(minutes(seconds), state.complaints)}</p>` +
-    `<img id="certificate" width="1080" height="1350"><button id="share" hidden></button>` +
+  const end = state.end!;
+  const endedAt = state.startedAt + end.seconds * 1000;
+  drawShiftEnd(
+    $('end'),
+    shift,
+    { ...state, end, endedAt },
     `<p>${t.swap}</p>` +
-    `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>` +
-    `<h2>${t.review}</h2>${shift.motto ? `<p>${t.motto(texts.mottos[shift.motto])}</p>` : ''}<ol class="review">${state.records.map(reviewCase).join('')}</ol>`;
-  drawCertificateBox();
+      `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>`,
+  );
   $('again').onclick = () => {
     const { level } = readCode(state.code)!;
     const code = newCode(language, players(), level);

@@ -12,6 +12,8 @@ import {
   type RoomState,
   type ServerMessage,
 } from '../src/room-messages.ts';
+import type { CounterState, Mistake } from '../src/session.ts';
+import { endedShift, reviewOf } from '../src/shift-review.ts';
 
 const KEY = 'a'.repeat(32);
 const CODE = 'ABCDEF';
@@ -41,6 +43,86 @@ const dark: RoomState = { ...running, event: 'powerCut' };
     assert.equal(read(bad), undefined, JSON.stringify(bad));
   assert.equal(readServerMessage('{"type":"room"}'), undefined);
 }
+
+/* ---------- The review after the shift ---------- */
+const answer: Mistake = { kind: 'answer', answer: { stamp: 1, fee: 3, paper: 2 } };
+const counterState = {
+  code: CODE,
+  quirks: true,
+  case: 1,
+  complaints: 2,
+  end: { how: 'time', seconds: 600 },
+  records: [
+    { startedAt: 1, seconds: 60, mistakes: [answer, answer, { kind: 'stool', stool: '3' }] },
+    undefined,
+  ],
+} as Partial<CounterState> as CounterState;
+const review = reviewOf(counterState, counterState.end!);
+const over: RoomState = { phase: 'over', left: 0, event: null, review };
+{
+  const read = (state: unknown) =>
+    readClientMessage(JSON.stringify({ type: 'host', code: CODE, key: KEY, state }));
+  const readState = (state: unknown) => {
+    const message = read(state);
+    return message?.type === 'host' ? message.state : undefined;
+  };
+  assert.deepEqual(readState(over), over);
+  /* The others get the same as the counter has, with every single mistake */
+  const { records, ...rest } = endedShift(CODE, readState(over)!.review!, 5);
+  const { records: original, ...shared } = counterState;
+  assert.deepEqual(rest, { ...shared, endedAt: 5 });
+  assert.deepEqual(records[0]!.mistakes, original[0]!.mistakes);
+  assert.equal(records[0]!.seconds, 60);
+  assert.equal(records[1], null);
+
+  /* Nothing about a running shift, and nothing that is unknown, above all no solution */
+  assert.equal(readState({ ...running, review }), undefined);
+  const [first] = review.cases;
+  const more = { ...review, solution: 1, cases: [{ ...first, solution: 1 }, null] };
+  assert.deepEqual(readState({ ...over, review: more }), over);
+  const withMistake = (times: unknown, mistake: unknown) => ({
+    ...review,
+    cases: [{ seconds: 1, mistakes: [{ times, mistake }] }],
+  });
+  for (const bad of [
+    null,
+    { ...review, complaints: 4 },
+    { ...review, case: 0.5 },
+    { ...review, end: { how: 'party', seconds: 1 } },
+    { ...review, end: { how: 'done', seconds: -1 } },
+    { ...review, cases: [first, null, null] },
+    { ...review, cases: [{ ...first, seconds: '1' }] },
+    withMistake(0, answer),
+    withMistake(100, answer),
+    withMistake(1, { kind: 'toString' }),
+    withMistake(1, { kind: 'stool', stool: '<b>' }),
+    withMistake(1, { kind: 'answer', answer: { stamp: 3 } }),
+  ])
+    assert.equal(readState({ ...over, review: bad }), undefined, JSON.stringify(bad));
+}
+/* The longest review: in every case each mistake that can happen to one applicant, over and over */
+const kinds: Mistake[] = [
+  answer,
+  { kind: 'answer', answer: { stamp: 0, fee: 0, paper: 0 } },
+  { kind: 'answer', answer: { stamp: 0, fee: 1, paper: 0 } },
+  { kind: 'grips' },
+  ...['0', '1', '2', '3'].map((stool): Mistake => ({ kind: 'stool', stool })),
+];
+const longest: RoomState = {
+  ...over,
+  review: reviewOf(
+    {
+      ...counterState,
+      case: 5,
+      records: Array.from({ length: 6 }, () => ({
+        startedAt: 0,
+        seconds: 86_400,
+        mistakes: Array.from({ length: 200 }, () => kinds).flat(),
+      })),
+    },
+    { how: 'complaints', seconds: 86_400 },
+  ),
+};
 
 /* ---------- Rooms ---------- */
 let now = 0;
@@ -99,6 +181,13 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   rooms.left(again);
   rooms.heartbeat();
   assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: true });
+
+  /* After the shift everyone gets the review, also whoever comes later */
+  const late = new Device();
+  host(rooms, oncemore, over);
+  assert.deepEqual(archive.last, { type: 'room', state: over, others: 1, host: true });
+  join(rooms, late);
+  assert.deepEqual(late.last, { type: 'room', state: over, others: 2, host: true });
 
   /* Leaving the shift closes the room for all */
   rooms.receive(oncemore, { type: 'close' });
@@ -178,6 +267,9 @@ try {
   counter.say({ type: 'host', code: CODE, key: KEY, state: dark });
   const isDark = (x?: ServerMessage) => x?.type === 'room' && x.state.event === 'powerCut';
   await until(() => isDark(archive.heard.at(-1)), 'the power cut arrives');
+  counter.say({ type: 'host', code: CODE, key: KEY, state: longest });
+  const isOver = (x?: ServerMessage) => x?.type === 'room' && x.state.review?.cases.length === 6;
+  await until(() => isOver(archive.heard.at(-1)), 'even the longest review arrives');
   rude.say({ type: 'nonsense' });
   await until(() => rude.socket.readyState === WebSocket.CLOSED, 'nonsense ends the connection');
   counter.socket.close();

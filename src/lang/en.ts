@@ -35,7 +35,7 @@ const en: Texts = {
     times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
-    room: 'Connect the devices (trial): everyone sees the clock, and a power cut hits every desk. Needs the internet.',
+    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and a power cut hits every desk. Needs the internet.',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:
@@ -478,6 +478,8 @@ const en: Texts = {
     used: (time, n) => `Time: ${time} minutes, complaints: ${n}.`,
     wanted: (name, request) => `What ${name} wanted: <b>${request}</b>.`,
     motto: ({ title, rule }) => `Theme of this shift: <b>${title}</b>. ${rule}`,
+    /* The tab at the connected desks */
+    tab: 'Review',
     review: 'Case by case',
     case: (n, species) => `Case ${n}: ${species}`,
     took: (time) => `${time} minutes`,

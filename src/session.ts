@@ -4,6 +4,7 @@ import { chosenLanguage, useLanguage } from './i18n.ts';
 import type { QuestionId, Result, TimeId } from './rules.ts';
 import { leaveRoom } from './room.ts';
 import { makeShift, readCode } from './shift.ts';
+import type { EndedShift } from './shift-review.ts';
 
 const KEY = 'ministry-of-everything';
 
@@ -79,7 +80,7 @@ export interface ArchiveState {
   role: 'archive';
   code: string;
   desk: Desk | null;
-  tab: Tab;
+  tab: Tab | 'review';
   opened: number[];
   /* The counter has said that the intern was there */
   sorted?: boolean;
@@ -87,6 +88,8 @@ export interface ArchiveState {
   pressure?: number;
   /* This desk has been in the room of the counter */
   room?: boolean;
+  /* How the shift went, once the counter has shared it. Stays here when the room closes. */
+  ended?: EndedShift;
 }
 export type State = CounterState | ArchiveState;
 
