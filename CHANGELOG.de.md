@@ -2,11 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.29] - 2026-12-29 18:02 UTC - Dienstzeugnis
+## [0.1.30] - 2026-12-29 18:08 UTC - Dienstzeugnis
 
 ### Neu
 
 - Nach jeder Schicht bekommt der Schalter jetzt ein Dienstzeugnis mit einer Note, einem Titel für das Team und einer besonderen Bemerkung. Ihr könnt es als Bild teilen oder speichern.
+
+## [0.1.29] - 2026-12-29 18:02 UTC - Am Schalter wird es laut
+
+### Neu
+
+- Am Schalter gibt es jetzt Geräusche: Der Stempel knallt, ein Gong ruft die nächste Wartenummer auf, und ein brennendes Faxgerät knarzt und knistert. Der Lautsprecher oben stellt sie ab, und das Spiel merkt sich das.
 
 ## [0.1.28] - 2026-12-29 17:30 UTC - Drei neue Störungen
 
