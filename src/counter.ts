@@ -1,5 +1,5 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
-import { faxMachine, sandwich, scene, signArt, signatureArt } from './art.ts';
+import { bossArt, faxMachine, sandwich, scene, signArt, signatureArt, tubePost } from './art.ts';
 import { desksFor, helperDesk } from './desks.ts';
 import { language, texts } from './i18n.ts';
 import * as R from './rules.ts';
@@ -8,6 +8,7 @@ import {
   type CaseRecord,
   type CounterState,
   enter,
+  type FaultState,
   leave,
   type Mistake,
   type QuirkState,
@@ -17,10 +18,12 @@ import {
 import {
   type Applicant,
   type Fault,
+  internWasHere,
   newCode,
   readCode,
   type Shift,
   solve,
+  stainedName,
   type TrollHead,
 } from './shift.ts';
 import { storyFor } from './stories.ts';
@@ -49,6 +52,18 @@ const freshQuirk = (): QuirkState => ({
   note: '',
 });
 
+const freshFault = (): FaultState => ({
+  pressure: null,
+  tries: 0,
+  loose: false,
+  bossAt: 0,
+  typedAt: 0,
+  typed: 0,
+  caught: 0,
+  bossGone: false,
+  note: '',
+});
+
 export const newCounter = (code: string, time: R.TimeId, quirks: boolean): CounterState => ({
   role: 'counter',
   code,
@@ -66,6 +81,7 @@ export const newCounter = (code: string, time: R.TimeId, quirks: boolean): Count
   fireNote: '',
   lunchEndsAt: 0,
   quirk: freshQuirk(),
+  fault: freshFault(),
   /* For each case so far: when it began, how long it took and what went wrong */
   records: [],
   end: null,
@@ -94,6 +110,7 @@ function tick() {
   }
   tickClock();
   tickLunch();
+  tickBoss();
   tickQuirk();
 }
 
@@ -177,6 +194,7 @@ function draw() {
   );
   $('desk').hidden = state.case < 0 || !!state.end;
   $('end').hidden = !state.end;
+  $('boss').hidden = true;
   tickClock();
   if (state.end) {
     drawEnd();
@@ -198,6 +216,7 @@ function draw() {
     moon: shift.moon,
     float: shift.quirks.float,
     chewing: state.quirk.eaten,
+    eyes: internWasHere(shift, state.case) ? c.eyes : undefined,
     tell: inDisguise() ? shift.quirks.disguise.tell : '',
     offended: c.firstVisit !== undefined && !state.quirk.ashes,
     marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
@@ -213,15 +232,17 @@ function draw() {
   drawStamps(quirk === 'witch');
   drawMotto();
   drawCirculars();
+  /* First, because it begins the lunch break, which everything else waits for */
   drawFault();
-  const burning = drawFire();
-  $('decision').hidden = burning || state.quirk.dry;
-  if (!burning && !state.quirk.start) {
+  const waiting = drawFire() || isStuck();
+  $('decision').hidden = waiting || state.quirk.dry;
+  if (!waiting && !state.quirk.start) {
     /* Everything that depends on time waits until the counter can talk again */
     state.quirk.start = Math.max(Date.now(), state.lunchEndsAt);
     save();
   }
-  drawQuirk(c, burning ? '' : quirk);
+  drawBoss();
+  drawQuirk(c, waiting ? '' : quirk);
   tickQuirk();
 }
 
@@ -235,11 +256,25 @@ function drawFields(c: Applicant, quirk: R.Species | '') {
   /* A missing signature has no name, because nothing is drawn */
   const names: Partial<Record<R.Signature, string>> = t.signature;
   const signature = (kind: R.Signature) => signatureArt(kind, names[kind]);
-  const name = [...c.name].map((x, i) =>
-    shift.quirks.burnt.includes(i)
-      ? `<span class="hole" role="img" aria-label="${texts.quirks.dragon.hole}"></span>`
-      : x,
-  );
+  const burntName = () =>
+    [...c.name]
+      .map((x, i) =>
+        shift.quirks.burnt.includes(i)
+          ? `<span class="hole" role="img" aria-label="${texts.quirks.dragon.hole}"></span>`
+          : x,
+      )
+      .join('');
+  const intern = texts.faults.intern;
+  const stain = `<span class="stain" role="img" aria-label="${intern.stain}"></span>`;
+  const coffeeName = () =>
+    stainedName(texts.names.find((alike) => alike.includes(c.name))!)
+      .map(([start, end]) => (end === undefined ? start : start + stain + end))
+      .join(' ') + `<small>${intern.reminder}</small>`;
+  /* The dragon's name has enough holes already. What is left of it fits only one file. */
+  const name = () => {
+    if (quirk === 'dragon') return burntName();
+    return internWasHere(shift, state.case) ? coffeeName() : c.name;
+  };
   /* What each head of the troll claims */
   const claims = (claim: (head: TrollHead) => string) =>
     shift.quirks.heads
@@ -247,7 +282,7 @@ function drawFields(c: Applicant, quirk: R.Species | '') {
       .join('');
   const values = {
     request: t.requestAnswer,
-    name: quirk === 'dragon' ? name.join('') : c.name,
+    name: name(),
     number: unlessRobot(number(c.number)),
     age:
       quirk === 'troll' ? claims((head) => t.years(head.age)) : unlessRobot(t.years(number(c.age))),
@@ -260,7 +295,7 @@ function drawFields(c: Applicant, quirk: R.Species | '') {
   $('fields').innerHTML = (Object.entries(values) as [keyof typeof values, string | number][])
     .map(
       ([k, v]) =>
-        `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten ? '' : v}</dd></div>`,
+        `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten || isStuck() ? '' : v}</dd></div>`,
     )
     .join('');
   $('fields').classList.toggle('mirrored', quirk === 'medusa');
@@ -302,9 +337,12 @@ function drawFire() {
   return burning;
 }
 
-/* ---------- Power cut and lunch break ---------- */
+/* ---------- All other faults ---------- */
 
 const lunchLeft = () => Math.ceil((state.lunchEndsAt - Date.now()) / 1000);
+
+/* The form is still in the tube post */
+const isStuck = () => currentFault() === 'blockedTube' && !state.fault.loose;
 
 const FAULT_BOXES: Partial<Record<R.FaultId, () => string>> = {
   powerCut() {
@@ -319,6 +357,27 @@ const FAULT_BOXES: Partial<Record<R.FaultId, () => string>> = {
     }
     if (lunchLeft() <= 0) return `<h2>${t.doneTitle}</h2><p>${t.doneText}</p>`;
     return `<h2>${t.title} <span id="lunch-left">${minutes(lunchLeft())}</span></h2><p>${t.text}</p>${sandwich(t.label)}`;
+  },
+  blockedTube() {
+    const t = texts.faults.blockedTube;
+    const { pressure, loose, note } = state.fault;
+    const status = `<p role="status" class="status">${note}</p>`;
+    if (loose) return `<h2>${t.doneTitle}</h2>${status}`;
+    const action =
+      pressure === null
+        ? `<button class="go" data-do="pull">${t.pull}</button>`
+        : `<form id="pressure-form"><label for="pressure">${t.question(helper())}</label>` +
+          `<div class="password"><input type="text" id="pressure" inputmode="numeric" maxlength="2" autocomplete="off"><button class="go">${t.check}</button></div></form>`;
+    return `<h2>${t.title}</h2><p>${t.text(helper())}</p>${tubePost(t.label)}${action}${status}`;
+  },
+  intern() {
+    const t = texts.faults.intern;
+    return `<h2>${t.title}</h2><p>${t.text(texts.desks.archive)}</p>`;
+  },
+  boss() {
+    const t = texts.faults.boss;
+    if (state.fault.bossGone) return `<h2>${t.doneTitle}</h2><p>${state.fault.note}</p>`;
+    return `<h2>${t.title}</h2><p>${t.text}</p>`;
   },
 };
 
@@ -335,6 +394,119 @@ function tickLunch() {
   if (lunchLeft() > 0) left.textContent = minutes(lunchLeft());
   else drawFault();
 }
+
+$('fault').onclick = (e) => {
+  if (!(e.target as Element).closest('[data-do=pull]')) return;
+  state.fault.pressure = R.pressureAt(Date.now());
+  state.fault.note = '';
+  draw();
+  $('pressure').focus();
+};
+
+$('fault').onsubmit = (e) => {
+  e.preventDefault();
+  const t = texts.faults.blockedTube;
+  const fault = state.fault;
+  const other = $<HTMLInputElement>('pressure').value.trim();
+  if (!/^\d+$/.test(other)) return;
+  if (R.pulledTogether(fault.pressure!, Number(other))) {
+    fault.loose = true;
+    fault.note = t.together;
+  } else {
+    lose(10);
+    record().mistakes.push({ kind: 'tube' });
+    fault.pressure = null;
+    fault.tries++;
+    fault.loose = fault.tries >= R.TUBE_TRIES;
+    fault.note = (fault.loose ? t.byItself : t.apart) + (state.minutes ? t.lost : '');
+  }
+  draw();
+};
+
+/* ---------- The boss walks by ---------- */
+
+const bossIsHere = () =>
+  currentFault() === 'boss' &&
+  !state.end &&
+  !state.fault.bossGone &&
+  state.fault.bossAt > 0 &&
+  Date.now() >= state.fault.bossAt;
+
+/* In front of everything else, because the counter may be looking at any part of the page */
+function drawBoss() {
+  if (currentFault() === 'boss' && !state.fault.bossAt) {
+    state.fault.bossAt = Date.now() + R.BOSS_AFTER_SECONDS * 1000;
+    save();
+  }
+  const here = bossIsHere();
+  $('boss').hidden = !here;
+  if (!here) return;
+  const t = texts.faults.boss;
+  $('boss').innerHTML =
+    `<div>${bossArt(t.label)}<div><h2>${t.hereTitle}</h2><p role="status">${state.fault.note || t.hereText}</p></div></div>` +
+    `<p id="typed" aria-hidden="true"></p><button class="go" id="type">${t.type}</button>`;
+  drawTyped();
+}
+
+function drawTyped() {
+  const { letter } = texts.faults.boss;
+  const { typed } = state.fault;
+  /* Three letters for each key, and only the end of a long letter */
+  $('typed').textContent = letter
+    .repeat(1 + Math.floor((typed * 3) / letter.length))
+    .slice(0, typed * 3)
+    .slice(-60);
+}
+
+function type() {
+  state.fault.typed++;
+  state.fault.typedAt = Date.now();
+  save();
+  drawTyped();
+}
+
+function caughtByBoss() {
+  const t = texts.faults.boss;
+  const fault = state.fault;
+  lose(10);
+  record().mistakes.push({ kind: 'boss' });
+  fault.caught++;
+  fault.bossGone = fault.caught >= R.BOSS_PATIENCE;
+  fault.note = (fault.bossGone ? t.givesUp : t.caught) + (state.minutes ? t.lost : '');
+  /* They look over the counter's shoulder once more from the beginning */
+  fault.bossAt = Date.now();
+  draw();
+}
+
+function tickBoss() {
+  if (!bossIsHere()) return;
+  const { bossAt, typedAt } = state.fault;
+  const now = Date.now();
+  const end = bossAt + R.BOSS_SECONDS * 1000;
+  const patientUntil = Math.max(
+    bossAt + R.BOSS_FIRST_KEY_SECONDS * 1000,
+    typedAt + R.BOSS_IDLE_SECONDS * 1000,
+  );
+  if (Math.min(now, end) > patientUntil) {
+    caughtByBoss();
+  } else if (now >= end) {
+    state.fault.bossGone = true;
+    state.fault.note = texts.faults.boss.doneText;
+    draw();
+  } else if ($('boss').hidden) drawBoss();
+}
+
+$('boss').onclick = (e) => {
+  if ((e.target as Element).closest('#type') && bossIsHere()) type();
+};
+/* A real keyboard works as well, but holding down one key is not typing. The button already counts
+   its own keys as clicks. */
+addEventListener('keydown', (e) => {
+  if (state?.role !== 'counter' || current !== state || $('boss').hidden || !bossIsHere()) return;
+  if (e.repeat || e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.target as Element).closest('button') && e.key === ' ') return;
+  type();
+});
 
 function pointTorch(x: number, y: number) {
   const within = (value: number, max: number) => Math.min(max, Math.max(0, value));
@@ -597,6 +769,10 @@ $('quirk').onclick = (e) => {
 $('decision').onsubmit = (e) => {
   e.preventDefault();
   if (state.end) return;
+  if (bossIsHere()) {
+    caughtByBoss();
+    return;
+  }
   const t = texts.counter;
   const form = e.target as HTMLFormElement;
   const chosen = new FormData(form);
@@ -624,6 +800,7 @@ $('decision').onsubmit = (e) => {
   stopRecord();
   state.case++;
   state.quirk = freshQuirk();
+  state.fault = freshFault();
   draw();
   $('message').textContent = t.right(done);
   scrollTo(0, 0);
@@ -655,6 +832,8 @@ const MISTAKES: {
   water: ({ water }) => texts.end.mistakes.water(texts.quirks.mermaid.waters[Number(water)]!),
   treat: ({ treat }) => texts.end.mistakes.treat(texts.quirks.werewolf.treats[Number(treat)]!),
   ashes: () => texts.end.mistakes.ashes,
+  tube: () => texts.end.mistakes.tube,
+  boss: () => texts.end.mistakes.boss,
 };
 
 /* The same mistake several times is one line with a number */

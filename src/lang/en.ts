@@ -160,7 +160,7 @@ const en: Texts = {
     },
     trouble: {
       title: 'What gets in your way',
-      text: 'You can turn off the applicants’ quirks before the game, and an internship has no faults. Otherwise, from the second case on, each one comes with a fault, in a different order in every shift.',
+      text: 'You can turn off the applicants’ quirks before the game, and an internship has no faults. Otherwise, from the second case on, each one comes with a fault, and every shift has different ones.',
       species: {
         vampire:
           'Has to leave before sunrise. After 90 seconds they crumble to ashes, and you have a complaint. Without a clock the curtains stay drawn.',
@@ -186,11 +186,16 @@ const en: Texts = {
         werewolf:
           'Wants a bone, a brush or a ball, depending on the phase of the moon. If they get nothing for 45 seconds, or the wrong thing, they eat the form.',
       },
-      fax: 'Twice in every shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
+      fax: 'Up to twice in a shift. The counter sees the lamp and the symbol, the archive knows the two steps. No stamping until it is out.',
       powerCut:
-        'Once in every shift, twice for the head of office. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
+        'At most once in a shift, up to twice for the head of office. The counter is dark for one case, and all you have is a torch. Move your finger or the mouse over the picture and look for the head, the hat and the item. The calendar is in the dark as well.',
       lunchBreak:
-        'Once in every shift. For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
+        'For 30 seconds the counter has their mouth full and only says “mhm” for yes and “mm-mm” for no. The others have to ask the right questions.',
+      blockedTube:
+        'The form is stuck. Count down out loud and pull the lever on two devices at the same time. Two seconds apart is fine. The pressure at the other lever tells you whether it worked.',
+      intern:
+        'They sort all files by eye colour and spill coffee on the names. From then on until the end of the shift, the counter has to look closely at everyone’s eyes.',
+      boss: 'They turn up at some point during the case and stay for ten seconds. All that time everyone has to look busy: the counter keeps typing and does not stamp anything, the others dictate.',
       motto:
         'A theme such as full moon or inspection brings one special rule for all cases of the shift. The counter sees which one it is today, the archive knows what it means. There is none in the internship.',
       circulars:
@@ -300,6 +305,43 @@ const en: Texts = {
       label: 'Cheese sandwich with a bite taken out',
       doneTitle: 'All swallowed',
       doneText: 'You may talk again. The crumbs on the form are part of the file now.',
+    },
+    blockedTube: {
+      title: 'The tube post is blocked',
+      text: (who) =>
+        `The form is stuck. ${who.The} has a lever as well, under “Faults”. Count down out loud and pull both at the same time.`,
+      label: 'Tube post with a file stuck in it',
+      pull: 'Pull the lever',
+      question: (who) => `What pressure does the other lever show? Ask ${who.the}.`,
+      check: 'Check',
+      apart: 'That was not at the same time. Count again.',
+      lost: ' 10 seconds lost.',
+      doneTitle: 'The tube post is running again',
+      together: 'Plop! Here is the form.',
+      byItself:
+        'That was not at the same time either, but the form had had enough and came by itself.',
+    },
+    intern: {
+      title: 'The intern has tidied up',
+      text: (who) =>
+        `Until the end of the shift all files are sorted by eye colour, and there is coffee on the names. Tell ${who.the} and look closely: what colour are the applicant’s eyes?`,
+      stain: 'Coffee stain',
+      reminder: 'Also say what colour the eyes are.',
+    },
+    boss: {
+      title: 'The boss walks by',
+      text: 'They will drop in on you any moment. Then keep typing until they are gone, and do not stamp anything. Warn the others, they should dictate something to you.',
+      label: 'The boss with glasses, a moustache and a cup of coffee',
+      hereTitle: 'The boss is here!',
+      hereText: 'Type, type, type! And do not stamp anything.',
+      type: 'Type',
+      letter:
+        'Subject: your subject on the subject. Dear subject, with regard to your regards we regard it as our duty to inform you that we inform you. ',
+      caught: 'Caught! They are staying. Keep typing!',
+      givesUp: 'They walk on, shaking their head. They have not seen any work here.',
+      lost: ' 10 seconds lost.',
+      doneTitle: 'The boss is gone',
+      doneText: 'They were impressed. You may go back to work.',
     },
   },
   quirks: {
@@ -434,6 +476,8 @@ const en: Texts = {
       water: (water) => `Wrong water: ${water}`,
       treat: (treat) => `Form eaten, the wrong thing was: ${treat}`,
       ashes: 'Crumbled to ashes',
+      tube: 'Levers of the tube post not pulled at the same time',
+      boss: 'Caught by the boss',
     },
     noMistakes: 'No mistakes.',
     swap: 'Swap roles for the next shift. The rules, fees and files will be new.',
@@ -532,6 +576,11 @@ const en: Texts = {
       head: ['Name', 'Warnings', 'Banned'],
       yes: 'yes',
       no: 'no',
+      sort: 'The intern has tidied up',
+      unsort: 'Sort by name after all',
+      sortedText:
+        'Everything is sorted by eye colour now. Ask for it in every case, because the names on the forms can no longer be read completely.',
+      eyes: { blue: 'Blue eyes', yellow: 'Yellow eyes', red: 'Red eyes' },
     },
     fees: {
       title: 'Fee by being',
@@ -552,6 +601,14 @@ const en: Texts = {
       text: 'Ask for the colour of the lamp and the symbol on the display.',
       head: ['Lamp', 'Symbol', 'First, then'],
       then: ', then ',
+      blockedTube: 'When the tube post is blocked',
+      blockedTubeText:
+        'Count down out loud and pull at the same time, you here and the counter over there. Then tell them what pressure your lever shows.',
+      pull: 'Pull the lever',
+      pressure: (n) => `Pressure: <b>${n}</b>`,
+      boss: 'When the boss walks by',
+      bossText:
+        'Then the counter has to type for ten seconds and must not stamp. Look busy as well, and dictate something official in a serious voice.',
       powerCut: 'When the power is out',
       powerCutText:
         'The counter only sees what the torch is pointing at. Ask for the face, the hat and the item one by one, and for the calendar if you need it.',

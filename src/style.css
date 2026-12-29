@@ -354,6 +354,23 @@ svg {
   background: var(--ink);
   vertical-align: -0.12em;
 }
+/* What the intern's coffee leaves of the names */
+.stain {
+  display: inline-block;
+  width: 2.2em;
+  height: 1.05em;
+  margin: 0 1px;
+  border: 2px solid #5b3a1d;
+  border-radius: 45% 55% 60% 40% / 60% 45% 55% 40%;
+  background: #8a5a2e;
+  vertical-align: -0.2em;
+}
+.form dd small {
+  display: block;
+  font:
+    14px/1.4 Chivo,
+    sans-serif;
+}
 .claim {
   display: flex;
   align-items: center;
@@ -447,6 +464,45 @@ legend {
 /* Small, so that the applicant is still in sight on a phone */
 #fault svg {
   max-width: 180px;
+}
+#pressure-form label {
+  display: block;
+  margin-bottom: 8px;
+}
+/* Stays at the bottom of the screen, wherever the page is scrolled to */
+#boss {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  max-width: 560px;
+  margin: auto;
+  background: #ffdf5c;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+}
+#boss > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#boss svg {
+  width: 130px;
+  flex: none;
+}
+#boss button {
+  width: 100%;
+  min-height: 60px;
+  /* Fast taps must not zoom the page */
+  touch-action: manipulation;
+}
+#typed {
+  height: 3em;
+  margin: 8px 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font:
+    15px/1.5 'Courier Prime',
+    monospace;
 }
 #quirk {
   background: #ffdf5c;

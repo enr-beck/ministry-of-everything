@@ -2,8 +2,9 @@ import { expect, type Page, test } from '@playwright/test';
 import { type DeskLists, DESKS, desksFor, helperDesk, PLAYERS, type Tab } from '../../src/desks.ts';
 import { type LanguageId, LANGUAGES } from '../../src/lang/index.ts';
 import * as R from '../../src/rules.ts';
-import { type Fault, linesOf, makeShift, solve } from '../../src/shift.ts';
+import { type Fault, internWasHere, linesOf, makeShift, solve } from '../../src/shift.ts';
 import {
+  clearTube,
   codeWith,
   expectToFit,
   openArchive,
@@ -67,6 +68,19 @@ for (const language of Object.keys(LANGUAGES) as LanguageId[]) {
               await page.locator('#fire').getByRole('button', { name: step, exact: true }).click();
             await expect(page.locator('#fire')).toBeHidden();
           }
+          if (fault?.id === 'blockedTube') {
+            await expect(page.locator('#decision')).toBeHidden();
+            await clearTube(page, helper);
+          }
+          if (fault?.id === 'intern') {
+            await openTab(pageWith.files, 'files');
+            await pageWith.files.locator('[data-do=sort]').click();
+            await expect(pageWith.files.locator('#folder table')).toHaveCount(R.EYES.length);
+          }
+          await expect(page.locator('#decision')).toBeVisible();
+          await expect(page.locator('#window .eye').first()).toBeVisible({
+            visible: internWasHere(shift, i),
+          });
           await expectToFit(page);
 
           /* Open the circulars first, because some of them change what the rules get to see */
@@ -181,7 +195,8 @@ test('whoever was rejected comes back offended, with one more warning', async ({
   const code = codeWith(
     'de',
     (c, { cases, faults }) =>
-      cases[2]!.firstVisit === 0 && faults[1]!.id !== 'fire' && faults[2]!.id !== 'fire',
+      cases[2]!.firstVisit === 0 &&
+      [1, 2].every((i) => ['powerCut', 'lunchBreak'].includes(faults[i]!.id)),
   );
   const shift = makeShift(code);
   await openCounter(page, { code, quirks: false });
@@ -326,7 +341,8 @@ test('the review shows time, mistakes and the right answer of each case', async 
 });
 
 test('a shift that began in a version without records can go on', async ({ page }) => {
-  const code = await openCounter(page, { quirks: false });
+  const code = codeWith('de', (c, { faults }) => faults[1]!.id === 'powerCut');
+  await openCounter(page, { code, quirks: false });
   await page.evaluate(() => {
     const { records, ...old } = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
     sessionStorage.setItem(
