@@ -1,5 +1,6 @@
 /* What the counter tells the other desks about a finished shift: how it went, but not what would have been
    correct. Every device computes that from the code. */
+import { PLAYERS } from './desks.ts';
 import { FEES, MAX_COMPLAINTS, type Result } from './rules.ts';
 import type { CaseRecord, CounterState, Mistake } from './session.ts';
 
@@ -25,6 +26,8 @@ export type EndedShift = Pick<
 > & { end: End; endedAt: number };
 
 const MAX_CASES = 10;
+/* Besides the counter */
+const MAX_DESKS = PLAYERS.at(-1)! - 1;
 /* More different ones than any case can lead to */
 const MAX_KINDS = 20;
 const MAX_TIMES = 99;
@@ -106,6 +109,7 @@ const MISTAKES: {
   ashes: () => ({ kind: 'ashes' }),
   tube: () => ({ kind: 'tube' }),
   boss: () => ({ kind: 'boss' }),
+  late: ({ desks }) => (isCount(desks, MAX_DESKS) && desks ? { kind: 'late', desks } : undefined),
   stool: ({ stool }) => (isChoice(stool) ? { kind: 'stool', stool } : undefined),
   water: ({ water }) => (isChoice(water) ? { kind: 'water', water } : undefined),
   treat: ({ treat }) => (isChoice(treat) && treat !== '3' ? { kind: 'treat', treat } : undefined),

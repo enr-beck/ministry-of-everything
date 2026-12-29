@@ -41,6 +41,7 @@ const dark: RoomState = { ...running, event: 'powerCut' };
     { ...host, state: null },
   ])
     assert.equal(read(bad), undefined, JSON.stringify(bad));
+  assert.deepEqual(read({ type: 'busy', stamp: 1 }), { type: 'busy' });
   assert.equal(readServerMessage('{"type":"room"}'), undefined);
 }
 
@@ -53,7 +54,11 @@ const counterState = {
   complaints: 2,
   end: { how: 'time', seconds: 600 },
   records: [
-    { startedAt: 1, seconds: 60, mistakes: [answer, answer, { kind: 'stool', stool: '3' }] },
+    {
+      startedAt: 1,
+      seconds: 60,
+      mistakes: [answer, answer, { kind: 'stool', stool: '3' }, { kind: 'late', desks: 2 }],
+    },
     undefined,
   ],
 } as Partial<CounterState> as CounterState;
@@ -95,6 +100,7 @@ const over: RoomState = { phase: 'over', left: 0, event: null, review };
     withMistake(0, answer),
     withMistake(100, answer),
     withMistake(1, { kind: 'toString' }),
+    withMistake(1, { kind: 'late', desks: 4 }),
     withMistake(1, { kind: 'stool', stool: '<b>' }),
     withMistake(1, { kind: 'answer', answer: { stamp: 3 } }),
   ])
@@ -150,7 +156,13 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   host(rooms, counter);
   now += 10_000;
   join(rooms, archive);
-  const after10 = { type: 'room', state: { ...running, left: 50_000 }, others: 1, host: true };
+  const after10 = {
+    type: 'room',
+    state: { ...running, left: 50_000 },
+    others: 1,
+    busy: 0,
+    host: true,
+  };
   assert.deepEqual(archive.last, after10);
   assert.deepEqual(counter.last, after10);
 
@@ -160,34 +172,34 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   host(waitingRoom, stranger, waiting);
   now += 5000;
   waitingRoom.heartbeat();
-  assert.deepEqual(stranger.last, { type: 'room', state: waiting, others: 0, host: true });
+  assert.deepEqual(stranger.last, { type: 'room', state: waiting, others: 0, busy: 0, host: true });
 
   /* The power cut reaches the others, and nobody but the counter can cause or end one */
   host(rooms, counter, dark);
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: true });
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
   host(rooms, stranger, running, 'b'.repeat(32));
   assert.deepEqual(stranger.last, { type: 'taken' });
   host(rooms, archive, running, 'b'.repeat(32));
   rooms.receive(archive, { type: 'close' });
   rooms.heartbeat();
-  assert.deepEqual(counter.last, { type: 'room', state: dark, others: 1, host: true });
+  assert.deepEqual(counter.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
 
   /* The counter is gone for a moment and comes back over a new connection, before or after the old one ends */
   rooms.left(counter);
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: false });
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: false });
   const [again, oncemore] = [new Device(), new Device()];
   host(rooms, again, dark);
   host(rooms, oncemore, dark);
   rooms.left(again);
   rooms.heartbeat();
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, host: true });
+  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
 
   /* After the shift everyone gets the review, also whoever comes later */
   const late = new Device();
   host(rooms, oncemore, over);
-  assert.deepEqual(archive.last, { type: 'room', state: over, others: 1, host: true });
+  assert.deepEqual(archive.last, { type: 'room', state: over, others: 1, busy: 0, host: true });
   join(rooms, late);
-  assert.deepEqual(late.last, { type: 'room', state: over, others: 2, host: true });
+  assert.deepEqual(late.last, { type: 'room', state: over, others: 2, busy: 0, host: true });
 
   /* Leaving the shift closes the room for all */
   rooms.receive(oncemore, { type: 'close' });
@@ -195,6 +207,35 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   assert.equal(rooms.size, 0);
   join(rooms, archive);
   assert.deepEqual(archive.last, { type: 'none' });
+}
+{
+  /* The boss is at every desk, and the counter hears how many look busy */
+  const rooms = new Rooms(() => now);
+  const [counter, archive, cashier] = [new Device(), new Device(), new Device()];
+  const lookBusy = (device: Device) => rooms.receive(device, { type: 'busy' });
+  const busy = () => counter.last?.type === 'room' && counter.last.busy;
+  const visit: RoomState = { ...running, event: 'boss' };
+  host(rooms, counter);
+  join(rooms, archive);
+  join(rooms, cashier);
+  lookBusy(archive);
+  assert.equal(busy(), 0, 'nobody can look busy in advance');
+  host(rooms, counter, visit);
+  assert.equal(archive.last?.type === 'room' && archive.last.state.event, 'boss');
+  lookBusy(archive);
+  lookBusy(archive);
+  lookBusy(counter);
+  lookBusy(new Device());
+  assert.equal(busy(), 1);
+  lookBusy(cashier);
+  host(rooms, counter, visit);
+  assert.equal(busy(), 2);
+  rooms.left(cashier);
+  assert.equal(busy(), 1);
+  /* The next visit begins from scratch */
+  host(rooms, counter);
+  host(rooms, counter, visit);
+  assert.equal(busy(), 0);
 }
 {
   /* Abandoned rooms disappear, and there is an end to both rooms and devices */

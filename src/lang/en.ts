@@ -35,7 +35,7 @@ const en: Texts = {
     times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
-    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and a power cut hits every desk. Needs the internet.',
+    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and power cuts and the boss hit every desk. Needs the internet.',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:
@@ -202,7 +202,7 @@ const en: Texts = {
         'The form is stuck. Count down out loud and pull the lever on two devices at the same time. Two seconds apart is fine. The pressure at the other lever tells you whether it worked.',
       intern:
         'They sort all files by eye colour and spill coffee on the names. From then on until the end of the shift, the counter has to look closely at everyone’s eyes.',
-      boss: 'They turn up at some point during the case and stay for ten seconds. All that time everyone has to look busy: the counter keeps typing and does not stamp anything, the others dictate.',
+      boss: 'They turn up at some point during the case and stay for ten seconds. All that time everyone has to look busy: the counter keeps typing and does not stamp anything, the others dictate. If the devices are connected, the boss is at every desk, and the others have to press a button quickly as well.',
       motto:
         'A theme such as full moon or inspection brings one special rule for all cases of the shift. The counter sees which one it is today, the archive knows what it means. There is none in the internship.',
       circulars:
@@ -253,6 +253,12 @@ const en: Texts = {
     taken:
       'Somebody else is using this code right now. Leave the shift and open the counter again.',
     powerCut: 'Power cut! Your torch follows your finger or the mouse.',
+    boss: {
+      idle: 'Quick, look busy!',
+      button: 'Look busy',
+      busy: 'They nod, satisfied. Dictate something official to the counter.',
+      caught: 'Caught! You were just sitting there.',
+    },
   },
   waiting: {
     title: 'Pass on this code',
@@ -361,6 +367,12 @@ const en: Texts = {
       lost: ' 10 seconds lost.',
       doneTitle: 'The boss is gone',
       doneText: 'They were impressed. You may go back to work.',
+      doneLate: 'They were impressed by you, but not by the others. You may go back to work.',
+      late: (n) =>
+        n === 1
+          ? 'At another desk they caught somebody doing nothing.'
+          : `At ${n} other desks they caught somebody doing nothing.`,
+      lateLost: (s) => ` ${s} seconds lost.`,
     },
   },
   quirks: {
@@ -499,6 +511,7 @@ const en: Texts = {
       ashes: 'Crumbled to ashes',
       tube: 'Levers of the tube post not pulled at the same time',
       boss: 'Caught by the boss',
+      late: (n) => (n === 1 ? 'One desk caught by the boss' : `${n} desks caught by the boss`),
     },
     noMistakes: 'No mistakes.',
     swap: 'Swap roles for the next shift. The rules, fees and files will be new.',
@@ -575,6 +588,7 @@ const en: Texts = {
       ashes: 'One applicant had to be swept up.',
       treat: 'A form was eaten. It is said to have been tasty.',
       boss: 'The boss caught the team doing nothing.',
+      late: 'The counter was typing, the rest of the ministry was watching.',
       tube: 'When counting down, everyone arrived at a different number.',
       grips: 'The fax machine is no longer on speaking terms with the team.',
       water: 'There has been a complaint about the water quality.',
@@ -713,7 +727,7 @@ const en: Texts = {
       pressure: (n) => `Pressure: <b>${n}</b>`,
       boss: 'When the boss walks by',
       bossText:
-        'Then the counter has to type for ten seconds and must not stamp. Look busy as well, and dictate something official in a serious voice.',
+        'Then the counter has to type for ten seconds and must not stamp. Look busy as well, and dictate something official in a serious voice. If your devices are connected, the boss is at your desk too. Then press the button at once, or you lose time.',
       powerCut: 'When the power is out',
       powerCutText:
         'The counter only sees what the torch is pointing at. Ask for the face, the hat and the item one by one, and for the calendar if you need it.',

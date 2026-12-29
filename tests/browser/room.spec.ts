@@ -1,16 +1,17 @@
-/* Connected devices: one room, one clock, a power cut and the review at every desk. */
+/* Connected devices: one room, one clock, a power cut, the boss and the review at every desk. */
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
+import type { FaultId } from '../../src/rules.ts';
 import { makeShift, newCode, solve } from '../../src/shift.ts';
 import { expectToFit, openArchive, openTab, stamp, watchErrors } from './helpers.ts';
 
 const t = LANGUAGES.de;
 
-/* A shift whose second case has a power cut */
-function codeWithPowerCut() {
+/* A shift whose second case has this fault */
+function codeWithFault(fault: FaultId) {
   for (;;) {
     const code = newCode('de');
-    if (makeShift(code).faults[1]!.id === 'powerCut') return code;
+    if (makeShift(code).faults[1]!.id === fault) return code;
   }
 }
 
@@ -30,8 +31,8 @@ async function openRoom(page: Page, code: string, desks = 1) {
   await expect(page.locator('#connected')).toHaveText(`Verbunden: 0 von ${desks}`);
 }
 
-async function openBoth(page: Page, context: BrowserContext) {
-  const code = codeWithPowerCut();
+async function openBoth(page: Page, context: BrowserContext, fault: FaultId = 'powerCut') {
+  const code = codeWithFault(fault);
   await openRoom(page, code);
   const archive = await context.newPage();
   await openArchive(archive, code);
@@ -157,6 +158,66 @@ test('without a connection the light comes back, and the room is found again', a
   await page.goto(url);
   await expect(archive.locator('#darkness')).toBeVisible();
   await expect(page.locator('#counter-room')).toHaveText('Verbunden: 1 von 1');
+});
+
+/* Both devices when the boss arrives. The counter's time only passes with runFor. */
+async function waitForBoss(page: Page, context: BrowserContext) {
+  await page.clock.install();
+  const { code, archive } = await openBoth(page, context, 'boss');
+  await page.locator('#next').click();
+  await stamp(page, solve(makeShift(code), 0));
+  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(archive.locator('#office-boss')).toBeHidden();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.runFor(15_000);
+  await expect(page.locator('#boss')).toBeVisible();
+  await expect(archive.locator('#office-boss')).toBeInViewport();
+  return archive;
+}
+
+/* The counter types until the boss is gone */
+async function typeUntilGone(page: Page) {
+  for (let i = 0; i < 11 && (await page.locator('#boss').isVisible()); i++) {
+    await page.locator('#type').click();
+    await page.clock.runFor(1000);
+  }
+  await expect(page.locator('#boss')).toBeHidden();
+}
+
+test('the boss comes to every desk, and whoever looks busy in time is fine', async ({
+  page,
+  context,
+}) => {
+  const archive = await waitForBoss(page, context);
+  const boss = archive.locator('#office-boss');
+  await expect(boss).toContainText(t.room.boss.idle);
+  await expectToFit(archive);
+  await archive.locator('#look-busy').click();
+  await expect(boss).toContainText(t.room.boss.busy);
+  await expect(archive.locator('#look-busy')).toBeHidden();
+  await typeUntilGone(page);
+  await expect(boss).toBeHidden();
+  await expect(page.locator('#fault')).toContainText(t.faults.boss.doneText);
+});
+
+test('whoever does not look busy in time costs the team ten seconds', async ({ page, context }) => {
+  const archive = await waitForBoss(page, context);
+  const before = await seconds(page, '#clock');
+  await typeUntilGone(page);
+  await expect(archive.locator('#office-boss')).toContainText(
+    t.room.boss.caught + t.faults.boss.lost,
+  );
+  await expect(page.locator('#fault')).toContainText(t.faults.boss.doneLate);
+  /* Ten seconds for the visit and ten for being late */
+  const lost = before - (await seconds(page, '#clock'));
+  expect(lost).toBeGreaterThanOrEqual(19);
+  expect(lost).toBeLessThanOrEqual(22);
+  const mistakes = await page.evaluate(
+    () => JSON.parse(sessionStorage.getItem('ministry-of-everything')!).records[1].mistakes,
+  );
+  expect(mistakes).toEqual([{ kind: 'late', desks: 1 }]);
+  /* After a moment the desk is free again */
+  await expect(archive.locator('#office-boss')).toBeHidden({ timeout: 8000 });
 });
 
 test('a second counter with the same code does not disturb the first', async ({

@@ -168,7 +168,7 @@
             <p id="message" role="status"></p>
           </form>
         </div>
-        <div id="boss" class="paper" hidden></div>
+        <div id="boss" class="paper boss" hidden></div>
         <div id="end" class="paper shift-end" hidden></div>
       </main>
     </section>
@@ -188,6 +188,8 @@
         <nav role="tablist" id="tabs"></nav>
         <div id="folder" class="paper" role="tabpanel"></div>
       </main>
+      <!-- The boss is at every desk of the room -->
+      <div id="office-boss" class="paper boss" hidden></div>
       <!-- A power cut in the room. Lets all clicks through -->
       <div id="darkness" hidden><p role="status" data-t="room.powerCut"></p></div>
     </section>

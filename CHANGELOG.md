@@ -2,11 +2,17 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.32] - 2026-12-29 20:05 UTC - A review for everyone
+## [0.1.33] - 2026-12-29 23:07 UTC - A review for everyone
 
 ### Changed
 
 - When the devices are connected, every desk now sees the service certificate and all mistakes after the shift, not only the counter. ([#37](https://github.com/enr-beck/ministry-of-everything/pull/37))
+
+## [0.1.32] - 2026-12-29 20:05 UTC - The boss visits everyone
+
+### Changed
+
+- If the devices are connected, the boss turns up at every desk at the same time. Everyone has to press a button quickly to look busy. Each desk that is too late costs the team ten seconds. ([#35](https://github.com/enr-beck/ministry-of-everything/pull/35))
 
 ## [0.1.31] - 2026-12-29 18:29 UTC - Connected devices
 
@@ -20,6 +26,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ## [0.1.30] - 2026-12-29 18:08 UTC - Service certificate
 
+<!-- highlight -->
+
 ### Added
 
 - After every shift, the counter now gets a service certificate with a grade, a title for the team and a special remark. You can share it as a picture or save it. ([#27](https://github.com/enr-beck/ministry-of-everything/pull/27))
@@ -31,6 +39,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 - The counter now has sounds: the stamp bangs, a gong calls the next queue number, and a burning fax machine creaks and crackles. The loudspeaker at the top turns them off, and the game remembers that. ([#28](https://github.com/enr-beck/ministry-of-everything/pull/28))
 
 ## [0.1.28] - 2026-12-29 17:30 UTC - Three new faults
+
+<!-- highlight -->
 
 ### Added
 
@@ -85,6 +95,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ## [0.1.21] - 2026-12-28 22:52 UTC - Every shift has a theme
 
+<!-- highlight -->
+
 ### Added
 
 - From clerk upwards, every shift has a theme, such as full moon, open day or inspection. Each of the five brings one special rule for all cases. The counter sees the theme, the archive knows the rule. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
@@ -94,6 +106,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 - Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#17](https://github.com/enr-beck/ministry-of-everything/pull/17))
 
 ## [0.1.20] - 2026-12-28 22:46 UTC - Medusa, mermaid and werewolf
+
+<!-- highlight -->
 
 ### Added
 
@@ -258,6 +272,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 - The start screen shows the version, which has to be the same on every device. A notice tells you when there is a new one.
 
 ## [0.1.2] - 2026-12-28 07:28 UTC - For three and four players
+
+<!-- highlight -->
 
 ### Added
 

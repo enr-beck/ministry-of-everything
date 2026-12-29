@@ -38,7 +38,14 @@ The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under "What's new?".
 - The heading is `## [0.1.15] - 2026-12-28 14:05 UTC - Short title`, with the time of writing (`date -u '+%F %H:%M'`). Below it, only as needed and in this order: `### Added`, `### Changed`, `### Fixed`, in German `### Neu`, `### Geändert`, `### Behoben`. Whatever was removed belongs to "Changed".
 - Both files have the same versions, times and groups, and the same number of entries in each group. `npm test` checks this.
 - Write briefly and for players, with the words of the game and without names of files or functions. Do not give away what players should find out themselves. In the English file, each entry ends with the link to the pull request, which the game leaves out.
+- Big new things get `<!-- highlight -->` directly below the heading, only in `CHANGELOG.md`: new content or ways to play, but no fixes, balancing, small conveniences or anything about the intro. softcapgames.com shows the newest three with their title and first entry, so that entry has to make sense on its own.
 - The version is only in the changelogs. It has nothing to do with `SHIFT_VERSION` or the version on the start screen.
+
+## Page on softcapgames.com
+
+The website shows a page about the game. Everything on it comes from here: `scripts/website-texts.ts` has the texts, `scripts/website.ts` takes the pictures. CI publishes both with the game, and the website fetches them every night.
+
+If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in both languages. Take numbers from the code instead of writing them down.
 
 ## TypeScript
 

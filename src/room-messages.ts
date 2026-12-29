@@ -8,7 +8,7 @@ export const ROOM_PATH = 'room';
 export const HEARTBEAT_SECONDS = 20;
 
 export const PHASES = ['waiting', 'running', 'over'] as const;
-export const EVENTS = ['powerCut'] as const;
+export const EVENTS = ['powerCut', 'boss'] as const;
 export type RoomEvent = (typeof EVENTS)[number];
 export interface RoomState {
   phase: (typeof PHASES)[number];
@@ -25,10 +25,13 @@ export interface RoomState {
 export type ClientMessage =
   | { type: 'host'; code: string; key: string; state: RoomState }
   | { type: 'join'; code: string }
+  /* This desk looks busy while the boss is at every desk */
+  | { type: 'busy' }
   | { type: 'close' };
 export type ServerMessage =
-  /* "others" does not count the counter, "host" says whether the counter is connected */
-  | { type: 'room'; state: RoomState; others: number; host: boolean }
+  /* "others" does not count the counter, "busy" is how many of them look busy for the boss,
+     "host" says whether the counter is connected */
+  | { type: 'room'; state: RoomState; others: number; busy: number; host: boolean }
   /* There is no such room, the room is over, another counter has a room with this code */
   | { type: 'none' }
   | { type: 'closed' }
@@ -62,7 +65,7 @@ function parse(text: string): unknown {
 export function readClientMessage(text: string): ClientMessage | undefined {
   const x = parse(text);
   if (!isRecord(x)) return;
-  if (x.type === 'close') return { type: 'close' };
+  if (x.type === 'close' || x.type === 'busy') return { type: x.type };
   const { code, key } = x;
   if (typeof code !== 'string' || !/^[A-Z]{6}$/.test(code)) return;
   if (x.type === 'join') return { type: 'join', code };
@@ -75,10 +78,10 @@ export function readClientMessage(text: string): ClientMessage | undefined {
 export function readServerMessage(text: string): ServerMessage | undefined {
   const x = parse(text);
   if (!isRecord(x)) return;
-  const { type, others, host } = x;
+  const { type, others, busy, host } = x;
   if (type === 'none' || type === 'closed' || type === 'taken') return { type };
   const state = readState(x.state);
-  if (type === 'room' && state && typeof others === 'number' && typeof host === 'boolean')
-    return { type, state, others, host };
-  return;
+  if (type !== 'room' || !state || typeof host !== 'boolean') return;
+  if (typeof others !== 'number' || typeof busy !== 'number') return;
+  return { type, state, others, busy, host };
 }

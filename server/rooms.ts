@@ -10,6 +10,8 @@ interface Room {
   key: string;
   host: Member | undefined;
   others: Set<Member>;
+  /* Those of the others who look busy while the boss is here */
+  busy: Set<Member>;
   state: RoomState;
   /* When the time in the state was right */
   setAt: number;
@@ -39,6 +41,10 @@ export class Rooms {
       this.#close(member);
       return;
     }
+    if (message.type === 'busy') {
+      this.#lookBusy(member);
+      return;
+    }
     /* A connection belongs to one room for good */
     const before = this.#codes.get(member);
     if (before !== undefined && before !== message.code) return;
@@ -52,6 +58,7 @@ export class Rooms {
     this.#codes.delete(member);
     if (!room) return;
     room.others.delete(member);
+    room.busy.delete(member);
     if (room.host === member) {
       room.host = undefined;
       room.hostSeenAt = this.#now();
@@ -77,9 +84,19 @@ export class Rooms {
       return;
     }
     const now = this.#now();
-    room ??= { key, host: member, others: new Set(), state, setAt: now, hostSeenAt: now };
+    room ??= {
+      key,
+      host: member,
+      others: new Set(),
+      busy: new Set(),
+      state,
+      setAt: now,
+      hostSeenAt: now,
+    };
     /* After a reload the old connection may still look alive */
     if (room.host && room.host !== member) this.#codes.delete(room.host);
+    /* The next visit of the boss begins from scratch */
+    if (state.event !== 'boss') room.busy.clear();
     Object.assign(room, { host: member, state, setAt: now });
     this.#rooms.set(code, room);
     this.#codes.set(member, code);
@@ -94,6 +111,13 @@ export class Rooms {
     }
     room.others.add(member);
     this.#codes.set(member, code);
+    this.#tell(room);
+  }
+
+  #lookBusy(member: Member) {
+    const room = this.#roomOf(member);
+    if (!room?.others.has(member) || room.state.event !== 'boss') return;
+    room.busy.add(member);
     this.#tell(room);
   }
 
@@ -119,6 +143,7 @@ export class Rooms {
       type: 'room',
       state: { ...room.state, left: left === null ? null : Math.max(0, left - passed) },
       others: room.others.size,
+      busy: room.busy.size,
       host: !!room.host,
     };
     for (const member of [room.host, ...room.others]) member?.send(message);

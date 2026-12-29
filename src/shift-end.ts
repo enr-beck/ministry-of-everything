@@ -40,6 +40,7 @@ const MISTAKES: {
   ashes: () => texts.end.mistakes.ashes,
   tube: () => texts.end.mistakes.tube,
   boss: () => texts.end.mistakes.boss,
+  late: ({ desks }) => texts.end.mistakes.late(desks),
 };
 
 /* The same mistake several times is one line with a number */
