@@ -1,4 +1,5 @@
 /* Language: the texts currently in use. */
+import { legalPage } from './address.ts';
 import { type LanguageId, LANGUAGES, type Texts } from './lang/index.ts';
 
 const KEY = 'ministry-of-everything-language';
@@ -45,6 +46,12 @@ export function useLanguage(k: LanguageId) {
     el.textContent = el.dataset
       .t!.split('.')
       .reduce<unknown>((o, key) => (o as Record<string, unknown>)[key], texts) as string;
+  /* They open in a tab of their own, so that the installed app does not turn into the website */
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-legal]')) {
+    const page = link.dataset.legal as keyof Texts['legal'];
+    link.textContent = texts.legal[page];
+    link.href = legalPage(page, k);
+  }
 }
 
 /* Lists all languages in a <select> and switches when one is chosen */
