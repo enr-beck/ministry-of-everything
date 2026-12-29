@@ -189,7 +189,9 @@ test('while the boss is here the counter types and does not stamp', async ({ pag
   const boss = page.locator('#boss');
   await expect(page.locator('#fault')).toContainText(t.faults.boss.title);
   await expect(boss).toBeHidden();
-  await page.clock.runFor(16_000);
+  /* From here on time only passes with runFor. Otherwise the boss could leave between a look and a click. */
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.runFor(15_000);
   await expect(boss).toBeVisible();
   await expect(boss).toBeInViewport();
   await expectToFit(page);
