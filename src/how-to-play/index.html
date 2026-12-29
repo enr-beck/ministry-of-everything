@@ -9,13 +9,8 @@
       content="How to play Ministry of Everything, a cooperative party game for two to four people, with one complete example case. In English and German."
     />
     <meta name="theme-color" content="#2f3f38" />
-    <!-- Before anything is drawn, see src/colours.ts -->
-    <script>
-      try {
-        const colours = localStorage.getItem('ministry-of-everything-colours');
-        if (colours) document.documentElement.dataset.colours = colours;
-      } catch {}
-    </script>
+    <!-- Before anything is drawn: the colours, and settings from the old address -->
+    <script vite-ignore src="../settings.js"></script>
     <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
     <link rel="stylesheet" href="../fonts.css" />
     <link rel="stylesheet" href="../style.css" />
@@ -89,6 +84,10 @@
       <h2 data-t="howToPlay.tips.title"></h2>
       <ul class="steps" id="tips"></ul>
       <a class="to-game" href="../" data-t="howToPlay.toGame"></a>
+      <p class="legal">
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </p>
     </section>
     <script type="module" src="./how-to-play.ts"></script>
   </body>
