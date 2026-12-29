@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import { type Eyes, EYES, type FaultId, type Species, TUBE_TRIES } from '../../src/rules.ts';
-import { makeShift, solve } from '../../src/shift.ts';
+import { makeShift, solve, stainedName } from '../../src/shift.ts';
 import {
   clearTube,
   codeWith,
@@ -158,7 +158,14 @@ test('after the intern the eyes lead to the file, until the end of the shift', a
     const { name, eyes } = shift.cases[i]!;
     await expect(page.locator('#window .eye').first()).toHaveCount(1);
     await expect(page.locator('[data-field=name] .stain').first()).toBeVisible();
-    await expect(page.locator('[data-field=name]')).not.toContainText(name);
+    /* Exactly what all three names have in common, see tests/check.ts */
+    const left = stainedName(t.names.find((alike) => alike.includes(name))!);
+    await expect(page.locator('[data-field=name]')).toHaveText(
+      left.map(([start, end = '']) => start + end).join(' ') + t.faults.intern.reminder,
+    );
+    await expect(page.locator('[data-field=name] .stain')).toHaveCount(
+      left.filter(([, end]) => end !== undefined).length,
+    );
     await expect(drawer(eyes)).toContainText(name);
     await expectToFit(page);
     if (i > 1) break;
