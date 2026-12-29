@@ -14,7 +14,7 @@
   --focus: var(--blue);
   --mark: var(--wood);
 }
-/* Other colours to choose from, see src/colours.js */
+/* Other colours to choose from, see src/colours.ts */
 :root[data-colours='cream'] {
   --wall: #ede3cf;
   --dark: #43322a;

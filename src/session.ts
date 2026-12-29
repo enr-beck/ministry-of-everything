@@ -1,0 +1,123 @@
+/* What this device is doing right now. Survives a reload, for example after the phone was locked. */
+import type { Desk, Tab } from './desks.ts';
+import { chosenLanguage, useLanguage } from './i18n.ts';
+import type { QuestionId, Result, TimeId } from './rules.ts';
+import { makeShift, readCode } from './shift.ts';
+
+const KEY = 'ministry-of-everything';
+
+/* An element of the page by its id. Where it is neither an ordinary element nor always there, the type says so. */
+export const $ = <T extends Element | null = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+
+/* What has happened to the quirk of the current applicant */
+export interface QuirkState {
+  start: number;
+  asked: QuestionId[];
+  questionsLeft: number;
+  hasStool: boolean;
+  ashes: boolean;
+  unharmed: boolean;
+  dry: boolean;
+  eaten: boolean;
+  calm: boolean;
+  note: string;
+}
+export type Mistake =
+  | { kind: 'answer'; answer: Partial<Result> }
+  | { kind: 'grips' }
+  | { kind: 'ashes' }
+  | { kind: 'stool'; stool: string }
+  | { kind: 'water'; water: string }
+  | { kind: 'treat'; treat: string };
+export interface CaseRecord {
+  startedAt: number;
+  mistakes: Mistake[];
+  /* Only once the case is over */
+  seconds?: number;
+}
+export interface CounterState {
+  role: 'counter';
+  code: string;
+  time: TimeId;
+  minutes: number;
+  quirks: boolean;
+  case: number;
+  complaints: number;
+  startedAt: number;
+  endsAt: number;
+  firesOut: number[];
+  grips: number[];
+  fireNote: string;
+  lunchEndsAt: number;
+  quirk: QuirkState;
+  /* Has gaps if the shift began in a version without records */
+  records: (CaseRecord | null | undefined)[];
+  end: { how: 'done' | 'time' | 'complaints'; seconds: number } | null;
+}
+export interface ArchiveState {
+  role: 'archive';
+  code: string;
+  desk: Desk | null;
+  tab: Tab;
+  opened: number[];
+}
+export type State = CounterState | ArchiveState;
+
+/* state is null on the start screen, otherwise it has the role "counter" or "archive" */
+export let state: State | null = null;
+
+/* In the browser every tab has its own shift. The installed app has only one window, and phones like to
+   close it while the voice chat is open in another app, which would also delete sessionStorage. */
+const storage = () =>
+  matchMedia('(display-mode: standalone)').matches ? localStorage : sessionStorage;
+/* Nobody comes back to a shift after more than an hour */
+const KEEP = 60 * 60 * 1000;
+
+export function save() {
+  try {
+    if (state) storage().setItem(KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
+    else storage().removeItem(KEY);
+  } catch {}
+}
+
+/* Everything else in it was written by this version or one that computes the same shifts */
+function isCurrent(saved: unknown): saved is State {
+  if (!saved) return false;
+  const { code, savedAt } = saved as Record<string, unknown>;
+  if (typeof code !== 'string' || typeof savedAt !== 'number') return false;
+  return !!readCode(code) && Date.now() - savedAt < KEEP;
+}
+
+/* Forgets a shift from another version, because this one would compute different cases */
+export function savedState() {
+  try {
+    const saved: unknown = JSON.parse(storage().getItem(KEY) ?? 'null');
+    return isCurrent(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function show(id: 'start' | 'counter' | 'archive' | 'changelog') {
+  for (const section of ['start', 'counter', 'archive', 'changelog'])
+    $(section).hidden = section !== id;
+  scrollTo(0, 0);
+}
+
+/* The shift is played in the language of its code, whatever this device is set to */
+export function enter(newState: State) {
+  state = newState;
+  const shift = makeShift(state.code);
+  useLanguage(readCode(state.code)!.language);
+  save();
+  show(state.role);
+  return shift;
+}
+
+export function leave() {
+  state = null;
+  save();
+  useLanguage(chosenLanguage());
+  show('start');
+}

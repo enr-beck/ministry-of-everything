@@ -1,6 +1,6 @@
 # Ministry of Everything
 
-A cooperative party game for the browser, in plain JavaScript and built with Vite. `README.md` explains the game, all commands and what is in which file. Keep it up to date when any of that changes.
+A cooperative party game for the browser, in TypeScript without a framework and built with Vite. `README.md` explains the game, all commands and what is in which file. Keep it up to date when any of that changes.
 
 ## Branches
 
@@ -25,7 +25,7 @@ Never commit directly to `main`: every push there is published once the checks p
 - `src/` is the root for Vite. `src/index.html` is the game, `src/how-to-play/index.html` explains it. Their folders become the public addresses `/` and `/how-to-play/`, so do not move them within `src`.
 - `public/` is copied into the build unchanged, `dist/` is generated.
 - All paths in the build must stay relative, because the game is published in a subfolder.
-- All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.js` changes every shift. Then `SHIFT_VERSION` there has to be raised by one, `npm test` says when.
+- All devices compute the same shift from the code. Changing the order of random numbers in `src/shift.ts` changes every shift. Then `SHIFT_VERSION` there has to be raised by one, `npm test` says when.
 
 ## Version and changelog
 
@@ -39,10 +39,18 @@ The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under "What's new?".
 - Write briefly and for players, with the words of the game and without names of files or functions. Do not give away what players should find out themselves. In the English file, each entry ends with the link to the pull request, which the game leaves out.
 - The version is only in the changelogs. It has nothing to do with `SHIFT_VERSION` or the version on the start screen.
 
+## TypeScript
+
+- Imports end in `.ts`, because Node runs the tests directly from the source. Therefore only syntax that can be stripped: no `enum`, no `namespace`.
+- No `any` and no `@ts-ignore`. `as` and `!` only where the type is certain.
+- Whatever is read from storage is `unknown` until it has been checked.
+- `public/softcap-splash.js` stays JavaScript, it is a copy.
+
 ## Before every commit
 
 ```bash
 npm run format
+npm run typecheck
 npm test
 npm run test:browser
 ```

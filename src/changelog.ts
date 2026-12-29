@@ -1,0 +1,81 @@
+/* Reads CHANGELOG.md and CHANGELOG.de.md for "What's new?" and knows which versions are unread.
+   The view is in src/whats-new.ts. The version numbers here have nothing to do with SHIFT_VERSION. */
+
+export const HEADING = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - (\S.*)$/;
+/* The groups in both languages, in the order in which they have to appear */
+export type Kind = 'added' | 'changed' | 'fixed';
+export const KINDS: Record<string, Kind> = {
+  Added: 'added',
+  Changed: 'changed',
+  Fixed: 'fixed',
+  Neu: 'added',
+  Geändert: 'changed',
+  Behoben: 'fixed',
+};
+/* Links to pull requests at the end of an entry are left out in the game */
+const PULL_REQUESTS = /\s*\(\[#\d+\]\([^)]*\)(?:, \[#\d+\]\([^)]*\))*\)$/;
+
+export interface Version {
+  version: string;
+  time: string;
+  title: string;
+  groups: { kind: Kind; name: string; entries: string[] }[];
+}
+
+/* All versions in the order of the file, which is newest first */
+export function parseChangelog(markdown: string) {
+  const versions: Version[] = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    const [, version, date, time, title] = line.match(HEADING) ?? [];
+    const groups = versions.at(-1)?.groups;
+    if (version) versions.push({ version, time: `${date}T${time}Z`, title: title!, groups: [] });
+    else if (groups && line.startsWith('### ')) {
+      const name = line.slice(4).trim();
+      groups.push({ kind: KINDS[name]!, name, entries: [] });
+    } else if (groups?.length && line.startsWith('- '))
+      groups.at(-1)!.entries.push(line.slice(2).trim().replace(PULL_REQUESTS, ''));
+  }
+  return versions;
+}
+
+/* Bold text from Markdown becomes HTML, of code and links only the text stays. All else is escaped. */
+export const entryHtml = (entry: string) =>
+  entry
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`(.+?)`/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+/* Is version a newer than version b? */
+export function newer(a: string, b: string) {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number)) as [number[], number[]];
+  const i = x.findIndex((n, at) => n !== y[at]);
+  return i >= 0 && x[i]! > y[i]!;
+}
+
+const KEY = 'ministry-of-everything-seen-version';
+
+/* The newest version when "What's new?" was last open, or null */
+export function seenVersion() {
+  try {
+    const seen = localStorage.getItem(KEY);
+    return seen && /^\d+\.\d+\.\d+$/.test(seen) ? seen : null;
+  } catch {
+    return null;
+  }
+}
+
+export function markRead([latest]: Version[]) {
+  try {
+    localStorage.setItem(KEY, latest!.version);
+  } catch {}
+}
+
+/* On the very first visit everything is new, so nothing is worth pointing out */
+export function unread(versions: Version[]) {
+  const seen = seenVersion();
+  return seen ? versions.filter((v) => newer(v.version, seen)) : [];
+}
