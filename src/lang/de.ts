@@ -250,6 +250,7 @@ const de = {
     leave: 'Verlassen',
     sure: 'Wirklich?',
     noClock: 'Ohne Uhr',
+    sounds: 'Geräusche',
   },
   waiting: {
     title: 'Gib diesen Code weiter',

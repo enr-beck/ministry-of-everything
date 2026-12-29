@@ -5,7 +5,6 @@ Possible changes that are not in the game yet. Nothing here is decided. Whoever 
 ## Suggested order
 
 1. [Service certificate](#service-certificate)
-2. [Sounds](#sounds)
 
 Everything else has no order yet.
 
@@ -16,10 +15,6 @@ Every kind of applicant has stories of its own, but all of them make the same re
 ## Service certificate
 
 At the end of a shift there is a grade (*Dienstzeugnis*) with a silly title such as "Stamping assistant on probation" (*Stempelkraft auf Probe*), which can be shared as a picture.
-
-## Sounds
-
-The bang of a stamp, a gong for the queue numbers and a crackling fax machine. They can be turned off.
 
 ## Roles, for up to six players
 

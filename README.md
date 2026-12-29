@@ -57,6 +57,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Three levels of difficulty, from an internship to head of office
 - Six kinds of fault, others in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm", the tube post is blocked until two players pull a lever at the same time, the intern sorts all files by eye colour and spills coffee on the names, and while the boss walks by the counter has to keep typing
 - New rules, fees, files, paper colours and codes in every shift
+- Sounds at the counter: the bang of the stamp, a gong for every new queue number and a creaking, crackling fax machine. The loudspeaker at the top turns them off
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
 
 What has changed so far is in the [changelog](CHANGELOG.md), which the game also shows under "What's new?" on the start screen, with the number of versions you have not read yet. Possible changes that are not in the game yet are collected in the [backlog](planning/backlog.md).
@@ -102,6 +103,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/desks.ts` | Which desk has which tabs |
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
 | `src/art.ts` | All drawings |
+| `src/sounds.ts` | The sounds at the counter, all of them computed, and the button that turns them off |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |
 | `CHANGELOG.md`, `CHANGELOG.de.md` | What players notice in each version, in English and German. Both are built into the game |
