@@ -229,6 +229,7 @@ const en: Texts = {
     leave: 'Leave',
     sure: 'Really?',
     noClock: 'No clock',
+    sounds: 'Sounds',
   },
   waiting: {
     title: 'Pass on this code',

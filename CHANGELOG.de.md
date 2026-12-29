@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.26] - 2026-12-29 04:02 UTC - Am Schalter wird es laut
+
+### Neu
+
+- Am Schalter gibt es jetzt Geräusche: Der Stempel knallt, ein Gong ruft die nächste Wartenummer auf, und ein brennendes Faxgerät knarzt und knistert. Der Lautsprecher oben stellt sie ab, und das Spiel merkt sich das.
+
 ## [0.1.25] - 2026-12-29 00:29 UTC - Neue Mütze im Intro
 
 ### Geändert

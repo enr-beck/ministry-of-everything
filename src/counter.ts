@@ -23,6 +23,7 @@ import {
   solve,
   type TrollHead,
 } from './shift.ts';
+import { drawSoundButton, play } from './sounds.ts';
 import { storyFor } from './stories.ts';
 
 const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
@@ -82,6 +83,7 @@ export function openCounter(newState: CounterState) {
   drawOptions('paper', texts.papers, { style: (i) => `--f:${PAPER_COLOURS[i]}` });
   drawnStamps = '';
   torch = TORCH_START;
+  drawSoundButton($('sounds'), texts.bar.sounds);
   draw();
   clearInterval(timer);
   timer = setInterval(tick, 500);
@@ -514,10 +516,17 @@ function finish(how: 'done' | 'time' | 'complaints') {
   scrollTo(0, 0);
 }
 
+/* The gong for the next queue number, and the fax machine if it is on fire */
+function announce(delay = 0) {
+  play('gong', delay);
+  if (currentFault() === 'fire') play('fax', delay + 1);
+}
+
 $('next').onclick = () => {
   state.case = 0;
   state.startedAt = Date.now();
   state.endsAt = Date.now() + state.minutes * 60000;
+  announce();
   draw();
 };
 
@@ -531,6 +540,7 @@ $('fire').onclick = (e) => {
       state.firesOut.push(state.case);
       state.fireNote = '';
     } else {
+      play('fax');
       lose(15);
       record().mistakes.push({ kind: 'grips' });
       state.fireNote = state.minutes ? texts.fax.worseTimed : texts.fax.worse;
@@ -605,6 +615,7 @@ $('decision').onsubmit = (e) => {
     $('message').textContent = t.incomplete;
     return;
   }
+  play('stamp');
   const right = solve(shift, state.case);
   const wrong = parts.filter((k) => Number(chosen.get(k)) !== right[k]);
   if (wrong.length) {
@@ -624,6 +635,7 @@ $('decision').onsubmit = (e) => {
   stopRecord();
   state.case++;
   state.quirk = freshQuirk();
+  announce(0.4);
   draw();
   $('message').textContent = t.right(done);
   scrollTo(0, 0);
