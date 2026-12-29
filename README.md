@@ -28,7 +28,7 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
-**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, and a power cut leaves all of them with only a torch. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
+**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, a power cut leaves all of them with only a torch, and the boss turns up at all of them at once. Every other desk then has five seconds to press a button and look busy, or the team loses ten seconds for each one that was too late. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -75,7 +75,7 @@ The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by on
 
 ### Rooms
 
-Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and whether there is a power cut, and the server passes that on. All rules stay on the devices, and the server never learns anything about a case or its solution. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and whether there is a power cut or the boss is there, and the server passes that on. The only thing the other desks say is that they look busy for the boss. The server counts them, and the counter decides who was too late. All rules stay on the devices, and the server never learns anything about a case or its solution. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
 
 The option only appears where a room server answers. Another event for all desks is a new entry in `EVENTS` in `src/room-messages.ts`, sent by `src/counter.ts` and shown by `src/archive.ts`.
 

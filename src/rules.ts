@@ -118,6 +118,10 @@ export const BOSS_SECONDS = 10;
 export const BOSS_IDLE_SECONDS = 2;
 export const BOSS_FIRST_KEY_SECONDS = 4;
 export const BOSS_PATIENCE = 3;
+/* If the devices are connected, the boss comes to all desks at once. The others have this long to press
+   their button, and each desk that is too late costs the team time. */
+export const BOSS_EVERYONE_SECONDS = 5;
+export const BOSS_LATE_SECONDS = 10;
 /* The devices are not connected. Whoever pulls the lever of the tube post gets a number that depends on the
    time, so two numbers show how far apart the pulls were. If the clock of a device is wrong, that can never
    work, so the file comes loose by itself after some tries. */

@@ -40,7 +40,7 @@ const de = {
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
-    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr, und ein Stromausfall trifft jeden Platz. Braucht Internet.',
+    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr, und Stromausfall und Chef treffen jeden Platz. Braucht Internet.',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
@@ -212,7 +212,7 @@ const de = {
         'Das Formular steckt fest. Zählt laut herunter und zieht an zwei Geräten gleichzeitig den Hebel. Zwei Sekunden Abstand sind in Ordnung. Ob es geklappt hat, verrät der Druck am anderen Hebel.',
       intern:
         'Er sortiert alle Akten nach Augenfarbe und kleckert Kaffee auf die Namen. Ab dann muss der Schalter bis zum Ende der Schicht genau hinsehen, wer welche Augen hat.',
-      boss: 'Er kommt irgendwann im Lauf des Falls und bleibt zehn Sekunden. So lange müssen alle beschäftigt wirken: Der Schalter tippt ohne Pause und stempelt auf keinen Fall, die anderen diktieren.',
+      boss: 'Er kommt irgendwann im Lauf des Falls und bleibt zehn Sekunden. So lange müssen alle beschäftigt wirken: Der Schalter tippt ohne Pause und stempelt auf keinen Fall, die anderen diktieren. Sind die Geräte verbunden, steht er an jedem Platz, und auch die anderen müssen schnell einen Knopf drücken.',
       motto:
         'Ein Motto wie Vollmond oder Betriebsprüfung bringt eine Sonderregel für alle Fälle der Schicht. Der Schalter sieht, welches heute gilt, das Archiv weiß, was es bedeutet. Im Praktikum gibt es keins.',
       circulars:
@@ -263,6 +263,13 @@ const de = {
     taken:
       'Diesen Code benutzt gerade jemand anders. Verlass die Schicht und öffne den Schalter noch einmal.',
     powerCut: 'Stromausfall! Deine Taschenlampe folgt dem Finger oder der Maus.',
+    /* What the other desks see while the boss is at every desk */
+    boss: {
+      idle: 'Schnell, sieh beschäftigt aus!',
+      button: 'Beschäftigt aussehen',
+      busy: 'Er nickt zufrieden. Diktier dem Schalter etwas Amtliches.',
+      caught: 'Erwischt! Du hast nur dagesessen.',
+    },
   },
   waiting: {
     title: 'Gib diesen Code weiter',
@@ -373,6 +380,13 @@ const de = {
       lost: ' 10 Sekunden verloren.',
       doneTitle: 'Der Chef ist weg',
       doneText: 'Er war beeindruckt. Ihr dürft wieder arbeiten.',
+      doneLate: 'Von dir war er beeindruckt, von den anderen nicht. Ihr dürft wieder arbeiten.',
+      /* With connected devices: how many of the other desks were too late */
+      late: (n: number) =>
+        n === 1
+          ? 'An einem anderen Platz hat er jemanden beim Nichtstun erwischt.'
+          : `An ${n} anderen Plätzen hat er jemanden beim Nichtstun erwischt.`,
+      lateLost: (s: number) => ` ${s} Sekunden verloren.`,
     },
   },
   quirks: {
@@ -512,6 +526,8 @@ const de = {
       ashes: 'Zu Asche zerfallen',
       tube: 'Hebel der Rohrpost nicht gleichzeitig gezogen',
       boss: 'Vom Chef erwischt',
+      late: (n: number) =>
+        n === 1 ? 'Ein Platz vom Chef erwischt' : `${n} Plätze vom Chef erwischt`,
     },
     noMistakes: 'Keine Fehler.',
     swap: 'Tauscht für die nächste Schicht die Rollen. Vorschriften, Gebühren und Akten sind dann neu.',
@@ -591,6 +607,7 @@ const de = {
       ashes: 'Ein Antragsteller musste zusammengekehrt werden.',
       treat: 'Ein Formular wurde gefressen. Es soll geschmeckt haben.',
       boss: 'Der Chef hat das Team beim Nichtstun erwischt.',
+      late: 'Der Schalter hat getippt, der Rest des Amtes hat zugesehen.',
       tube: 'Beim Herunterzählen kam jeder auf eine andere Zahl.',
       grips: 'Das Faxgerät spricht nicht mehr mit dem Team.',
       water: 'Über die Wasserqualität liegt eine Beschwerde vor.',
@@ -730,7 +747,7 @@ const de = {
       pressure: (n: number) => `Druck: <b>${n}</b>`,
       boss: 'Wenn der Chef durchgeht',
       bossText:
-        'Dann muss der Schalter zehn Sekunden lang tippen und darf nicht stempeln. Wirk auch du beschäftigt und diktier ihm mit ernster Stimme irgendetwas Amtliches.',
+        'Dann muss der Schalter zehn Sekunden lang tippen und darf nicht stempeln. Wirk auch du beschäftigt und diktier ihm mit ernster Stimme irgendetwas Amtliches. Sind eure Geräte verbunden, steht er auch bei dir. Dann drück sofort den Knopf, sonst verliert ihr Zeit.',
       powerCut: 'Bei Stromausfall',
       powerCutText:
         'Der Schalter sieht nur, was gerade im Licht der Taschenlampe liegt. Frag einzeln nach Gesicht, Hut und Mitbringsel, und wenn nötig nach dem Kalender.',

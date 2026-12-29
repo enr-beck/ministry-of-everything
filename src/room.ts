@@ -19,6 +19,9 @@ export interface RoomView {
   leftAt: number;
   event: RoomEvent | null;
   others: number;
+  busy: number;
+  /* Whether this device is one of the busy ones */
+  looksBusy: boolean;
   /* Whether the counter is connected */
   host: boolean;
 }
@@ -72,6 +75,7 @@ class Room {
   #retry: ReturnType<typeof setTimeout> | undefined;
   #watch: ReturnType<typeof setInterval>;
   #shared: Shared | undefined;
+  #looksBusy = false;
 
   constructor(options: Options) {
     this.#options = options;
@@ -82,6 +86,8 @@ class Room {
       leftAt: 0,
       event: null,
       others: 0,
+      busy: 0,
+      looksBusy: false,
       host: false,
     };
     this.#watch = setInterval(this.#check, 5000);
@@ -94,6 +100,13 @@ class Room {
     if (JSON.stringify(shared) === JSON.stringify(this.#shared)) return;
     this.#shared = shared;
     if (this.#socket?.readyState === WebSocket.OPEN) this.#introduce();
+  }
+
+  /* Remembered until the boss is gone, because a new connection has to say it again */
+  lookBusy() {
+    this.#looksBusy = true;
+    if (this.#socket?.readyState === WebSocket.OPEN) this.#send({ type: 'busy' });
+    this.#change({ ...this.#view, looksBusy: true });
   }
 
   /* The counter takes the room with it */
@@ -128,6 +141,7 @@ class Room {
     const { code, key } = this.#options;
     if (!key) {
       this.#send({ type: 'join', code });
+      if (this.#looksBusy) this.#send({ type: 'busy' });
       return;
     }
     if (!this.#shared) return;
@@ -153,8 +167,19 @@ class Room {
     if (message.type === 'room') {
       this.#failures = 0;
       const { phase, left, event } = message.state;
-      const { others, host } = message;
-      this.#change({ status: 'open', phase, left, leftAt: this.#heardAt, event, others, host });
+      const { others, busy, host } = message;
+      if (event !== 'boss') this.#looksBusy = false;
+      this.#change({
+        status: 'open',
+        phase,
+        left,
+        leftAt: this.#heardAt,
+        event,
+        others,
+        busy,
+        looksBusy: this.#looksBusy,
+        host,
+      });
     } else if (message.type === 'none') {
       /* The counter may only be reconnecting */
       this.#fail();
@@ -207,3 +232,5 @@ export function leaveRoom() {
 }
 /* Tells everyone what is going on at the counter. Without a room, nothing happens. */
 export const share = (shared: Shared) => room?.share(shared);
+/* Tells the counter that this desk looks busy for the boss */
+export const lookBusy = () => room?.lookBusy();

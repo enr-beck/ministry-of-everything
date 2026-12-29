@@ -1,10 +1,10 @@
 /* Everything the counter does not know, sorted into tabs. With more than two players, several desks
    share the tabs (src/desks.ts). */
-import { SIGNS, signArt } from './art.ts';
+import { bossArt, SIGNS, signArt } from './art.ts';
 import { type Desk, type DeskLists, desksFor, type Tab } from './desks.ts';
 import { bold, list, minutes, table } from './html.ts';
 import { texts } from './i18n.ts';
-import { enterRoom, type RoomView, timeLeft } from './room.ts';
+import { enterRoom, lookBusy, type RoomView, timeLeft } from './room.ts';
 import * as R from './rules.ts';
 import { $, type ArchiveState, enter, save, state as current } from './session.ts';
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
@@ -14,6 +14,10 @@ let state: ArchiveState;
 let shift: Shift;
 /* null as long as there is no room */
 let room: RoomView | null = null;
+/* What the boss sees at this desk. Whoever was caught reads about it for a moment. */
+let boss: 'idle' | 'busy' | 'caught' | null = null;
+let caughtUntil = 0;
+const CAUGHT_SECONDS = 5;
 let timer: ReturnType<typeof setInterval> | undefined;
 
 const players = () => readCode(state.code)!.players;
@@ -35,11 +39,14 @@ export function openArchive(newState: ArchiveState) {
   const names = Object.keys(desks()) as Desk[];
   if (names.length === 1) state.desk = names[0]!;
   room = null;
+  boss = null;
+  drawBoss();
   const onChange = (view: RoomView) => {
     room = view;
     state.room = view.status !== 'closed';
     save();
     drawRoom();
+    followBoss(view);
   };
   /* The counter may have opened one. If not, this gives up after a while */
   enterRoom({ code: state.code, known: !!state.room, onChange });
@@ -51,8 +58,12 @@ export function openArchive(newState: ArchiveState) {
 /* ---------- The room, if the counter has connected the devices ---------- */
 
 function tick() {
-  if (current !== state) clearInterval(timer);
-  else drawRoomClock();
+  if (current !== state) {
+    clearInterval(timer);
+    return;
+  }
+  drawRoomClock();
+  if (boss === 'caught' && Date.now() >= caughtUntil) showBoss(null);
 }
 
 function drawRoomClock() {
@@ -83,6 +94,37 @@ function drawRoom() {
     room.event === 'powerCut'
   );
 }
+
+/* The counter decides when the time is up, and then the event is over */
+function followBoss({ status, host, phase, event, looksBusy }: RoomView) {
+  if (status !== 'open' || !host || phase !== 'running') showBoss(null);
+  else if (event === 'boss') showBoss(looksBusy ? 'busy' : 'idle');
+  else if (boss === 'idle') {
+    caughtUntil = Date.now() + CAUGHT_SECONDS * 1000;
+    showBoss('caught');
+  } else if (boss === 'busy') showBoss(null);
+}
+
+function showBoss(now: typeof boss) {
+  if (now === boss) return;
+  boss = now;
+  drawBoss();
+}
+
+function drawBoss() {
+  const box = $('office-boss');
+  box.hidden = !boss;
+  if (!boss) return;
+  const t = texts.room.boss;
+  const { label, hereTitle, lost } = texts.faults.boss;
+  const text = t[boss] + (boss === 'caught' && room!.left !== null ? lost : '');
+  const button = boss === 'idle' ? `<button class="go" id="look-busy">${t.button}</button>` : '';
+  box.innerHTML = `<div>${bossArt(label)}<div><h2>${hereTitle}</h2><p role="status">${text}</p></div></div>${button}`;
+}
+
+$('office-boss').onclick = (e) => {
+  if ((e.target as Element).closest('#look-busy')) lookBusy();
+};
 
 /* The torch follows a mouse or finger, and the keyboard from one button to the next */
 function pointTorch(x: number, y: number) {

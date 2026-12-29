@@ -528,7 +528,7 @@ legend {
   z-index: 2;
 }
 /* Stays at the bottom of the screen, wherever the page is scrolled to */
-#boss {
+.boss {
   position: fixed;
   z-index: 2;
   inset: auto 0 0;
@@ -538,16 +538,19 @@ legend {
   border: 3px solid var(--ink);
   border-bottom: 0;
 }
-#boss > div {
+.boss > div {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-#boss svg {
+.boss svg {
   width: 130px;
   flex: none;
 }
-#boss button {
+.boss > div + button {
+  margin-top: 12px;
+}
+.boss button {
   width: 100%;
   min-height: 60px;
   /* Fast taps must not zoom the page */
