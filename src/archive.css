@@ -46,6 +46,7 @@
     border: 0;
     border-radius: 0;
   }
+  #crew-box,
   #desk-station {
     margin: 0;
     border-radius: 0;
@@ -86,6 +87,10 @@
   }
   #tabs svg {
     display: block;
+  }
+  /* A long word may take some room from the other tabs */
+  #tab-bar button:not(.rest) {
+    min-width: max-content;
   }
   #tab-bar button[aria-selected='true'],
   #more.current {

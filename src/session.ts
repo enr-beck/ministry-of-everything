@@ -81,6 +81,8 @@ export interface CounterState {
   records: (CaseRecord | null | undefined)[];
   /* The key to the room, if the devices are connected */
   room?: string | undefined;
+  /* The shift began by swapping roles in a room */
+  swapped?: boolean;
   end: { how: 'done' | 'time' | 'complaints'; seconds: number } | null;
 }
 export interface ArchiveState {
@@ -97,6 +99,10 @@ export interface ArchiveState {
   pressure?: number;
   /* This desk has been in the room of the counter */
   room?: boolean;
+  /* Tells this device apart from the others in the room */
+  device?: string;
+  /* Until the shift begins: this device got its desk by swapping roles in a room */
+  swapped?: boolean;
   /* The jammed locks this desk has opened so far, and until when a wrong key blocks the current one */
   unlocked?: Jam[];
   stuckUntil?: number;

@@ -4,10 +4,10 @@ import { newCounter, openCounter } from './counter.ts';
 import type { Players } from './desks.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
-import { hasRooms, newKey } from './room.ts';
+import { hasRooms, newKey, type NextSeat } from './room.ts';
 import { type Level, type LevelId, LEVELS, minutesFor, type TimeId, TIMES } from './rules.ts';
 import { $, leave, savedState, state } from './session.ts';
-import { compareVersion, newCode } from './shift.ts';
+import { compareVersion, newCode, readCode } from './shift.ts';
 import { waitingRoom } from './waiting-room.ts';
 import { drawUnread } from './whats-new.ts';
 
@@ -106,6 +106,25 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.leave')) {
 }
 /* The button at the end of a shift leads here too */
 addEventListener('left', drawStart);
+
+/* The counter of the room has started the next shift, and this device has another role in it */
+addEventListener('next', (e) => {
+  const { code, time, quirks, seat } = (e as CustomEvent<NextSeat>).detail;
+  if (!readCode(code)) return;
+  if (seat === 'counter')
+    openCounter({ ...newCounter(code, time, quirks, newKey()), swapped: true });
+  else
+    openArchive({
+      role: 'archive',
+      code,
+      desk: seat,
+      tab: 'steps',
+      opened: [],
+      /* The new counter may take a moment to open its room */
+      room: true,
+      swapped: !!seat,
+    });
+});
 
 useLanguage(chosenLanguage());
 drawStart();
