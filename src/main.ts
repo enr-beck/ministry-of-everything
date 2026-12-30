@@ -64,6 +64,9 @@ $('feature-list').onchange = () => rememberFeatures(checkedFeatures());
 function drawStart() {
   $<HTMLSelectElement>('language').value = language;
   fillColourMenu($<HTMLSelectElement>('colours'), texts.colours);
+  $('hours').innerHTML = texts.start.hours
+    .map(([day, open]) => `<div><dt>${day}</dt><dd>${open}</dd></div>`)
+    .join('');
   drawLevels();
   drawTimes();
   drawFeatures();

@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.48] - 2026-12-30 22:05 UTC - Bitte Formular ausfüllen
+
+### Geändert
+
+- Der Startbildschirm sieht mehr nach Amt aus: Unter dem Wartesaal hängt ein Brett mit Bekanntmachung und Öffnungszeiten, und zum Dienstantritt gibt es ein ordentliches Formular auf der Theke.
+
+### Behoben
+
+- Auf dem Startbildschirm stehen alle Kästchen zum Ankreuzen und ihre Texte jetzt auf einer Linie.
+
 ## [0.1.47] - 2026-12-30 17:17 UTC - Graf Zahnstein, bitte
 
 ### Neu
