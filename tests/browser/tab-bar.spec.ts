@@ -54,6 +54,19 @@ test.describe('on a phone', () => {
     await expectToFit(page);
     expect(await contrast(page, '[data-tab=steps]', '[data-tab=steps]')).toBeGreaterThan(4.5);
   });
+
+  /* Without faults, the cashier has five tabs, and one of them has a long name */
+  for (const width of [360, 320])
+    for (const language of ['de', 'en'] as const)
+      test(`five tabs fit next to each other at a width of ${width} (${language})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 740 });
+        await openArchive(page, newCode(language, 3, 'internship'), 'cashier');
+        await expect(more(page)).toBeHidden();
+        await expect(page.locator('[data-tab]:visible')).toHaveCount(5);
+        await expectToFit(page);
+      });
 });
 
 test.describe('on a wide screen', () => {
