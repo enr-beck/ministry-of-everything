@@ -2,6 +2,13 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.36] - 2026-12-30 12:23 UTC - More room in the archive
+
+### Changed
+
+- On a phone, the tabs of the archive and all other desks are now a bar with icons at the bottom. Rules, files, fees and paper are always in reach, everything else is behind “More”. ([#39](https://github.com/enr-beck/ministry-of-everything/pull/39))
+- The rules start right with the requests. How to read them can be opened above. ([#39](https://github.com/enr-beck/ministry-of-everything/pull/39))
+
 ## [0.1.35] - 2026-12-30 12:18 UTC - A real desk
 
 ### Changed

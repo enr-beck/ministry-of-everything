@@ -259,11 +259,11 @@ svg {
 .bar > div {
   max-width: 1080px;
   margin: auto;
-  padding: 8px 16px;
+  padding: 2px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 18px;
+  gap: 0 14px;
 }
 .bar b {
   font-variant-numeric: tabular-nums;

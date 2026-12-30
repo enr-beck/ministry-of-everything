@@ -1,4 +1,5 @@
 /* All drawings, as SVG text. */
+import type { Tab } from './desks.ts';
 import type {
   Eyes,
   FaxSymbol,
@@ -287,6 +288,24 @@ export const portrait = (species: Species, hat: Hat) => figure(species, hat);
 
 /* The wooden handle of a stamp. What is written on the stamp is not part of the drawing. */
 export const stampHandle = `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M16 24H32L36 52H12Z" fill="#a5642d" stroke="${D}" stroke-width="2"/><path d="M25 24H32L36 52H28Z" fill="#7d4619"/><circle cx="24" cy="16" r="14" fill="#c98645" stroke="${D}" stroke-width="2"/><path d="M26 3a14 14 0 0 1 0 26Q36 16 26 3Z" fill="#a5642d"/></svg>`;
+
+const TAB_ICONS: Record<Tab | 'review' | 'more', string> = {
+  review:
+    'M12 3.500l2.500 5.300 5.800.7-4.300 4 1.200 5.800-5.200-2.900-5.200 2.900 1.200-5.800-4.300-4 5.800-.7z',
+  steps: 'M4 6l2 2 3-4M4 15l2 2 3-4M12 7h8M12 16h8',
+  motto: 'M5 21V4h14l-4 4.500 4 4.500H5',
+  rules:
+    'M15.500 6.500a3.500 3 0 0 0-7 0c0 3.500 7 4 7 7.500M8.500 17.500a3.500 3 0 0 0 7 0c0-3.500-7-4-7-7.500',
+  files: 'M3 19V5h6l2 3h10v11z',
+  fees: 'M12 4a8 8 0 1 0 .01 0M8.500 9h7M12 9v7',
+  papers: 'M8 3h8l4 4v10H8zM4 7v14h12',
+  fax: 'M13 3L6 13h5l-1 8 8-11h-6z',
+  circulars: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  quirks: 'M6 20V10a6 6 0 0 1 12 0v10l-3-2-3 2-3-2zM10 10v1M14 10v1',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+};
+export const tabIcon = (tab: keyof typeof TAB_ICONS) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TAB_ICONS[tab]}" ${tab === 'more' ? 'stroke-width="4"' : ''}/></svg>`;
 
 /* A loudspeaker, with waves or crossed out */
 export const soundIcon = (on: boolean) =>
