@@ -1,13 +1,16 @@
 /* The connection of this device to the room of its shift, if the counter has opened one. The game never waits
    for it: without a server or a network, the devices play without a room as before. */
+import type { Desk, Seats } from './desks.ts';
 import {
   type ClientMessage,
   type FormOnItsWay,
   HEARTBEAT_SECONDS,
+  type NextShift,
   readServerMessage,
   ROOM_PATH,
   type RoomEvent,
   type RoomState,
+  type ServerMessage,
 } from './room-messages.ts';
 import type { ShiftReview } from './shift-review.ts';
 
@@ -30,7 +33,12 @@ export interface RoomView {
   looksBusy: boolean;
   /* Whether the counter is connected */
   host: boolean;
+  /* The desks that are taken, including the one of this device */
+  desks: Desk[];
 }
+/* Sent as the event "next" as soon as the counter has started the next shift, see src/main.ts */
+export type NextSeat = Extract<ServerMessage, { type: 'next' }>;
+
 /* Only a running shift uses up its time */
 export const timeLeft = ({ phase, left, leftAt }: RoomView) =>
   left === null ? null : Math.max(0, left - (phase === 'running' ? Date.now() - leftAt : 0));
@@ -73,6 +81,10 @@ interface Options {
   /* This device was in the room before, for example before a reload */
   known?: boolean;
   onChange: (view: RoomView) => void;
+  /* Not for the counter: which device this is, its desk, and what happens if somebody else has that desk */
+  device?: string;
+  desk?: Desk | undefined;
+  onOccupied?: () => void;
 }
 
 class Room {
@@ -98,6 +110,7 @@ class Room {
       busy: 0,
       looksBusy: false,
       host: false,
+      desks: [],
     };
     this.#watch = setInterval(this.#check, 5000);
     addEventListener('online', this.#check);
@@ -109,6 +122,16 @@ class Room {
     if (JSON.stringify(shared) === JSON.stringify(this.#shared)) return;
     this.#shared = shared;
     if (this.#socket?.readyState === WebSocket.OPEN) this.#introduce();
+  }
+
+  /* This device has chosen a desk */
+  takeDesk(desk: Desk) {
+    this.#options.desk = desk;
+    if (this.#socket?.readyState === WebSocket.OPEN) this.#introduce();
+  }
+
+  startNext(shift: NextShift, seats: Seats) {
+    if (this.#socket?.readyState === WebSocket.OPEN) this.#send({ type: 'next', ...shift, seats });
   }
 
   /* Remembered until the boss is gone, because a new connection has to say it again */
@@ -152,9 +175,9 @@ class Room {
   }
 
   #introduce() {
-    const { code, key } = this.#options;
+    const { code, key, device, desk } = this.#options;
     if (!key) {
-      this.#send({ type: 'join', code });
+      this.#send({ type: 'join', code, device, desk });
       if (this.#looksBusy) this.#send({ type: 'busy' });
       return;
     }
@@ -180,7 +203,7 @@ class Room {
     this.#heardAt = Date.now();
     if (message.type === 'room') {
       this.#failures = 0;
-      const { state, others, busy, host, seal } = message;
+      const { state, others, busy, host, desks, seal } = message;
       if (state.event !== 'boss') this.#looksBusy = false;
       this.#change({
         status: 'open',
@@ -191,7 +214,15 @@ class Room {
         looksBusy: this.#looksBusy,
         host,
         seal,
+        desks,
       });
+    } else if (message.type === 'occupied') {
+      if (message.desk !== this.#options.desk) return;
+      this.#options.desk = undefined;
+      this.#options.onOccupied?.();
+    } else if (message.type === 'next') {
+      this.#stop();
+      dispatchEvent(new CustomEvent<NextSeat>('next', { detail: message }));
     } else if (message.type === 'none') {
       /* The counter may only be reconnecting */
       this.#fail();
@@ -244,6 +275,10 @@ export function leaveRoom() {
 }
 /* Tells everyone what is going on at the counter. Without a room, nothing happens. */
 export const share = (shared: Shared) => room?.share(shared);
+/* Asks for this desk. Whoever comes first gets it. */
+export const takeDesk = (desk: Desk) => room?.takeDesk(desk);
+/* Sends everyone in the room to the next shift, this device as well */
+export const startNext = (shift: NextShift, seats: Seats) => room?.startNext(shift, seats);
 /* Tells the counter that this desk looks busy for the boss */
 export const lookBusy = () => room?.lookBusy();
 /* Sends a form back to the counter with this seal */

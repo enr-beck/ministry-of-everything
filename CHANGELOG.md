@@ -2,13 +2,30 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.43] - 2026-12-30 15:50 UTC - Real tube post
+## [0.1.44] - 2026-12-30 16:13 UTC - Real tube post
 
 <!-- highlight -->
 
 ### Added
 
 - If you connect your devices, some forms now need a seal from another desk. The counter sends the form off by tube post and describes the right seal, and the other desk stamps it and sends it back. The snail looks a lot like the other snail. ([#50](https://github.com/enr-beck/ministry-of-everything/pull/50))
+
+## [0.1.43] - 2026-12-30 15:51 UTC - Everybody swap
+
+<!-- highlight -->
+
+### Added
+
+- With connected devices, the next shift starts for everyone at the press of a button, and with the roles swapped: somebody else is at the counter, and nobody has to enter a new code. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
+- With connected devices, a waiting room shows who is already there before the shift begins. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
+
+### Changed
+
+- With connected devices, each desk is given out only once. Whoever comes later sees which ones are still free. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
+
+### Fixed
+
+- With five tabs on a narrow phone, the word “Rundschreiben” (circulars) is no longer cut off in German. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
 
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 

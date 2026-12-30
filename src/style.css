@@ -627,6 +627,44 @@ legend {
 #connected:empty {
   display: none;
 }
+/* Who is in the room before the shift begins */
+.crew ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crew li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding: 8px 12px;
+  border: 2px dashed var(--tab);
+  border-radius: 6px;
+}
+.crew li.there {
+  border: 2px solid var(--blue);
+}
+.crew p {
+  margin: 10px 0 0;
+}
+#crew-box {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+#crew-box > * {
+  margin: 0;
+}
+.swapped {
+  font-weight: 700;
+}
+#swap p {
+  margin: 8px 0 16px;
+}
 /* A power cut in the room: only the bar and a circle around the finger can be seen */
 #darkness {
   position: fixed;

@@ -37,7 +37,7 @@ const en: Texts = {
     times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
-    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and faults hit the other desks as well. Needs the internet.',
+    room: 'Connect the devices (trial): everyone sees who is there, the clock and, at the end, the review. Faults hit the other desks as well, and the next shift starts for everyone with the roles swapped. Needs the internet.',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:
@@ -268,6 +268,20 @@ const en: Texts = {
     taken:
       'Somebody else is using this code right now. Leave the shift and open the counter again.',
     powerCut: 'Power cut! Your torch follows your finger or the mouse.',
+    crew: {
+      title: 'Waiting room',
+      you: 'you',
+      there: 'is here',
+      free: 'still free',
+      standing: (n) =>
+        n === 1
+          ? 'Somebody is still looking for a desk.'
+          : `${n} people are still looking for a desk.`,
+      text: 'It starts as soon as the counter calls in the first applicant.',
+      counterSwapped:
+        'Roles swapped: you are at the counter now. The others follow by themselves, they do not need the code.',
+      deskSwapped: (who) => `Roles swapped: your desk is now ${who.the}`,
+    },
     boss: {
       idle: 'Quick, look busy!',
       button: 'Look busy',
@@ -532,6 +546,11 @@ const en: Texts = {
     },
     noMistakes: 'No mistakes.',
     swap: 'Swap roles for the next shift. The rules, fees and files will be new.',
+    swapRoles: 'Next shift with swapped roles',
+    swapText: (counter, own) =>
+      `Starts for everyone at once. ${counter.The} moves to the counter, and your desk will be ${own.the}.`,
+    swapSoon:
+      'The counter can start the next shift with swapped roles for everyone. It then goes on here by itself.',
     again: 'Counter again',
     home: 'Choose a role',
   },
@@ -690,7 +709,10 @@ const en: Texts = {
     choose: {
       title: 'Which desk is yours?',
       text: (n) =>
-        `There are ${n === 3 ? 'three' : 'four'} of you. Agree on who sits where, there is only one of each desk.`,
+        `There are ${{ 2: 'two', 3: 'three', 4: 'four' }[n]} of you. Agree on who sits where, there is only one of each desk.`,
+      taken: 'Already taken',
+      occupied: 'Somebody was faster. Choose another desk.',
+      full: 'All desks are taken. As soon as one is free, you can have it.',
     },
     more: 'More',
     tabs: {

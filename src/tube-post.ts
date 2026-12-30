@@ -76,4 +76,6 @@ export function planPost(
 
 /* Whether somebody sits at every desk */
 export const everyoneIsHere = (room: RoomView | null, players: Players) =>
-  room?.status === 'open' && room.host && room.others >= desksFor(players).length;
+  room?.status === 'open' &&
+  room.host &&
+  desksFor(players).every(([desk]) => room.desks.includes(desk));

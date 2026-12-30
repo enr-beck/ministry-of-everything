@@ -42,7 +42,7 @@ const de = {
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
-    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr und nach der Schicht die Auswertung, und Störungen treffen auch die anderen Plätze. Braucht Internet.',
+    room: 'Geräte verbinden (Probebetrieb): Alle sehen, wer da ist, die Uhr und am Ende die Auswertung. Störungen treffen auch die anderen Plätze, und die nächste Schicht startet für alle mit getauschten Rollen. Braucht Internet.',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
@@ -278,6 +278,19 @@ const de = {
     taken:
       'Diesen Code benutzt gerade jemand anders. Verlass die Schicht und öffne den Schalter noch einmal.',
     powerCut: 'Stromausfall! Deine Taschenlampe folgt dem Finger oder der Maus.',
+    /* The waiting room, before the first case */
+    crew: {
+      title: 'Warteraum',
+      you: 'du',
+      there: 'ist da',
+      free: 'noch frei',
+      standing: (n: number) =>
+        n === 1 ? 'Jemand sucht noch einen Platz.' : `${n} Leute suchen noch einen Platz.`,
+      text: 'Es geht los, sobald der Schalter den Ersten hereinruft.',
+      counterSwapped:
+        'Rollen getauscht: Du sitzt jetzt am Schalter. Die anderen kommen von selbst nach, den Code brauchen sie nicht.',
+      deskSwapped: (who: DeskName) => `Rollen getauscht: Dein Platz ist jetzt ${who.the}`,
+    },
     /* What the other desks see while the boss is at every desk */
     boss: {
       idle: 'Schnell, sieh beschäftigt aus!',
@@ -550,6 +563,12 @@ const de = {
     },
     noMistakes: 'Keine Fehler.',
     swap: 'Tauscht für die nächste Schicht die Rollen. Vorschriften, Gebühren und Akten sind dann neu.',
+    /* With connected devices. The first one sits at the counter next, the second one is for this device. */
+    swapRoles: 'Nächste Schicht mit getauschten Rollen',
+    swapText: (counter: DeskName, own: DeskName) =>
+      `Startet für alle zugleich. ${counter.The} wechselt an den Schalter, dein Platz ist dann ${own.the}.`,
+    swapSoon:
+      'Der Schalter kann die nächste Schicht mit getauschten Rollen für alle starten. Dann geht es hier von selbst weiter.',
     again: 'Nochmal am Schalter',
     home: 'Zur Rollenwahl',
   },
@@ -716,8 +735,12 @@ const de = {
   archive: {
     choose: {
       title: 'Welcher Platz ist deiner?',
-      text: (n: number) =>
-        `Ihr spielt zu ${n === 3 ? 'dritt' : 'viert'}. Sprecht euch ab, jeden Platz gibt es nur einmal.`,
+      text: (n: Players) =>
+        `Ihr spielt zu ${{ 2: 'zweit', 3: 'dritt', 4: 'viert' }[n]}. Sprecht euch ab, jeden Platz gibt es nur einmal.`,
+      /* With connected devices */
+      taken: 'Schon vergeben',
+      occupied: 'Da war jemand schneller. Such dir einen anderen Platz aus.',
+      full: 'Alle Plätze sind vergeben. Sobald einer frei wird, kannst du ihn nehmen.',
     },
     /* On a phone, opens the tabs that do not fit into the bar */
     more: 'Mehr',

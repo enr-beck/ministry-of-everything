@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { KEEP_WITHOUT_HOST, MAX_OTHERS, MAX_ROOMS, Rooms } from '../server/rooms.ts';
+import { PLAYERS, type Desk, desksFor, type Seat, swapSeats } from '../src/desks.ts';
 import {
   readClientMessage,
   readServerMessage,
@@ -62,7 +63,7 @@ const dark: RoomState = { ...running, event: 'powerCut' };
   ])
     assert.equal(read(bad), undefined, JSON.stringify(bad));
   assert.equal(readServerMessage('{"type":"room"}'), undefined);
-  const room = { type: 'room', state: running, others: 1, busy: 0, host: true, seal: 3 };
+  const room = { type: 'room', state: running, others: 1, busy: 0, host: true, desks: [], seal: 3 };
   assert.deepEqual(readServerMessage(JSON.stringify(room)), room);
   assert.equal(readServerMessage(JSON.stringify({ ...room, seal: 8 })), undefined);
 }
@@ -199,6 +200,7 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
     others: 1,
     busy: 0,
     host: true,
+    desks: [],
   };
   assert.deepEqual(archive.last, after10);
   assert.deepEqual(counter.last, after10);
@@ -209,34 +211,83 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   host(waitingRoom, stranger, waiting);
   now += 5000;
   waitingRoom.heartbeat();
-  assert.deepEqual(stranger.last, { type: 'room', state: waiting, others: 0, busy: 0, host: true });
+  assert.deepEqual(stranger.last, {
+    type: 'room',
+    state: waiting,
+    others: 0,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
 
   /* The power cut reaches the others, and nobody but the counter can cause or end one */
   host(rooms, counter, dark);
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
+  assert.deepEqual(archive.last, {
+    type: 'room',
+    state: dark,
+    others: 1,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
   host(rooms, stranger, running, 'b'.repeat(32));
   assert.deepEqual(stranger.last, { type: 'taken' });
   host(rooms, archive, running, 'b'.repeat(32));
   rooms.receive(archive, { type: 'close' });
   rooms.heartbeat();
-  assert.deepEqual(counter.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
+  assert.deepEqual(counter.last, {
+    type: 'room',
+    state: dark,
+    others: 1,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
 
   /* The counter is gone for a moment and comes back over a new connection, before or after the old one ends */
   rooms.left(counter);
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: false });
+  assert.deepEqual(archive.last, {
+    type: 'room',
+    state: dark,
+    others: 1,
+    busy: 0,
+    host: false,
+    desks: [],
+  });
   const [again, oncemore] = [new Device(), new Device()];
   host(rooms, again, dark);
   host(rooms, oncemore, dark);
   rooms.left(again);
   rooms.heartbeat();
-  assert.deepEqual(archive.last, { type: 'room', state: dark, others: 1, busy: 0, host: true });
+  assert.deepEqual(archive.last, {
+    type: 'room',
+    state: dark,
+    others: 1,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
 
   /* After the shift everyone gets the review, also whoever comes later */
   const late = new Device();
   host(rooms, oncemore, over);
-  assert.deepEqual(archive.last, { type: 'room', state: over, others: 1, busy: 0, host: true });
+  assert.deepEqual(archive.last, {
+    type: 'room',
+    state: over,
+    others: 1,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
   join(rooms, late);
-  assert.deepEqual(late.last, { type: 'room', state: over, others: 2, busy: 0, host: true });
+  assert.deepEqual(late.last, {
+    type: 'room',
+    state: over,
+    others: 2,
+    busy: 0,
+    host: true,
+    desks: [],
+  });
 
   /* Leaving the shift closes the room for all */
   rooms.receive(oncemore, { type: 'close' });
@@ -328,6 +379,119 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   const last = new Device();
   host(rooms, last, running, KEY, 'BBBBBB');
   assert.deepEqual(last.last, { type: 'taken' });
+}
+
+/* ---------- Desks and swapping roles ---------- */
+{
+  const read = (x: unknown) => readClientMessage(JSON.stringify(x));
+  const joining = { type: 'join', code: CODE, device: KEY, desk: 'archive' };
+  assert.deepEqual(read({ ...joining, more: 1 }), joining);
+  assert.equal(read({ ...joining, desk: 'counter' }), undefined);
+  assert.equal(read({ ...joining, device: 'me' }), undefined);
+  const next = {
+    type: 'next',
+    code: 'BCDEFG',
+    time: 'tight',
+    quirks: false,
+    seats: { counter: 'archive', archive: 'counter' },
+  };
+  assert.deepEqual(read({ ...next, more: 1 }), next);
+  for (const bad of [
+    { code: 'x' },
+    { time: 'toString' },
+    { quirks: 1 },
+    { seats: null },
+    { seats: { archive: 'boss' } },
+    { seats: { boss: 'archive' } },
+    { seats: { archive: 'counter', cashier: 'counter' } },
+  ])
+    assert.equal(read({ ...next, ...bad }), undefined, JSON.stringify(bad));
+  const seat = { type: 'next', code: 'BCDEFG', time: 'tight', quirks: false, seat: null };
+  assert.deepEqual(readServerMessage(JSON.stringify(seat)), seat);
+  assert.equal(readServerMessage(JSON.stringify({ ...seat, seat: 'boss' })), undefined);
+}
+for (const players of PLAYERS) {
+  const desks = desksFor(players).map(([desk]) => desk);
+  assert.equal(swapSeats(players, []), undefined);
+  /* After as many shifts as there are players, everyone has had every seat once */
+  const been: Seat[] = ['counter'];
+  for (let i = 1; i < players; i++) been.push(swapSeats(players, desks)![been.at(-1)!]!);
+  assert.deepEqual(new Set(been), new Set(['counter', ...desks]));
+  /* Whoever is there gets a seat of their own, and one of them the counter */
+  for (const missing of desks) {
+    const there = desks.filter((desk) => desk !== missing);
+    const seats = swapSeats(players, there);
+    if (!there.length) continue;
+    assert.equal(new Set(Object.values(seats!)).size, players);
+    assert.ok(there.some((desk) => seats![desk] === 'counter'));
+  }
+}
+{
+  const rooms = new Rooms(() => now);
+  const sit = (device: Device, id: string, desk?: Desk) =>
+    rooms.receive(device, { type: 'join', code: CODE, device: id.repeat(32), desk });
+  const taken = () => (counter.last?.type === 'room' ? counter.last.desks : undefined);
+  const [counter, a, b] = [new Device(), new Device(), new Device()];
+  host(rooms, counter);
+
+  /* Each desk is given out only once, and is free again when its device is gone */
+  sit(a, 'a', 'archive');
+  sit(b, 'b');
+  sit(b, 'b', 'archive');
+  assert.deepEqual(b.heard.at(-2), { type: 'occupied', desk: 'archive' });
+  assert.deepEqual(taken(), ['archive']);
+  sit(b, 'b', 'cashier');
+  assert.deepEqual(taken(), ['archive', 'cashier']);
+  rooms.left(b);
+  assert.deepEqual(taken(), ['archive']);
+  sit(b, 'b', 'cashier');
+
+  /* The same device after a reload keeps its desk, although its old connection still looks alive */
+  const reloaded = new Device();
+  sit(reloaded, 'a', 'archive');
+  assert.deepEqual(new Set(taken()), new Set(['archive', 'cashier']));
+  assert.ok(!reloaded.heard.some((x) => x.type === 'occupied'));
+  rooms.left(a);
+  assert.equal(taken()?.length, 2);
+
+  /* Only the counter can start the next shift, and only after this one */
+  const start = (device: Device) =>
+    rooms.receive(device, {
+      type: 'next',
+      code: 'BCDEFG',
+      time: 'plenty',
+      quirks: true,
+      seats: swapSeats(3, ['archive', 'cashier'])!,
+    });
+  const isNext = (device: Device) => device.last?.type === 'next';
+  start(counter);
+  assert.ok(!isNext(counter));
+  host(rooms, counter, over);
+  start(b);
+  assert.ok(!isNext(b));
+
+  /* A phone that is locked right now is sent on later, and so is whoever has no desk */
+  rooms.left(b);
+  start(counter);
+  const next = { type: 'next', code: 'BCDEFG', time: 'plenty', quirks: true };
+  assert.deepEqual(counter.last, { ...next, seat: 'cashier' });
+  assert.deepEqual(reloaded.last, { ...next, seat: 'counter' });
+  sit(b, 'b', 'cashier');
+  assert.deepEqual(b.last, { ...next, seat: 'archive' });
+  const late = new Device();
+  sit(late, 'c');
+  assert.deepEqual(late.last, { ...next, seat: null });
+  const again = new Device();
+  host(rooms, again, over);
+  assert.deepEqual(again.last, { ...next, seat: 'cashier' });
+  now += KEEP_WITHOUT_HOST + 1;
+  rooms.heartbeat();
+  assert.equal(rooms.size, 0);
+
+  /* They meet in the new room over the same or a new connection */
+  rooms.receive(reloaded, { type: 'host', code: 'BCDEFG', key: KEY, state: running });
+  rooms.receive(counter, { type: 'join', code: 'BCDEFG', desk: 'cashier' });
+  assert.equal(counter.last?.type === 'room' && counter.last.host, true);
 }
 
 /* ---------- The real server ---------- */
