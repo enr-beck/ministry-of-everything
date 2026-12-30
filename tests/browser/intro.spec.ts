@@ -74,6 +74,8 @@ test('a key that skips it does not reach the game', async ({ page }) => {
 test('a click that skips it does not reach the game', async ({ page }) => {
   await openWithIntro(page);
   await untilSkippable(page);
+  /* On a phone the button is further down */
+  await page.locator('#whats-new').scrollIntoViewIfNeeded();
   const box = (await page.locator('#whats-new').boundingBox())!;
   const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await click();

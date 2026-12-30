@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./start.css" />
     <link rel="stylesheet" href="./counter.css" />
     <link rel="stylesheet" href="./archive.css" />
     <link rel="stylesheet" href="./furniture.css" />
@@ -42,29 +43,36 @@
           <h1 data-t="title"></h1>
           <div id="picture"></div>
         </div>
-        <div class="intro">
-          <div>
+        <div class="board">
+          <div class="paper notice">
+            <h2 data-t="start.notice"></h2>
             <p data-t="start.intro"></p>
             <p><a href="./how-to-play/" data-t="start.howToPlay"></a></p>
           </div>
-          <div>
-            <p>
-              <button type="button" id="whats-new">
-                <span data-t="changelog.title"></span> <b id="unread" hidden></b>
-              </button>
-            </p>
-            <div class="language">
-              <label for="language" data-t="start.language"></label>
-              <select id="language"></select>
-            </div>
-            <div class="language">
-              <label for="colours" data-t="start.colours"></label>
-              <select id="colours"></select>
+          <div class="paper hours">
+            <h2 data-t="start.hoursTitle"></h2>
+            <dl id="hours"></dl>
+          </div>
+          <div class="paper memo">
+            <h2 data-t="start.memo"></h2>
+            <button type="button" id="whats-new">
+              <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+            </button>
+            <div class="settings">
+              <div>
+                <label for="language" data-t="start.language"></label>
+                <select id="language"></select>
+              </div>
+              <div>
+                <label for="colours" data-t="start.colours"></label>
+                <select id="colours"></select>
+              </div>
             </div>
           </div>
         </div>
         <div class="roles">
           <form class="paper" id="counter-form">
+            <p class="form-name" data-t="start.counterForm"></p>
             <h2 data-t="start.counter"></h2>
             <p data-t="start.counterIntro"></p>
             <fieldset>
@@ -107,6 +115,7 @@
             <button class="go" data-t="start.openCounter"></button>
           </form>
           <form class="paper" id="archive-form">
+            <p class="form-name" data-t="start.officeForm"></p>
             <h2 data-t="start.office"></h2>
             <p data-t="start.officeIntro"></p>
             <label for="code" data-t="start.code"></label>
@@ -120,6 +129,14 @@
             />
             <p class="error" id="code-error" role="alert"></p>
             <button class="go" data-t="start.enterOffice"></button>
+            <!-- Fills the form up to the height of the other one -->
+            <div class="official" aria-hidden="true">
+              <p data-t="start.official"></p>
+              <div class="received">
+                <b data-t="start.received"></b>
+                <span data-t="start.receivedWhere"></span>
+              </div>
+            </div>
           </form>
         </div>
         <p id="version"></p>

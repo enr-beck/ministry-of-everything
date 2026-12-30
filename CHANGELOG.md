@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.48] - 2026-12-30 22:05 UTC - Please fill in the form
+
+### Changed
+
+- The start screen looks more like an office: a board with public notices and opening hours hangs below the waiting room, and you start work with a proper form on the counter. ([#57](https://github.com/enr-beck/ministry-of-everything/pull/57))
+
+### Fixed
+
+- On the start screen, all boxes to tick and their texts now line up. ([#57](https://github.com/enr-beck/ministry-of-everything/pull/57))
+
 ## [0.1.47] - 2026-12-30 17:17 UTC - Count Fangsworth, please
 
 ### Added
