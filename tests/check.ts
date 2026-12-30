@@ -57,6 +57,14 @@ import {
 } from '../src/tube-post.ts';
 import type { RoomView } from '../src/room.ts';
 import { storyFor } from '../src/stories.ts';
+import {
+  CHANGELOG,
+  LINE,
+  newEntries,
+  problem,
+  saysNotAffected,
+  TEXTS,
+} from '../scripts/website-texts-check.ts';
 
 const SHIFTS = 4000;
 const languages = Object.keys(LANGUAGES) as LanguageId[];
@@ -396,6 +404,68 @@ for (const { src } of manifests[0].icons)
 
   assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99'));
   assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+}
+
+/* ---------- Reminder of the texts for the website ---------- */
+{
+  for (const file of [CHANGELOG, TEXTS])
+    assert.ok(existsSync(new URL('../' + file, import.meta.url)), `${file} has moved`);
+
+  const version = (n: number, added: string[], fixed: string[] = []) =>
+    `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n\n` +
+    (added.length ? `### Added\n\n${added.map((x) => `- ${x}\n`).join('')}\n` : '') +
+    (fixed.length ? `### Fixed\n\n${fixed.map((x) => `- ${x}\n`).join('')}\n` : '');
+  const before = version(1, ['A dragon', 'A troll']);
+  const added = version(2, ['A mermaid']) + before;
+  const check = (after: string, description = '', textsChanged = false) =>
+    problem({ before, after, textsChanged, description });
+
+  /* Nothing new: no change, only a fix, better words for an old entry, or one entry less */
+  assert.equal(check(before), null);
+  assert.equal(check(version(2, [], ['A bug']) + before), null);
+  assert.equal(check(version(1, ['A dragon that burns forms', 'A troll'])), null);
+  assert.equal(check(version(1, ['A dragon'])), null);
+
+  /* Something new, in a new version or in an old one */
+  assert.deepEqual(newEntries(before, added), ['0.1.2: A mermaid']);
+  assert.deepEqual(newEntries(before, version(1, ['A dragon', 'A troll', 'A witch'])), [
+    '0.1.1: A witch',
+  ]);
+  /* Counted for each version, so one entry less elsewhere does not make up for it */
+  assert.deepEqual(newEntries(before, version(2, ['A mermaid']) + version(1, ['A dragon'])), [
+    '0.1.2: A mermaid',
+  ]);
+
+  /* Fine if the texts have changed, too, or if the description says why not */
+  const line = (reason: string) => LINE.replace('<reason>', reason);
+  assert.equal(check(added, '', true), null);
+  assert.equal(
+    check(added, `Adds a mermaid.\r\n\r\n${line('the number comes from the code')}\r\n`),
+    null,
+  );
+
+  /* Otherwise the message says what is new, where the texts are and which line to copy */
+  const message = check(added, 'Adds a mermaid.');
+  assert.ok(message);
+  for (const part of ['0.1.2: A mermaid', TEXTS]) assert.ok(message.includes(part), part);
+  assert.ok(message.split('\n').includes(LINE));
+
+  /* Not a real reason, not a line of its own, or not visible */
+  for (const description of [
+    '',
+    LINE,
+    line('<Grund>'),
+    line(''),
+    line('...'),
+    line('TODO'),
+    `${line('')}\nthe number comes from the code`,
+    `I wrote "${line('the number comes from the code')}"`,
+    `<!-- ${line('the number comes from the code')} -->`,
+    `<!--\n${line('the number comes from the code')}\n-->`,
+  ]) {
+    assert.ok(!saysNotAffected(description), description);
+    assert.ok(check(added, description), description);
+  }
 }
 
 /* ---------- Shifts ---------- */

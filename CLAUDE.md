@@ -47,6 +47,12 @@ The website shows a page about the game. Everything on it comes from here: `scri
 
 If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in both languages. Take numbers from the code instead of writing them down.
 
+A check on every pull request reminds of this (`scripts/website-texts-check.ts`). It fails if there is a new entry under `### Added` but `scripts/website-texts.ts` is unchanged. Then read the texts in that file first, in both languages. If they are no longer right or something is missing, change them. Only if they still fit, put this on a line of its own in the description of the pull request, with the real reason in at least two words:
+
+```
+Website texts: not affected, because <reason>
+```
+
 ## TypeScript
 
 - Imports end in `.ts`, because Node runs the tests directly from the source. Therefore only syntax that can be stripped: no `enum`, no `namespace`.

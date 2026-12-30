@@ -1,0 +1,34 @@
+name: Website texts
+
+# Reminds of the texts for softcapgames.com when a pull request adds something new to the game. The rule is in
+# CLAUDE.md, the check in scripts/website-texts-check.ts. "edited" runs it again after a change to the description.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+# Only the newest description counts
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  website-texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit with both parents: HEAD^1 is the target branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Check whether somebody has thought of the texts
+        env:
+          # Text from outside, so it never goes straight into a command
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/website-texts-check.ts
