@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./counter.css" />
+    <link rel="stylesheet" href="./archive.css" />
   </head>
   <body>
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
@@ -210,7 +211,11 @@
       </div>
       <main>
         <div id="choose-desk" class="paper wait" hidden></div>
-        <nav role="tablist" id="tabs"></nav>
+        <!-- On a phone a bar at the bottom, see src/archive.css -->
+        <div id="tab-bar" hidden>
+          <nav role="tablist" id="tabs"></nav>
+          <button type="button" id="more" aria-expanded="false" aria-controls="tabs"></button>
+        </div>
         <div id="desk-station" class="paper" role="status" hidden></div>
         <div id="folder" class="paper" role="tabpanel"></div>
       </main>

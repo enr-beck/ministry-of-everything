@@ -645,6 +645,7 @@ const en: Texts = {
       text: (n) =>
         `There are ${n === 3 ? 'three' : 'four'} of you. Agree on who sits where, there is only one of each desk.`,
     },
+    more: 'More',
     tabs: {
       steps: 'Steps',
       motto: 'Theme',
@@ -720,6 +721,7 @@ const en: Texts = {
       order: 'The theme comes first, then the circulars.',
     },
     rules: {
+      how: 'How to read the rules',
       text: 'People at the counter don’t say what their request is called. Choose the one that fits their story. Each has a similar one, so mind the details.',
       order:
         'Go through the list from top to bottom. The first line that fits applies. The next shift may have different rules, so don’t rely on your memory.',

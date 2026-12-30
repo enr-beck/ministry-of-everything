@@ -1,0 +1,131 @@
+/* All other desks. On a wide screen the tabs are above the folder, on a phone they are a bar at the bottom. */
+#more,
+#tabs svg {
+  display: none;
+}
+#tab-bar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.how {
+  border: 0;
+}
+.how summary {
+  padding: 0;
+  font-size: 16px;
+}
+.how[open] {
+  border: 0;
+}
+.how p {
+  margin-top: 8px;
+}
+
+@media (max-width: 759px) {
+  #archive:has(#tab-bar:not([hidden])) {
+    --bar: calc(66px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: var(--bar);
+  }
+  #archive main:has(#tab-bar:not([hidden])) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+  }
+  #folder {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+  }
+  #desk-station {
+    margin: 0;
+    border-radius: 0;
+  }
+  /* The whole width, with a different colour than the list */
+  .how {
+    margin: -16px -16px -8px;
+    padding: 12px 16px;
+    background: var(--card);
+  }
+  #darkness p {
+    bottom: var(--bar);
+  }
+
+  /* As many columns as there are buttons, each of them twice, so that the rest can stand in pairs above */
+  #tab-bar {
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(calc(var(--tabs) * 2), 1fr);
+    gap: 8px 0;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+    background: var(--dark);
+  }
+  #tabs {
+    display: contents;
+  }
+  #tab-bar button {
+    --focus: #fff;
+    grid-column: span 2;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--dark);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  #tabs svg {
+    display: block;
+  }
+  #tab-bar button[aria-selected='true'],
+  #more.current {
+    background: var(--sheet);
+    color: var(--ink);
+  }
+  /* Below the rest, even if that ends in the middle of a row */
+  #tab-bar .first {
+    grid-column: 1 / span 2;
+  }
+  #tab-bar .rest {
+    display: none;
+  }
+  #tab-bar:has([aria-expanded='true']) {
+    padding-top: 12px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 0 0 100vmax #0008;
+  }
+  #tab-bar:has([aria-expanded='true']) .rest {
+    order: -1;
+    grid-column: span var(--tabs);
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 10px;
+    min-height: 50px;
+    margin: 0 4px;
+    padding: 8px 12px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 15px;
+  }
+  #tab-bar:has([aria-expanded='true']) .rest[aria-selected='true'] {
+    background: var(--sheet);
+    outline: 3px solid var(--tab);
+  }
+}

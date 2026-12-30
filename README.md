@@ -122,7 +122,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
 | `src/art.ts` | All drawings |
-| `src/style.css`, `src/counter.css` | The look of the game, and what the counter looks like during a shift: the wall and the desk with form, stamps, coins and paper |
+| `src/style.css`, `src/counter.css`, `src/archive.css` | The look of the game, of the counter during a shift (the wall and the desk with form, stamps, coins and paper), and of the tabs at all other desks, which are a bar at the bottom of a phone |
 | `src/sounds.ts` | The sounds at the counter, all of them computed, and the button that turns them off |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |
