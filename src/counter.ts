@@ -37,6 +37,7 @@ import {
   type TrollHead,
 } from './shift.ts';
 import { drawShiftEnd } from './shift-end.ts';
+import type { Mood } from './moods.ts';
 import { reviewOf } from './shift-review.ts';
 import { drawSoundButton, play } from './sounds.ts';
 import { stationBox } from './station-box.ts';
@@ -196,6 +197,7 @@ function tick() {
   tickLunch();
   tickBoss();
   tickQuirk();
+  tickMood();
 }
 
 const lose = (seconds: number) => {
@@ -268,10 +270,12 @@ function drawChoice() {
 }
 $('decision').onchange = drawChoice;
 
+const withoutMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* The stamp comes down on a copy of the form, which then disappears. So nobody has to wait for it. */
 function showStamping(stamp: number, right: boolean) {
   document.querySelector('.stamping')?.remove();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (withoutMotion()) return;
   const copy = $('sheet').cloneNode(true) as HTMLElement;
   for (const e of [copy, ...copy.querySelectorAll('[id], [data-field]')]) {
     /* The styles need to know the parts, everything else must only find the real form */
@@ -337,26 +341,7 @@ function draw() {
 
   const c = currentCase();
   const quirk = activeQuirk();
-  const dark = currentFault() === 'powerCut';
-  const mode = state.quirk.ashes
-    ? 'ashes'
-    : quirk === 'dwarf' && !state.quirk.hasStool
-      ? 'hidden'
-      : '';
-  $('window').innerHTML = scene(apparentSpecies(), c.hat, c.item, texts.counter.scene, {
-    mode,
-    day: texts.days[c.day],
-    moon: shift.moon,
-    float: shift.quirks.float,
-    chewing: state.quirk.eaten,
-    eyes: internWasHere(shift, state.case) ? c.eyes : undefined,
-    tell: inDisguise() ? shift.quirks.disguise.tell : '',
-    offended: c.firstVisit !== undefined && !state.quirk.ashes,
-    marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
-    torch: dark ? torch : undefined,
-  });
-  $('window').classList.toggle('dark', dark);
-  $('window').tabIndex = dark ? 0 : -1;
+  drawWindow();
   const story = storyFor(texts, R.REQUESTS[c.request]!.id, c, apparentSpecies());
   $('speech').textContent = texts.counter.quote(
     c.firstVisit === undefined ? story : `${texts.counter.grumbles[c.grumble!]} ${story}`,
@@ -378,6 +363,73 @@ function draw() {
   drawBoss();
   drawQuirk(c, waiting ? '' : quirk);
   tickQuirk();
+}
+
+/* Whoever has to wait for a while drums on the counter and looks at the clock */
+const isImpatient = () => Date.now() - record().startedAt > R.IMPATIENT_SECONDS * 1000;
+let drawnMood: Mood = 'calm';
+
+function picture(mood: Mood) {
+  const c = currentCase();
+  const quirk = activeQuirk();
+  const mode = state.quirk.ashes
+    ? 'ashes'
+    : quirk === 'dwarf' && !state.quirk.hasStool
+      ? 'hidden'
+      : '';
+  return scene(apparentSpecies(), c.hat, c.item, texts.counter.scene, {
+    mode,
+    /* Nobody can be seen who could show it */
+    mood: mode ? 'calm' : mood,
+    day: texts.days[c.day],
+    moon: shift.moon,
+    float: shift.quirks.float,
+    chewing: state.quirk.eaten,
+    eyes: internWasHere(shift, state.case) ? c.eyes : undefined,
+    tell: inDisguise() ? shift.quirks.disguise.tell : '',
+    offended: c.firstVisit !== undefined && !state.quirk.ashes,
+    marks: quirk === 'troll' ? shift.quirks.heads.map((head) => head.mark) : [],
+    torch: currentFault() === 'powerCut' ? torch : undefined,
+  });
+}
+
+function drawWindow() {
+  const dark = currentFault() === 'powerCut';
+  drawnMood = isImpatient() ? 'impatient' : 'calm';
+  $('window').innerHTML = picture(drawnMood);
+  $('window').classList.toggle('dark', dark);
+  $('window').tabIndex = dark ? 0 : -1;
+}
+
+function tickMood() {
+  if (state.case >= 0 && !state.end && isImpatient() !== (drawnMood === 'impatient')) drawWindow();
+}
+
+/* What they think of the stamp, in front of the window for a moment. Like the stamp, it holds nobody up. */
+function showReaction(mood: Mood) {
+  removeReaction();
+  /* In the dark nobody sees it */
+  if (withoutMotion() || currentFault() === 'powerCut') return;
+  const box = document.createElement('div');
+  box.className = 'window reaction';
+  box.ariaHidden = 'true';
+  box.innerHTML = picture(mood);
+  box.onanimationend = box.onanimationcancel = (e) => {
+    if (e.target === box) box.remove();
+  };
+  $('window').after(box);
+}
+const removeReaction = () => document.querySelector('.reaction')?.remove();
+
+/* The next one comes through the door, after the one before has left */
+function comeIn() {
+  if (withoutMotion()) return;
+  const wall = $('wall');
+  wall.classList.add('entering');
+  wall.classList.toggle('after-reaction', !!document.querySelector('.reaction'));
+  wall.onanimationend = (e) => {
+    if (e.animationName === 'open') wall.classList.remove('entering', 'after-reaction');
+  };
 }
 
 function drawFields(c: Applicant, quirk: R.Species | '') {
@@ -865,6 +917,7 @@ $('next').onclick = () => {
   state.startedAt = Date.now();
   state.endsAt = Date.now() + state.minutes * 60000;
   announce();
+  comeIn();
   draw();
 };
 
@@ -968,6 +1021,7 @@ $('decision').onsubmit = (e) => {
     record().mistakes.push({ kind: 'answer', answer });
     if (complain()) return;
     draw();
+    showReaction('angry');
     $('message').textContent = t.wrong[wrong.length]!;
     $('message').scrollIntoView({ block: 'nearest' });
     return;
@@ -978,6 +1032,8 @@ $('decision').onsubmit = (e) => {
     finish('done');
     return;
   }
+  /* Only an approval makes anybody happy */
+  showReaction(right.stamp === R.APPROVED ? 'happy' : 'angry');
   /* The boss may have given up on the counter before the others had their time */
   if (bossIsEverywhere()) countLate();
   stopRecord();
@@ -985,6 +1041,7 @@ $('decision').onsubmit = (e) => {
   state.quirk = freshQuirk();
   state.fault = freshFault();
   announce(0.4);
+  comeIn();
   draw();
   $('message').textContent = t.right(done);
   scrollTo(0, 0);

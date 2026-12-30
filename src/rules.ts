@@ -104,6 +104,8 @@ export const minutesFor = (level: LevelId, time: TimeId) =>
   Math.round(LEVELS[level].minutes * TIMES[time]);
 export const MAX_COMPLAINTS = 3;
 /* Seconds until the vampire crumbles and until the ghost's form is empty */
+/* After that, whoever is at the counter gets impatient. It only shows. */
+export const IMPATIENT_SECONDS = 45;
 export const VAMPIRE_SECONDS = 90;
 export const GHOST_SECONDS = 20;
 /* Seconds until the mermaid's bathtub is empty and until the werewolf eats the form */

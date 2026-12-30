@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.37] - 2026-12-30 12:30 UTC - Die Wesen werden lebendig
+
+### Neu
+
+- Alle Wesen am Schalter haben jetzt Launen: Sie kommen zur Tür herein, blinzeln, trommeln auf den Tresen, wenn es zu lange dauert, und freuen sich oder sind beleidigt, wenn ihr stempelt.
+
 ## [0.1.36] - 2026-12-30 12:23 UTC - Mehr Platz im Archiv
 
 ### Geändert

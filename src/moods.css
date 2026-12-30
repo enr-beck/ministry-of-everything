@@ -1,0 +1,141 @@
+/* The applicants move: they come in, blink, drum on the counter and react to the stamp. What they look like in each
+   mood is in src/moods.ts. Nothing of this moves with prefers-reduced-motion. */
+
+/* On top of the next applicant, who comes in behind it (showReaction() in src/counter.ts) */
+.wall .reaction {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--width) / 2);
+  pointer-events: none;
+  animation: go-away 0.2s 0.9s both;
+}
+@media (min-width: 760px) {
+  .wall .reaction {
+    left: var(--side);
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#window, #picture) .eyes-open {
+    animation: blink 4.6s step-end infinite;
+  }
+  :is(#window, #picture) .eyes-closed {
+    animation: blink-closed 4.6s step-end infinite;
+  }
+  .entering {
+    --after: 0s;
+  }
+  .entering.after-reaction {
+    --after: 0.95s;
+  }
+  .entering #window .figure {
+    animation: come-in 0.45s var(--after) ease-out both;
+  }
+  .entering #window .open-door {
+    animation: open 0.45s var(--after) step-end both;
+  }
+  .entering #window .item {
+    animation: appear 0.2s calc(var(--after) + 0.25s) both;
+  }
+  .entering.after-reaction .speech {
+    animation: appear 0.2s 0.95s both;
+  }
+  .reaction .happy {
+    animation: hop 0.36s 0.15s ease-out 2 both;
+  }
+  .reaction .angry {
+    animation: tremble 0.12s 0.15s 5;
+  }
+  .reaction .effects {
+    transform-origin: 160px 110px;
+    animation: pop 0.25s 0.15s ease-out both;
+  }
+  #window .drumming rect {
+    animation: drum 1.8s ease-in-out infinite;
+  }
+  #window .drumming rect:nth-of-type(2) {
+    animation-delay: 0.1s;
+  }
+  #window .drumming rect:nth-of-type(3) {
+    animation-delay: 0.2s;
+  }
+  #window .drumming rect:nth-of-type(4) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes go-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  0% {
+    visibility: visible;
+  }
+  96% {
+    visibility: hidden;
+  }
+}
+@keyframes blink-closed {
+  0% {
+    visibility: hidden;
+  }
+  96% {
+    visibility: visible;
+  }
+}
+/* From the door, which is behind them */
+@keyframes come-in {
+  from {
+    opacity: 0;
+    transform: translate(-28px, 68px) scale(0.74);
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes open {
+  0% {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes tremble {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes drum {
+  0%,
+  24%,
+  48%,
+  100% {
+    transform: none;
+  }
+  12%,
+  36% {
+    transform: translateY(-6px);
+  }
+}
