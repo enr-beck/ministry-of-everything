@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { type DeskLists, DESKS, desksFor, helperDesk, PLAYERS, type Tab } from '../../src/desks.ts';
 import { type LanguageId, LANGUAGES } from '../../src/lang/index.ts';
 import * as R from '../../src/rules.ts';
-import { type Fault, internWasHere, linesOf, makeShift, solve } from '../../src/shift.ts';
+import { type Fault, internWasHere, linesOf, makeShift, newCode, solve } from '../../src/shift.ts';
 import {
   clearTube,
   codeWith,
@@ -178,6 +178,36 @@ test('the archive shows the rules of this shift, and other shifts have other one
     await expect(page.locator('.rules details').nth(at).locator('li')).toHaveText(lines);
     await page.evaluate(() => sessionStorage.clear());
   }
+});
+
+test('an unfolded request stays open when switching tabs', async ({ page }) => {
+  await openArchive(page, newCode('en'));
+  await openTab(page, 'rules');
+  const requests = page.locator('#folder .rules details');
+  const expectOpen = async (open: number[]) => {
+    await expect(requests).toHaveCount(R.REQUESTS.length);
+    expect(
+      await requests.evaluateAll((all: HTMLDetailsElement[]) =>
+        all.flatMap((x, i) => (x.open ? [i] : [])),
+      ),
+    ).toEqual(open);
+  };
+  const leaveAndReturn = async () => {
+    await openTab(page, 'files');
+    await expect(requests).toHaveCount(0);
+    await openTab(page, 'rules');
+  };
+  await expectOpen([]);
+  for (const i of [2, 0, 3]) {
+    await requests.nth(i).locator('summary').click();
+    await leaveAndReturn();
+    await expectOpen([i]);
+  }
+  await page.reload();
+  await expectOpen([3]);
+  await requests.nth(3).locator('summary').click();
+  await leaveAndReturn();
+  await expectOpen([]);
 });
 
 test('the calendar at the counter shows the day that the rules need', async ({ page }) => {

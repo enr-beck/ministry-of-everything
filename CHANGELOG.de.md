@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.36] - 2026-12-30 12:45 UTC - Vorschriften bleiben offen
+
+### Geändert
+
+- Ein ausgeklappter Antrag in den Vorschriften ist noch offen, wenn ihr von einem anderen Reiter zurückkommt.
+
 ## [0.1.35] - 2026-12-30 12:18 UTC - Ein richtiger Schreibtisch
 
 ### Geändert
