@@ -89,6 +89,8 @@ export interface ArchiveState {
   desk: Desk | null;
   tab: Tab | 'review';
   opened: number[];
+  /* The request that is unfolded in the rules */
+  request?: number;
   /* The counter has said that the intern was there */
   sorted?: boolean;
   /* The number at this desk's lever of the tube post */

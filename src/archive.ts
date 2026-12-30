@@ -252,7 +252,8 @@ const PAGES: Record<Tab, () => string> = {
       const items = linesOf(shift, request).map(
         ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp]!)}`,
       );
-      return `<details name="request"><summary>${words.title}</summary>${list(items)}</details>`;
+      const open = request === state.request ? ' open' : '';
+      return `<details name="request" data-request="${request}"${open}><summary>${words.title}</summary>${list(items)}</details>`;
     });
     const how = `<details class="how"><summary>${t.how}</summary><p>${t.text}</p><p>${t.order}</p></details>`;
     return `${how}<div class="rules">${requests.join('')}</div>`;
@@ -466,6 +467,21 @@ $('folder').onclick = (e) => {
   if (action === 'pull') state.pressure = R.pressureAt(Date.now());
   draw();
 };
+
+/* Remembers the unfolded request for when the rules are drawn again. The event does not bubble. */
+$('folder').addEventListener(
+  'toggle',
+  (e) => {
+    const { open, dataset } = e.target as HTMLDetailsElement;
+    if (!dataset.request) return;
+    const request = Number(dataset.request);
+    /* Opening one closes another, and either event can come first */
+    if (open) state.request = request;
+    else if (state.request === request) delete state.request;
+    save();
+  },
+  true,
+);
 
 $('folder').onsubmit = (e) => {
   e.preventDefault();

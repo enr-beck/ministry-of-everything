@@ -2,13 +2,19 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.37] - 2026-12-30 12:30 UTC - The applicants come alive
+## [0.1.38] - 2026-12-30 12:58 UTC - The applicants come alive
 
 <!-- highlight -->
 
 ### Added
 
 - All applicants at the counter now have moods: they come in through the door, blink, drum on the counter when it takes too long, and are delighted or offended when you stamp their form. ([#40](https://github.com/enr-beck/ministry-of-everything/pull/40))
+
+## [0.1.37] - 2026-12-30 12:48 UTC - Rules stay open
+
+### Changed
+
+- If you have opened a request in the rules, it is still open when you come back from another tab. ([#41](https://github.com/enr-beck/ministry-of-everything/pull/41))
 
 ## [0.1.36] - 2026-12-30 12:23 UTC - More room in the archive
 
