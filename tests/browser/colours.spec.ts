@@ -54,6 +54,6 @@ test('everything is readable in all colours', async ({ page }) => {
     await page.evaluate((k) => (document.documentElement.dataset.colours = k), colours);
     const tab = '[data-tab=files]';
     expect(await contrast(page, tab, tab), `${colours}: tab`).toBeGreaterThan(4.5);
-    expect(await contrast(page, '#folder p, #folder li', '#folder')).toBeGreaterThan(4.5);
+    expect(await contrast(page, '.sheet p, .sheet li', '.sheet > div')).toBeGreaterThan(4.5);
   }
 });

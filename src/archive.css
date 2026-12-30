@@ -50,12 +50,6 @@
     margin: 0;
     border-radius: 0;
   }
-  /* The whole width, with a different colour than the list */
-  .how {
-    margin: -16px -16px -8px;
-    padding: 12px 16px;
-    background: var(--card);
-  }
   #darkness p {
     bottom: var(--bar);
   }
