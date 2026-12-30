@@ -3,7 +3,15 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import type { FaultId } from '../../src/rules.ts';
 import { makeShift, newCode, solve } from '../../src/shift.ts';
-import { expectToFit, openArchive, openTab, stamp, watchErrors } from './helpers.ts';
+import {
+  expectToFit,
+  freeCode,
+  openArchive,
+  openTab,
+  stamp,
+  startShift,
+  watchErrors,
+} from './helpers.ts';
 
 const t = LANGUAGES.de;
 
@@ -22,17 +30,12 @@ async function openRoom(page: Page, code: string, desks = 1) {
   await page.locator('#with-quirks').uncheck();
   await page.locator('#with-room').check();
   await expectToFit(page);
-  await page.locator('#counter-form button').click();
-  await page.evaluate((c) => {
-    const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
-    sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
-  }, code);
-  await page.reload();
+  await startShift(page, code);
   await expect(page.locator('#connected')).toHaveText(`Verbunden: 0 von ${desks}`);
 }
 
 async function openBoth(page: Page, context: BrowserContext, fault: FaultId = 'powerCut') {
-  const code = codeWithFault(fault);
+  const code = await freeCode(() => codeWithFault(fault));
   await openRoom(page, code);
   const archive = await context.newPage();
   await openArchive(archive, code);
@@ -89,7 +92,7 @@ test('after the shift every desk sees the certificate and all mistakes', async (
   page,
   context,
 }) => {
-  const code = newCode('de', 3, 'internship');
+  const code = await freeCode(() => newCode('de', 3, 'internship'));
   const shift = makeShift(code);
   await openRoom(page, code, 2);
   const archive = await context.newPage();
@@ -229,12 +232,7 @@ test('a second counter with the same code does not disturb the first', async ({
   watchErrors(other);
   await other.goto('./');
   await other.locator('#with-room').check();
-  await other.locator('#counter-form button').click();
-  await other.evaluate((c) => {
-    const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
-    sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
-  }, code);
-  await other.reload();
+  await startShift(other, code);
   await expect(other.locator('#connected')).toHaveText(t.room.taken);
   await expectToFit(other);
   await expect(archive.locator('#shared-clock')).toHaveText('10:00');
