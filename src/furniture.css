@@ -38,6 +38,23 @@
     column-gap: 8px;
     padding-inline: 10px;
   }
+  .bar > div:has(#shared-clock:not([hidden])) .word {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .bar > div:has(#shared-clock:not([hidden])) {
+    column-gap: 6px;
+    padding-inline: 8px 4px;
+    font-size: 15px;
+  }
+  #shared-clock {
+    font-size: 21px;
+  }
+  .bar #shared-clock:not([hidden]) ~ .leave:not(.sure) {
+    width: 34px;
+    padding: 5px;
+  }
 }
 #choose-desk button {
   grid-template-columns: 56px 1fr;

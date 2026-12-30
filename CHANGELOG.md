@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
+
+### Fixed
+
+- With connected devices, the button for leaving no longer slips into a second line on narrow phones. To make room, the word “Code” in front of the code is gone there. ([#47](https://github.com/enr-beck/ministry-of-everything/pull/47))
+
 ## [0.1.41] - 2026-12-30 13:57 UTC - A picture for everything
 
 ### Changed
