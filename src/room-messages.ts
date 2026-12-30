@@ -1,6 +1,7 @@
 /* What the devices and the room server (server/) tell each other: the clock, events and, after the shift, how
    it went. The server never learns a solution. */
 import { DESKS, type Desk, type Seat, type Seats } from './desks.ts';
+import { ROOM_FEATURES, type RoomFeature } from './room-features.ts';
 import { TIMES, type TimeId } from './rules.ts';
 import { readReview, type ShiftReview } from './shift-review.ts';
 import { SEALED_FORMS, SEALS } from './tube-post.ts';
@@ -38,6 +39,8 @@ export interface NextShift {
   code: string;
   time: TimeId;
   quirks: boolean;
+  /* Missing from versions where nothing could be turned off */
+  features?: RoomFeature[] | undefined;
 }
 
 /* The counter opens the room with its first message and repeats the message whenever something changes.
@@ -112,9 +115,19 @@ function readState(x: unknown): RoomState | undefined {
   return review && { ...state, review };
 }
 
-function readNext({ code, time, quirks }: Record<string, unknown>): NextShift | undefined {
+function readNext({
+  code,
+  time,
+  quirks,
+  features,
+}: Record<string, unknown>): NextShift | undefined {
   if (!isCode(code) || typeof time !== 'string' || !Object.hasOwn(TIMES, time)) return;
-  return typeof quirks === 'boolean' ? { code, time: time as TimeId, quirks } : undefined;
+  if (typeof quirks !== 'boolean') return;
+  const next: NextShift = { code, time: time as TimeId, quirks };
+  if (features === undefined) return next;
+  if (!Array.isArray(features)) return;
+  /* Only what is known, and each of them once */
+  return { ...next, features: ROOM_FEATURES.filter((k) => (features as unknown[]).includes(k)) };
 }
 
 /* Every seat at most once, or two devices would open the same shift */

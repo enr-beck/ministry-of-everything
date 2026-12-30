@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.46] - 2026-12-30 17:10 UTC - Euer Amt, eure Regeln
+
+### Neu
+
+- Wer die Geräte verbindet, kann jetzt auf dem Startbildschirm wählen, was an den anderen Plätzen passiert: Rohrpost, Störungen an einzelnen Plätzen, Chef und Stromausfall lassen sich einzeln ausschalten. Die Auswahl gilt auch nach dem Rollentausch.
+
 ## [0.1.45] - 2026-12-30 17:02 UTC - Echte Rohrpost
 
 ### Neu

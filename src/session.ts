@@ -3,6 +3,7 @@ import type { Desk, Tab } from './desks.ts';
 import { chosenLanguage, useLanguage } from './i18n.ts';
 import type { QuestionId, Result, TimeId } from './rules.ts';
 import { leaveRoom } from './room.ts';
+import type { RoomFeature } from './room-features.ts';
 import type { FormOnItsWay } from './room-messages.ts';
 import { makeShift, readCode } from './shift.ts';
 import type { Jam } from './station-faults.ts';
@@ -95,6 +96,8 @@ export interface CounterState {
   records: (CaseRecord | null | undefined)[];
   /* The key to the room, if the devices are connected */
   room?: string | undefined;
+  /* What may happen at the connected desks. Missing if the shift began in a version without a choice. */
+  features?: RoomFeature[] | undefined;
   /* The shift began by swapping roles in a room */
   swapped?: boolean;
   end: { how: 'done' | 'time' | 'complaints'; seconds: number } | null;

@@ -93,10 +93,16 @@
               ></label>
             </div>
             <!-- Only where there is a room server, see src/main.ts -->
-            <div class="choice" id="room-option" hidden>
-              <label
-                ><input type="checkbox" id="with-room" /><span data-t="start.room"></span
-              ></label>
+            <div id="room-option" hidden>
+              <div class="choice">
+                <label
+                  ><input type="checkbox" id="with-room" /><span data-t="start.room"></span
+                ></label>
+              </div>
+              <fieldset id="room-features" hidden>
+                <legend data-t="start.roomFeaturesTitle"></legend>
+                <div class="choice levels" id="feature-list"></div>
+              </fieldset>
             </div>
             <button class="go" data-t="start.openCounter"></button>
           </form>

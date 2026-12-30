@@ -396,10 +396,18 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
     seats: { counter: 'archive', archive: 'counter' },
   };
   assert.deepEqual(read({ ...next, more: 1 }), next);
+  /* What is turned off, also if a newer version knows more of it */
+  const features = ['tubePost', 'boss'];
+  assert.deepEqual(read({ ...next, features: ['party', 'boss', 'tubePost', 'boss'] }), {
+    ...next,
+    features,
+  });
+  assert.deepEqual(read({ ...next, features: [] }), { ...next, features: [] });
   for (const bad of [
     { code: 'x' },
     { time: 'toString' },
     { quirks: 1 },
+    { features: 'boss' },
     { seats: null },
     { seats: { archive: 'boss' } },
     { seats: { boss: 'archive' } },
@@ -461,6 +469,7 @@ for (const players of PLAYERS) {
       code: 'BCDEFG',
       time: 'plenty',
       quirks: true,
+      features: ['boss'],
       seats: swapSeats(3, ['archive', 'cashier'])!,
     });
   const isNext = (device: Device) => device.last?.type === 'next';
@@ -473,7 +482,13 @@ for (const players of PLAYERS) {
   /* A phone that is locked right now is sent on later, and so is whoever has no desk */
   rooms.left(b);
   start(counter);
-  const next = { type: 'next', code: 'BCDEFG', time: 'plenty', quirks: true };
+  const next = {
+    type: 'next',
+    code: 'BCDEFG',
+    time: 'plenty',
+    quirks: true,
+    features: ['boss'],
+  };
   assert.deepEqual(counter.last, { ...next, seat: 'cashier' });
   assert.deepEqual(reloaded.last, { ...next, seat: 'counter' });
   sit(b, 'b', 'cashier');

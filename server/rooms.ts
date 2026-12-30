@@ -164,11 +164,11 @@ export class Rooms {
   /* Everyone gets the next shift and their seat in it. They leave by themselves and meet in its new room. */
   #startNext(
     member: Member,
-    { code, time, quirks, seats }: Extract<ClientMessage, { type: 'next' }>,
+    { code, time, quirks, features, seats }: Extract<ClientMessage, { type: 'next' }>,
   ) {
     const room = this.#roomOf(member);
     if (room?.host !== member || room.state.phase !== 'over') return;
-    room.next = { shift: { code, time, quirks }, seats };
+    room.next = { shift: { code, time, quirks, ...(features && { features }) }, seats };
     this.#sendOn(room, member, 'counter');
     for (const [other, { desk }] of room.others) this.#sendOn(room, other, desk);
     room.host = undefined;

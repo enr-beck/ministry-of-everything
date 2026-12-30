@@ -43,6 +43,22 @@ const de = {
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
     room: 'Geräte verbinden (Probebetrieb): Alle sehen, wer da ist, die Uhr und am Ende die Auswertung. Störungen treffen auch die anderen Plätze, und die nächste Schicht startet für alle mit getauschten Rollen. Braucht Internet.',
+    roomFeaturesTitle: 'Was soll an den anderen Plätzen passieren?',
+    roomFeatures: {
+      tubePost: {
+        name: 'Rohrpost',
+        text: 'Manche Formulare brauchen ein Siegel von einem anderen Platz.',
+      },
+      stationFaults: {
+        name: 'Störungen an einzelnen Plätzen',
+        text: 'Eine Schublade klemmt, ein Spind klemmt, oder die Gebührentabelle zerreißt.',
+      },
+      boss: { name: 'Chef an allen Plätzen', text: 'Sonst kommt er nur zum Schalter.' },
+      powerCut: {
+        name: 'Stromausfall an allen Plätzen',
+        text: 'Sonst wird es nur am Schalter dunkel.',
+      },
+    },
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
