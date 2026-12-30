@@ -1551,10 +1551,347 @@ const en: Texts = {
         ],
       ],
     },
+    /* From here on only one species makes each request, so all three stories are in its voice */
+    humanRecognition: {
+      title: 'Recognition as a human',
+      stories: [
+        'I am told to click on all traffic lights. All traffic lights: clicked. Access: still denied. Please confirm in writing that I am one of you.',
+        'Hobbies: breathing, weekends, talking about the weather. Disguise: 98 per cent. Only the papers are missing.',
+        'Yesterday: one feeling. Probably hunger. Please delete me from the inventory and add me to the register of residents.',
+      ],
+      versions: [
+        [
+          'Wears a top hat (looks the part)',
+          'Red signature (that’s oil)',
+          '100 years or older (no battery lasts that long)',
+          'Everyone else',
+        ],
+        [
+          'Has an umbrella with them (is afraid of rust)',
+          'Doesn’t wear a hat',
+          'Queue number can be divided by 3 (worked that out in their head)',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (has a heart for animals)',
+          'At least one warning in the file',
+          'Signature is missing (only said beep)',
+          'Everyone else',
+        ],
+      ],
+    },
+    applianceRecognition: {
+      title: 'Recognition as a household appliance',
+      stories: [
+        'The toaster has a two-year warranty. I have none. Please put me on the same list as the toaster.',
+        'Rent for residents: 900. Rent for vacuum cleaners: 0. I wish to be counted among the vacuum cleaners from now on.',
+        'At the office I am expected to show feelings. The fridge is not. Please grant me the same status as the fridge.',
+      ],
+      versions: [
+        [
+          'Has a potted plant with them (waters it on time every day)',
+          'At least two warnings in the file (that voids the warranty)',
+          '100 years or older (belongs in a museum)',
+          'Everyone else',
+        ],
+        [
+          'Doesn’t wear a hat (fits into the kitchen cupboard like that)',
+          'Banned according to the file',
+          'Red signature (is leaking)',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (must be a travel model)',
+          '100 years or older (things were built to last back then)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+      ],
+    },
+    saucerLanding: {
+      title: 'Landing permit for a flying saucer',
+      stories: [
+        'My wife has been circling above your roof since Tuesday. She asks where she may park. She has begun to ask quite loudly.',
+        'Last time I used a cornfield, and there was trouble. This time I’m coming down and asking first.',
+        'My parents are coming to visit, 40 light years without a break. They’re almost here and need a round spot to touch down.',
+      ],
+      versions: [
+        [
+          'Has an umbrella with them (blocks the view of the sky)',
+          'Wears a hard hat (can wave it in themselves)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Today is Monday (the yard is full)',
+          'Has a chicken with them (has found the henhouse already)',
+          'At least two warnings in the file',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (is staying a while)',
+          '100 years or older (their licence has expired)',
+          'Signature is missing',
+          'Everyone else',
+        ],
+      ],
+    },
+    saucerLaunch: {
+      title: 'Launch permit for a flying saucer',
+      stories: [
+        'I’ve been parked in your cornfield for weeks and want to go home. It gets very bright for a moment when I take off, is that allowed?',
+        'The holiday is over, and the cows have been unloaded again. Now somebody just has to clear the sky.',
+        'My vehicle is round, it blinks, and it’s in the front garden. The neighbours want it gone. So do I, upwards.',
+      ],
+      versions: [
+        [
+          'Has a suitcase with them (has packed already)',
+          'Today is Friday (holiday traffic)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
+        [
+          'Has a potted plant with them (plants stay on Earth)',
+          'Wears a flower crown (has to say goodbye first)',
+          'Red signature (it’s urgent)',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (looks like an abduction)',
+          'Banned according to the file (as long as they leave)',
+          'At least one warning in the file (has to pay the parking tickets first)',
+          'Everyone else',
+        ],
+      ],
+    },
+    tollIntroduction: {
+      title: 'Introduction of a bridge toll',
+      stories: [
+        'For years everybody has crossed our bridge for free. He says that’s nice. I say it stops now.',
+        'We’ve painted a sign: one coin per nose. He held it, I did the writing. May we put it up?',
+        'So far we’ve only roared from under the bridge. There’s no money in it. From tomorrow we’d like to collect some, too.',
+      ],
+      versions: [
+        [
+          '100 years or older (it’s an old custom)',
+          'Wears a top hat (looks like the tax office)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Has a suitcase with them (for the coins)',
+          'Banned according to the file',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Wears a hard hat (the bridge isn’t even finished)',
+          'Signature is missing (both wanted the pen)',
+          'Has a chicken with them (just wants to get to the other side)',
+          'Everyone else',
+        ],
+      ],
+    },
+    tollIncrease: {
+      title: 'Increase of a bridge toll',
+      stories: [
+        'One coin per nose was a lot of money in 1820. Today it doesn’t even buy us a goat. We need two.',
+        'We share what people pay at the bridge. With one coin that doesn’t work out, and then we argue.',
+        'Everybody pays up nicely at our bridge. He thinks that’s enough. I think they have more in their pockets.',
+      ],
+      versions: [
+        [
+          'Has an umbrella with them (the roof of the bridge has to be checked first)',
+          'At least two warnings in the file',
+          'Doesn’t wear a hat (can’t even afford a hat)',
+          'Everyone else',
+        ],
+        [
+          'Today is Friday (everybody wants to get home)',
+          '100 years or older (it used to be enough)',
+          'Wears a hard hat',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (accepts eggs, too)',
+          'Queue number can be divided by 3',
+          'Banned according to the file',
+          'Everyone else',
+        ],
+      ],
+    },
+    statueInstallation: {
+      title: 'Putting up a statue in the park',
+      stories: [
+        'The postman only looked up for a second. Now he’s blocking my hallway. He would look so much better among the roses.',
+        'I have another stone fellow to spare, very lifelike. He looks a little startled, but next to the fountain nobody will notice.',
+        'My living room has been full since I threw a party. Twelve guests, all marble. I’d like to put one of them outdoors.',
+      ],
+      versions: [
+        [
+          'Has a potted plant with them (goes right next to it)',
+          'Wears a hard hat (has to register the foundation first)',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Red signature',
+          '100 years or older (counts as antique)',
+          'Has a suitcase with them (is there somebody in there?)',
+          'Everyone else',
+        ],
+        [
+          'Banned according to the file',
+          'Wears a top hat (is a patron of the arts)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+      ],
+    },
+    statueRemoval: {
+      title: 'Removing a statue from the park',
+      stories: [
+        'The marble gentleman next to the fountain used to be my dentist. I have an appointment tomorrow and need to take him with me.',
+        'There’s somebody among the roses who gives me such a reproachful look. I can’t go for walks there any more. He has to go.',
+        'That thing by the duck pond isn’t art, it’s my uncle. He’s been standing in the rain long enough, I’m taking him home.',
+      ],
+      versions: [
+        [
+          'Wears a hard hat (will lend a hand)',
+          'Has a suitcase with them (it will never fit in there)',
+          'Signature is missing',
+          'Everyone else',
+        ],
+        [
+          '100 years or older (listed monument)',
+          'Wears a flower crown (has brought a replacement)',
+          'At least two warnings in the file',
+          'Everyone else',
+        ],
+        [
+          'Has a chicken with them (it’s sitting on its head already)',
+          'Has a potted plant with them (that’s up to the parks department)',
+          'Red signature',
+          'Everyone else',
+        ],
+      ],
+    },
+    bathingPermit: {
+      title: 'Bathing permit for the town lake',
+      stories: [
+        'My tub is too small for me. There’s so much water behind the town hall, and nobody lets me in.',
+        'The lifeguard blows his whistle every time I go under. After two hours he gets nervous. I need something in writing for him.',
+        'Just a few laps in the lake, before breakfast. I won’t make any waves, and I’ll sing quietly.',
+      ],
+      versions: [
+        [
+          'Has an umbrella with them (clearly wants to stay dry)',
+          'Wears a top hat (dives in style)',
+          'Queue number can be divided by 3',
+          'Everyone else',
+        ],
+        [
+          'Today is Friday (that’s when the lake is cleaned)',
+          'Has a chicken with them (it can’t swim)',
+          '100 years or older (learnt to swim long ago)',
+          'Everyone else',
+        ],
+        [
+          'Wears a flower crown (passes for a water lily)',
+          'At least two warnings in the file (has been splashing)',
+          'Signature is missing (has run)',
+          'Everyone else',
+        ],
+      ],
+    },
+    bathingBan: {
+      title: 'Bathing ban for the town lake',
+      stories: [
+        'Ever since it got warm, people keep jumping on my head. I live down there! The lake should be closed.',
+        'I was rescued twice yesterday. I didn’t want to be. Please keep people away from the water.',
+        'The water tastes of sun cream, and there are legs everywhere. I’d like the lake back, just for me and the carp.',
+      ],
+      versions: [
+        [
+          '100 years or older (was there before the lake)',
+          'Has a suitcase with them',
+          'At least one warning in the file',
+          'Everyone else',
+        ],
+        [
+          'Wears a top hat (must know the mayor)',
+          'Has an umbrella with them (nobody bathes in the rain anyway)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+        [
+          'Has a potted plant with them (that’s up to nature conservation)',
+          'Red signature (shark alert!)',
+          'Banned according to the file',
+          'Everyone else',
+        ],
+      ],
+    },
+    dogTaxRegistration: {
+      title: 'Registration for dog tax',
+      stories: [
+        'Three nights a month I suppose I’m one of them. I want to be honest and pay for it. Do I get one of those tags?',
+        'The postman says I can’t chase him any more without a tag on my collar. So I’d like one, please.',
+        'Somebody in the park asked me for my tag. All I had was a lead and no owner. I’d like to put that right.',
+      ],
+      versions: [
+        [
+          'Has a chicken with them (that’s not a dog)',
+          'At least two warnings in the file',
+          'Doesn’t wear a hat (the ears are easy to see)',
+          'Everyone else',
+        ],
+        [
+          '100 years or older (even older in dog years)',
+          'Signature is missing (a paw print doesn’t count)',
+          'Wears a flower crown (doesn’t smell of dog)',
+          'Everyone else',
+        ],
+        [
+          'Has an umbrella with them (goes out in any weather)',
+          'Banned according to the file (no dogs allowed)',
+          'Queue number is even',
+          'Everyone else',
+        ],
+      ],
+    },
+    dogTaxCancellation: {
+      title: 'Cancellation of dog tax',
+      stories: [
+        'For years I’ve been paying for twelve months, but I bark three nights a month at most. Here’s your tag back.',
+        'Your bill comes every year, and every year I eat it. Please take me off the list, I walk upright now.',
+        'My girlfriend says the tag on my neck has to go, or she won’t come to the restaurant with me. When can I stop paying?',
+      ],
+      versions: [
+        [
+          'Has a suitcase with them (is moving away)',
+          'Today is Monday (the till is closed)',
+          'At least one warning in the file (has to settle their debts first)',
+          'Everyone else',
+        ],
+        [
+          'Wears a top hat (no dog wears that)',
+          'Has a chicken with them (must have just fetched it)',
+          'Red signature',
+          'Everyone else',
+        ],
+        [
+          'Has a potted plant with them (has just been dug up)',
+          '100 years or older (no dog gets that old)',
+          'At least two warnings in the file',
+          'Everyone else',
+        ],
+      ],
+    },
   },
-  /* One story per species and request, told in the voice of that species. A species may be missing here,
+  /* One story per species and request that everybody makes, told in the voice of that species. A species may be missing here,
      then it tells the stories above. The same rule applies: every story fits only one of two similar
-     requests. No story names the species, because in a power cut the counter has to find that out. */
+     requests. No story here or above names the species, because in a power cut the counter has to find that out. */
   ownStories: {
     vampire: {
       coffinParking:
