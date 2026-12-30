@@ -8,16 +8,16 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- With connected devices, the next shift starts for everyone at the press of a button, and with the roles swapped: somebody else is at the counter, and nobody has to enter a new code. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
-- With connected devices, a waiting room shows who is already there before the shift begins. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+- With connected devices, the next shift starts for everyone at the press of a button, and with the roles swapped: somebody else is at the counter, and nobody has to enter a new code. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
+- With connected devices, a waiting room shows who is already there before the shift begins. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
 
 ### Changed
 
-- With connected devices, each desk is given out only once. Whoever comes later sees which ones are still free. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+- With connected devices, each desk is given out only once. Whoever comes later sees which ones are still free. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
 
 ### Fixed
 
-- With five tabs on a narrow phone, the word “Rundschreiben” (circulars) is no longer cut off in German. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+- With five tabs on a narrow phone, the word “Rundschreiben” (circulars) is no longer cut off in German. ([#51](https://github.com/enr-beck/ministry-of-everything/pull/51))
 
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 
