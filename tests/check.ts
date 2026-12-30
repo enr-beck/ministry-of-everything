@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { scene, SIGNS } from '../src/art.ts';
+import { scene, type SceneOptions, SIGNS } from '../src/art.ts';
+import { type Mood, MOODS } from '../src/moods.ts';
 import { GRADES, gradeOf, REMARKS, remarkOf, TITLES, titleOf } from '../src/certificate.ts';
 import {
   entryHtml,
@@ -589,6 +590,30 @@ for (const species of R.SPECIES)
     assert.equal(new Set(drawn).size, R.EYES.length, `${species}: eyes`);
     assert.doesNotMatch(scene(species, 'none', 'plant', '', { mode }), /class="eye"/);
   }
+
+/* Everybody looks different in each mood, but nothing that the rules or the archive need changes with it */
+{
+  const withMood = (species: R.Species, mood: Mood, details: SceneOptions = {}) =>
+    scene(species, 'topHat', 'plant', '', { ...details, mood });
+  const colouredEyes = /<circle class="eye"[^>]*>/g;
+  for (const species of R.SPECIES) {
+    assert.equal(new Set(MOODS.map((mood) => withMood(species, mood))).size, MOODS.length, species);
+    const eyes = MOODS.map((mood) =>
+      withMood(species, mood, { eyes: 'red' }).match(colouredEyes)?.join(),
+    );
+    assert.equal(new Set(eyes).size, 1, `${species}: coloured eyes`);
+    /* Blinking would hide their colour */
+    assert.doesNotMatch(withMood(species, 'calm', { eyes: 'red' }), /eyes-closed/);
+  }
+  for (const [as, tells] of Object.entries(R.DISGUISES) as [R.Disguise, readonly R.Tell[]][])
+    for (const mood of MOODS)
+      for (const tell of tells)
+        assert.notEqual(
+          withMood(as, mood, { tell }),
+          withMood(as, mood),
+          `${as}: ${tell}, ${mood}`,
+        );
+}
 
 /* The levers of the tube post may be pulled two seconds apart, also when the numbers start again */
 {
