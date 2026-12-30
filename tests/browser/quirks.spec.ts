@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
-import { type Disguise, REQUESTS, type Species } from '../../src/rules.ts';
+import { type Disguise, type RequestId, REQUESTS, type Species } from '../../src/rules.ts';
 import { fallFor, makeShift, solve } from '../../src/shift.ts';
 import {
   codeWith,
@@ -260,10 +260,30 @@ test('the shapeshifter tells the story of its disguise, and its own without quir
   const code = codeWith('de', (c) => c.species === 'shapeshifter' && c.story > 0);
   const shift = makeShift(code);
   const { id } = REQUESTS[shift.cases[0]!.request]!;
+  const storyOf = (species: Species) =>
+    (t.ownStories[species] as Partial<Record<RequestId, string>>)[id]!;
   const speech = page.locator('#speech');
   await openCounter(page, { code });
-  await expect(speech).toContainText(t.ownStories[shift.quirks.disguise.as][id]);
+  await expect(speech).toContainText(storyOf(shift.quirks.disguise.as));
   await page.evaluate(() => sessionStorage.clear());
   await openCounter(page, { code, quirks: false });
-  await expect(speech).toContainText(t.ownStories.shapeshifter[id]);
+  await expect(speech).toContainText(storyOf('shapeshifter'));
+});
+
+test('a request that only one species makes can be stamped with the rules in the archive', async ({
+  page,
+}) => {
+  const code = codeWith('de', (c) => c.species === 'mermaid' && !!REQUESTS[c.request]!.only);
+  const shift = makeShift(code);
+  const { id } = REQUESTS[shift.cases[0]!.request]!;
+  await openCounter(page, { code, quirks: false });
+  await expect(page.locator('#speech')).toContainText(
+    t.requests[id].stories[shift.cases[0]!.story]!,
+  );
+  await stamp(page, solve(shift, 0));
+  await expect(page.locator('#message')).toContainText(t.requests[id].title);
+  await page.evaluate(() => sessionStorage.clear());
+  await openArchive(page, code);
+  await openTab(page, 'rules');
+  await expect(page.locator('.rules summary', { hasText: t.requests[id].title })).toBeVisible();
 });

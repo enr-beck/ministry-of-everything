@@ -1554,10 +1554,347 @@ const de = {
         ],
       ],
     },
+    /* From here on only one species makes each request, so all three stories are in its voice */
+    humanRecognition: {
+      title: 'Anerkennung als Mensch',
+      stories: [
+        'Ich soll alle Ampeln anklicken. Alle Ampeln: angeklickt. Zutritt: trotzdem verweigert. Bitte schriftlich bestätigen, dass ich dazugehöre.',
+        'Hobbys: Atmen, Wochenende, über das Wetter reden. Tarnung: 98 Prozent. Es fehlt nur noch der Ausweis.',
+        'Gestern: ein Gefühl. Vermutlich Hunger. Bitte aus der Inventarliste streichen und ins Melderegister eintragen.',
+      ],
+      versions: [
+        [
+          'Trägt Zylinder (sieht doch ganz danach aus)',
+          'Rote Unterschrift (das ist Öl)',
+          '100 Jahre oder älter (so lange hält kein Akku)',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Schirm dabei (hat Angst vor Rost)',
+          'Trägt keinen Hut',
+          'Wartenummer durch 3 teilbar (hat das im Kopf ausgerechnet)',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (hat ein Herz für Tiere)',
+          'Mindestens eine Mahnung in der Akte',
+          'Unterschrift fehlt (hat nur piep gesagt)',
+          'Alle anderen',
+        ],
+      ],
+    },
+    applianceRecognition: {
+      title: 'Anerkennung als Haushaltsgerät',
+      stories: [
+        'Der Toaster hat zwei Jahre Garantie. Ich: keine. Bitte mich in dieselbe Liste eintragen wie den Toaster.',
+        'Miete für Bewohner: 900. Miete für Staubsauger: 0. Ich möchte ab sofort zu den Staubsaugern zählen.',
+        'Im Büro soll ich Gefühle zeigen. Der Kühlschrank muss das nicht. Bitte mich dem Kühlschrank gleichstellen.',
+      ],
+      versions: [
+        [
+          'Hat eine Topfpflanze dabei (gießt sie jeden Tag pünktlich)',
+          'Mindestens zwei Mahnungen in der Akte (da erlischt die Garantie)',
+          '100 Jahre oder älter (gehört ins Museum)',
+          'Alle anderen',
+        ],
+        [
+          'Trägt keinen Hut (passt so in den Küchenschrank)',
+          'Hausverbot in der Akte',
+          'Rote Unterschrift (läuft aus)',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (ist wohl ein Reisegerät)',
+          '100 Jahre oder älter (damals wurde noch für die Ewigkeit gebaut)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+      ],
+    },
+    saucerLanding: {
+      title: 'Landeerlaubnis für eine Untertasse',
+      stories: [
+        'Meine Frau kreist seit Dienstag über Ihrem Dach. Sie fragt, wo sie parken darf. Sie fragt inzwischen recht laut.',
+        'Beim letzten Mal habe ich ein Maisfeld genommen, da gab es Ärger. Diesmal komme ich von oben und frage vorher.',
+        'Meine Eltern kommen zu Besuch, 40 Lichtjahre am Stück. Sie sind gleich da und brauchen einen runden Platz zum Aufsetzen.',
+      ],
+      versions: [
+        [
+          'Hat einen Schirm dabei (versperrt die Sicht nach oben)',
+          'Trägt Bauhelm (kann selbst einweisen)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Montag (da ist der Hof voll)',
+          'Hat ein Huhn dabei (hat den Hühnerhof schon gefunden)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (bleibt länger)',
+          '100 Jahre oder älter (der Führerschein ist abgelaufen)',
+          'Unterschrift fehlt',
+          'Alle anderen',
+        ],
+      ],
+    },
+    saucerLaunch: {
+      title: 'Starterlaubnis für eine Untertasse',
+      stories: [
+        'Ich stehe seit Wochen auf Ihrem Maisfeld und möchte nach Hause. Es wird beim Abheben kurz sehr hell, ist das erlaubt?',
+        'Der Urlaub ist vorbei, die Kühe sind wieder ausgeladen. Jetzt müsste nur noch jemand den Himmel frei machen.',
+        'Mein Fahrzeug ist rund, blinkt und steht im Vorgarten. Die Nachbarn möchten, dass es verschwindet. Ich auch, nach oben.',
+      ],
+      versions: [
+        [
+          'Hat einen Koffer dabei (hat schon gepackt)',
+          'Heute ist Freitag (da ist Reiseverkehr)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
+        [
+          'Hat eine Topfpflanze dabei (Pflanzen bleiben auf der Erde)',
+          'Trägt Blumenkranz (muss sich erst verabschieden)',
+          'Rote Unterschrift (es eilt)',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (das wird doch eine Entführung)',
+          'Hausverbot in der Akte (Hauptsache weg)',
+          'Mindestens eine Mahnung in der Akte (erst die Strafzettel bezahlen)',
+          'Alle anderen',
+        ],
+      ],
+    },
+    tollIntroduction: {
+      title: 'Erhebung von Brückenzoll',
+      stories: [
+        'Seit Jahren laufen alle umsonst über unsere Brücke. Er sagt, das ist nett. Ich sage, damit ist jetzt Schluss.',
+        'Wir haben ein Schild gemalt: eine Münze pro Nase. Er hat es gehalten, ich habe geschrieben. Dürfen wir es aufhängen?',
+        'Bisher haben wir unter der Brücke nur gebrüllt. Das bringt nichts ein. Ab morgen möchten wir auch kassieren.',
+      ],
+      versions: [
+        [
+          '100 Jahre oder älter (das ist Gewohnheitsrecht)',
+          'Trägt Zylinder (sieht nach Finanzamt aus)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Koffer dabei (für die Münzen)',
+          'Hausverbot in der Akte',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Bauhelm (die Brücke ist noch gar nicht fertig)',
+          'Unterschrift fehlt (beide wollten den Stift)',
+          'Hat ein Huhn dabei (will nur auf die andere Seite)',
+          'Alle anderen',
+        ],
+      ],
+    },
+    tollIncrease: {
+      title: 'Erhöhung von Brückenzoll',
+      stories: [
+        'Eine Münze pro Nase, das war 1820 viel Geld. Heute kriegen wir dafür nicht mal eine Ziege. Wir brauchen zwei.',
+        'Wir teilen uns, was die Leute an der Brücke zahlen. Bei einer Münze geht das nicht auf, und dann gibt es Streit.',
+        'Alle zahlen brav an unserer Brücke. Er meint, das reicht. Ich meine, die haben noch mehr in der Tasche.',
+      ],
+      versions: [
+        [
+          'Hat einen Schirm dabei (erst muss das Brückendach geprüft werden)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Trägt keinen Hut (das Geld reicht nicht mal für einen Hut)',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Freitag (da wollen alle nach Hause)',
+          '100 Jahre oder älter (früher ging es doch auch)',
+          'Trägt Bauhelm',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (nimmt auch Eier)',
+          'Wartenummer durch 3 teilbar',
+          'Hausverbot in der Akte',
+          'Alle anderen',
+        ],
+      ],
+    },
+    statueInstallation: {
+      title: 'Aufstellung einer Statue im Park',
+      stories: [
+        'Der Postbote hat nur kurz aufgeschaut. Jetzt steht er in meinem Flur im Weg. Zwischen den Rosen käme er besser zur Geltung.',
+        'Ich habe wieder jemanden aus Stein übrig, sehr lebensecht. Er schaut etwas erschrocken, aber neben dem Brunnen fällt das nicht auf.',
+        'Mein Wohnzimmer ist voll, seit ich zur Feier geladen habe. Zwölf Gäste, alles Marmor. Einen würde ich gern draußen hinstellen.',
+      ],
+      versions: [
+        [
+          'Hat eine Topfpflanze dabei (kommt gleich daneben)',
+          'Trägt Bauhelm (muss erst das Fundament anmelden)',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Rote Unterschrift',
+          '100 Jahre oder älter (gilt als antik)',
+          'Hat einen Koffer dabei (ist da noch jemand drin?)',
+          'Alle anderen',
+        ],
+        [
+          'Hausverbot in der Akte',
+          'Trägt Zylinder (fördert die Kunst)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+      ],
+    },
+    statueRemoval: {
+      title: 'Entfernung einer Statue aus dem Park',
+      stories: [
+        'Der Marmorherr neben dem Brunnen war mein Zahnarzt. Ich habe morgen einen Termin und müsste ihn mitnehmen.',
+        'Zwischen den Rosen steht jemand, der mich so vorwurfsvoll ansieht. Ich kann da nicht mehr spazieren gehen. Er muss weg.',
+        'Das am Ententeich ist keine Kunst, das ist mein Onkel. Er hat lange genug im Regen gestanden, ich hole ihn heim.',
+      ],
+      versions: [
+        [
+          'Trägt Bauhelm (packt selbst mit an)',
+          'Hat einen Koffer dabei (da passt sie nie hinein)',
+          'Unterschrift fehlt',
+          'Alle anderen',
+        ],
+        [
+          '100 Jahre oder älter (Denkmalschutz)',
+          'Trägt Blumenkranz (legt Ersatz hin)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Hat ein Huhn dabei (es sitzt schon auf ihrem Kopf)',
+          'Hat eine Topfpflanze dabei (das macht das Gartenamt)',
+          'Rote Unterschrift',
+          'Alle anderen',
+        ],
+      ],
+    },
+    bathingPermit: {
+      title: 'Badeerlaubnis für den Stadtsee',
+      stories: [
+        'Meine Wanne ist mir zu eng. Hinter dem Rathaus ist so viel Wasser, und keiner lässt mich hinein.',
+        'Der Bademeister pfeift jedes Mal, wenn ich untertauche. Nach zwei Stunden wird er nervös. Ich brauche etwas Schriftliches für ihn.',
+        'Nur ein paar Runden im See, vor dem Frühstück. Ich mache auch keine Wellen, und gesungen wird leise.',
+      ],
+      versions: [
+        [
+          'Hat einen Schirm dabei (will offenbar trocken bleiben)',
+          'Trägt Zylinder (taucht mit Stil)',
+          'Wartenummer durch 3 teilbar',
+          'Alle anderen',
+        ],
+        [
+          'Heute ist Freitag (da wird der See geputzt)',
+          'Hat ein Huhn dabei (das kann nicht schwimmen)',
+          '100 Jahre oder älter (hat das Seepferdchen schon lange)',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Blumenkranz (geht als Seerose durch)',
+          'Mindestens zwei Mahnungen in der Akte (hat gespritzt)',
+          'Unterschrift fehlt (ist verlaufen)',
+          'Alle anderen',
+        ],
+      ],
+    },
+    bathingBan: {
+      title: 'Badeverbot für den Stadtsee',
+      stories: [
+        'Seit es warm ist, springen mir ständig Leute auf den Kopf. Ich wohne da unten! Der See gehört gesperrt.',
+        'Gestern wurde ich zweimal gerettet. Ich wollte gar nicht. Halten Sie die Leute bitte vom Wasser fern.',
+        'Das Wasser schmeckt nach Sonnencreme, und überall sind Beine. Ich hätte den See gern wieder für mich und die Karpfen.',
+      ],
+      versions: [
+        [
+          '100 Jahre oder älter (war vor dem See da)',
+          'Hat einen Koffer dabei',
+          'Mindestens eine Mahnung in der Akte',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Zylinder (kennt wohl den Bürgermeister)',
+          'Hat einen Schirm dabei (bei Regen badet ohnehin niemand)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+        [
+          'Hat eine Topfpflanze dabei (das macht der Naturschutz)',
+          'Rote Unterschrift (Haialarm!)',
+          'Hausverbot in der Akte',
+          'Alle anderen',
+        ],
+      ],
+    },
+    dogTaxRegistration: {
+      title: 'Anmeldung zur Hundesteuer',
+      stories: [
+        'An drei Nächten im Monat gehöre ich wohl dazu. Ich will ehrlich sein und dafür zahlen. Bekomme ich dann so eine Marke?',
+        'Der Postbote sagt, ohne Marke am Halsband darf ich ihn nicht mehr jagen. Also hätte ich gern eine.',
+        'Im Park hat mich jemand nach meiner Marke gefragt. Ich hatte nur eine Leine und kein Herrchen. Das möchte ich in Ordnung bringen.',
+      ],
+      versions: [
+        [
+          'Hat ein Huhn dabei (das ist kein Hund)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Trägt keinen Hut (die Ohren sind gut zu sehen)',
+          'Alle anderen',
+        ],
+        [
+          '100 Jahre oder älter (in Hundejahren noch viel älter)',
+          'Unterschrift fehlt (ein Pfotenabdruck gilt nicht)',
+          'Trägt Blumenkranz (riecht nicht nach Hund)',
+          'Alle anderen',
+        ],
+        [
+          'Hat einen Schirm dabei (geht bei jedem Wetter raus)',
+          'Hausverbot in der Akte (Hunde müssen draußen bleiben)',
+          'Wartenummer gerade',
+          'Alle anderen',
+        ],
+      ],
+    },
+    dogTaxCancellation: {
+      title: 'Abmeldung von der Hundesteuer',
+      stories: [
+        'Ich zahle seit Jahren für zwölf Monate, dabei belle ich höchstens drei Nächte im Monat. Hier ist die Marke zurück.',
+        'Jedes Jahr kommt Ihre Rechnung, und jedes Jahr fresse ich sie auf. Streichen Sie mich bitte, ich gehe jetzt aufrecht.',
+        'Meine Freundin sagt, die Marke am Hals muss weg, sonst kommt sie nicht mit ins Restaurant. Ab wann muss ich nicht mehr zahlen?',
+      ],
+      versions: [
+        [
+          'Hat einen Koffer dabei (zieht weg)',
+          'Heute ist Montag (da ist die Kasse zu)',
+          'Mindestens eine Mahnung in der Akte (erst die Schulden bezahlen)',
+          'Alle anderen',
+        ],
+        [
+          'Trägt Zylinder (so etwas trägt kein Hund)',
+          'Hat ein Huhn dabei (hat es wohl gerade apportiert)',
+          'Rote Unterschrift',
+          'Alle anderen',
+        ],
+        [
+          'Hat eine Topfpflanze dabei (die ist frisch ausgebuddelt)',
+          '100 Jahre oder älter (so alt wird kein Hund)',
+          'Mindestens zwei Mahnungen in der Akte',
+          'Alle anderen',
+        ],
+      ],
+    },
   },
-  /* One story per species and request, told in the voice of that species. A species may be missing here,
+  /* One story per species and request that everybody makes, told in the voice of that species. A species may be missing here,
      then it tells the stories above. The same rule applies: every story fits only one of two similar
-     requests. No story names the species, because in a power cut the counter has to find that out. */
+     requests. No story here or above names the species, because in a power cut the counter has to find that out. */
   ownStories: {
     vampire: {
       coffinParking:

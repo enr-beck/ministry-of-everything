@@ -6,7 +6,7 @@ import * as R from './rules.ts';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 8;
+export const SHIFT_VERSION = 9;
 
 export interface Applicant extends R.Facts {
   name: string;
@@ -154,7 +154,9 @@ export function makeShift(code: string): Shift {
   const { below, pick, shuffle } = drawWith(random);
 
   const species = shuffle(R.SPECIES);
-  const requests = shuffle([...R.REQUESTS.keys()]);
+  const requestsOf = (kind?: R.Species) =>
+    [...R.REQUESTS.keys()].filter((i) => R.REQUESTS[i]!.only === kind);
+  const requests = shuffle(requestsOf());
   const groups = shuffle(names);
   const files: PersonFile[] = [];
   const cases: Applicant[] = [];
@@ -168,10 +170,11 @@ export function makeShift(code: string): Shift {
       banned: random() < 0.3,
     }));
     files.push(...group);
+    const own = requestsOf(species[i]);
     cases.push({
       ...group[0]!,
       species: species[i]!,
-      request: requests[i]!,
+      request: own.length && random() < R.OWN_REQUEST_CHANCE ? pick(own) : requests[i]!,
       hat: pick(R.HATS),
       item: pick(R.ITEMS),
       age: pick(R.AGES),

@@ -2,10 +2,6 @@
 
 Possible changes that are not in the game yet. Nothing here is decided, and there is no order. Whoever builds an entry removes it from this file in the same pull request.
 
-## Requests per applicant
-
-Every kind of applicant has stories of its own, but all of them make the same requests. Some could get requests that only they make.
-
 ## Roles, for up to six players
 
 - **Post room** (*Poststelle*): gets the passwords and circulars, but does not know who needs them.
