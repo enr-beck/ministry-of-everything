@@ -1,5 +1,7 @@
 /* What the devices and the room server (server/) tell each other: the clock, events and, after the shift, how
    it went. The server never learns a solution. */
+import { DESKS, type Desk, type Seat, type Seats } from './desks.ts';
+import { TIMES, type TimeId } from './rules.ts';
 import { readReview, type ShiftReview } from './shift-review.ts';
 
 /* Below the page, so that the game also works in a subfolder */
@@ -20,18 +22,40 @@ export interface RoomState {
   review?: ShiftReview | undefined;
 }
 
+/* The next shift, with everything that the new counter would otherwise choose on the start screen */
+export interface NextShift {
+  code: string;
+  time: TimeId;
+  quirks: boolean;
+}
+
 /* The counter opens the room with its first message and repeats the message whenever something changes.
    The key proves that it is the same counter, for example after a reload. */
 export type ClientMessage =
   | { type: 'host'; code: string; key: string; state: RoomState }
-  | { type: 'join'; code: string }
+  /* "device" is random. It proves that a new connection is the same device, which may keep its desk.
+     Both are missing from versions that did not hand out desks. */
+  | { type: 'join'; code: string; device?: string | undefined; desk?: Desk | undefined }
+  /* After the shift, the counter sends everyone to the next one */
+  | ({ type: 'next'; seats: Seats } & NextShift)
   /* This desk looks busy while the boss is at every desk */
   | { type: 'busy' }
   | { type: 'close' };
 export type ServerMessage =
   /* "others" does not count the counter, "busy" is how many of them look busy for the boss,
-     "host" says whether the counter is connected */
-  | { type: 'room'; state: RoomState; others: number; busy: number; host: boolean }
+     "host" says whether the counter is connected, "desks" are the ones that are taken */
+  | {
+      type: 'room';
+      state: RoomState;
+      others: number;
+      busy: number;
+      host: boolean;
+      desks: Desk[];
+    }
+  /* Somebody else has the desk that this device wanted */
+  | { type: 'occupied'; desk: Desk }
+  /* The next shift, and where this device sits in it. null: it has to choose a desk */
+  | ({ type: 'next'; seat: Seat | null } & NextShift)
   /* There is no such room, the room is over, another counter has a room with this code */
   | { type: 'none' }
   | { type: 'closed' }
@@ -39,6 +63,10 @@ export type ServerMessage =
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 const isOneOf = <T>(list: readonly T[], x: unknown): x is T => list.includes(x as T);
+const ALL_DESKS = Object.keys(DESKS[4]) as Desk[];
+const SEATS: Seat[] = ['counter', ...ALL_DESKS];
+const isCode = (x: unknown): x is string => typeof x === 'string' && /^[A-Z]{6}$/.test(x);
+const isKey = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x);
 const DAY = 24 * 60 * 60 * 1000;
 
 function readState(x: unknown): RoomState | undefined {
@@ -54,6 +82,20 @@ function readState(x: unknown): RoomState | undefined {
   return review && { ...state, review };
 }
 
+function readNext({ code, time, quirks }: Record<string, unknown>): NextShift | undefined {
+  if (!isCode(code) || typeof time !== 'string' || !Object.hasOwn(TIMES, time)) return;
+  return typeof quirks === 'boolean' ? { code, time: time as TimeId, quirks } : undefined;
+}
+
+/* Every seat at most once, or two devices would open the same shift */
+function readSeats(x: unknown): Seats | undefined {
+  if (!isRecord(x)) return;
+  const entries = Object.entries(x);
+  if (!entries.every(([from, to]) => isOneOf(SEATS, from) && isOneOf(SEATS, to))) return;
+  if (new Set(entries.map(([, to]) => to)).size < entries.length) return;
+  return Object.fromEntries(entries);
+}
+
 function parse(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -66,22 +108,38 @@ export function readClientMessage(text: string): ClientMessage | undefined {
   const x = parse(text);
   if (!isRecord(x)) return;
   if (x.type === 'close' || x.type === 'busy') return { type: x.type };
-  const { code, key } = x;
-  if (typeof code !== 'string' || !/^[A-Z]{6}$/.test(code)) return;
-  if (x.type === 'join') return { type: 'join', code };
+  const { code, key, device, desk } = x;
+  if (!isCode(code)) return;
+  if (x.type === 'join') {
+    if (device !== undefined && !isKey(device)) return;
+    if (desk !== undefined && !isOneOf(ALL_DESKS, desk)) return;
+    return { type: 'join', code, device, desk };
+  }
+  if (x.type === 'next') {
+    const next = readNext(x);
+    const seats = readSeats(x.seats);
+    return next && seats && { type: 'next', seats, ...next };
+  }
   const state = readState(x.state);
-  if (x.type === 'host' && typeof key === 'string' && /^[0-9a-f]{32}$/.test(key) && state)
-    return { type: 'host', code, key, state };
+  if (x.type === 'host' && isKey(key) && state) return { type: 'host', code, key, state };
   return;
 }
 
 export function readServerMessage(text: string): ServerMessage | undefined {
   const x = parse(text);
   if (!isRecord(x)) return;
-  const { type, others, busy, host } = x;
+  const { type, others, busy, host, desk, seat } = x;
   if (type === 'none' || type === 'closed' || type === 'taken') return { type };
+  if (type === 'occupied') return isOneOf(ALL_DESKS, desk) ? { type, desk } : undefined;
+  if (type === 'next') {
+    const next = readNext(x);
+    return next && (seat === null || isOneOf(SEATS, seat)) ? { type, seat, ...next } : undefined;
+  }
   const state = readState(x.state);
   if (type !== 'room' || !state || typeof host !== 'boolean') return;
   if (typeof others !== 'number' || typeof busy !== 'number') return;
-  return { type, state, others, busy, host };
+  const desks = Array.isArray(x.desks)
+    ? ALL_DESKS.filter((k) => (x.desks as unknown[]).includes(k))
+    : [];
+  return { type, state, others, busy, host, desks };
 }

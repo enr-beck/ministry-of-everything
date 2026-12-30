@@ -2,6 +2,23 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.43] - 2026-12-30 15:51 UTC - Everybody swap
+
+<!-- highlight -->
+
+### Added
+
+- With connected devices, the next shift starts for everyone at the press of a button, and with the roles swapped: somebody else is at the counter, and nobody has to enter a new code. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+- With connected devices, a waiting room shows who is already there before the shift begins. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+
+### Changed
+
+- With connected devices, each desk is given out only once. Whoever comes later sees which ones are still free. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+
+### Fixed
+
+- With five tabs on a narrow phone, the word “Rundschreiben” (circulars) is no longer cut off in German. ([#PR](https://github.com/enr-beck/ministry-of-everything/pull/PR))
+
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 
 ### Fixed

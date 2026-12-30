@@ -11,10 +11,11 @@ import {
   stampHandle,
   tubePost,
 } from './art.ts';
-import { desksFor, helperDesk } from './desks.ts';
+import { drawCrew, seatName } from './crew.ts';
+import { desksFor, helperDesk, type Seat, swapSeats } from './desks.ts';
 import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
-import { enterRoom, leaveRoom, newKey, type RoomView, share } from './room.ts';
+import { enterRoom, leaveRoom, newKey, type RoomView, share, startNext } from './room.ts';
 import * as R from './rules.ts';
 import {
   $,
@@ -180,9 +181,29 @@ function drawRoom() {
   const others = isOpen ? t.connected(room!.others, all) : t.lost;
   $('counter-room').textContent = state.room ? others : '';
   $('connected').textContent = !state.room ? '' : room?.status === 'taken' ? t.taken : others;
+  drawCrew($('counter-crew'), room, players(), 'counter');
+  $('others').hidden = !$('counter-crew').hidden;
+  drawSwap();
   const fault = sharedEvent() && stationFault(room, players());
   stationBox($('counter-station'), 'counter', fault, stations, players());
 }
+
+/* The next shift with swapped roles, as long as somebody is there to swap with */
+const nextSeats = () =>
+  room?.status === 'open' && room.phase === 'over' ? swapSeats(players(), room.desks) : undefined;
+
+function drawSwap() {
+  const seats = nextSeats();
+  const box = document.getElementById('swap');
+  if (!state.end || !box) return;
+  box.hidden = !seats;
+  $('again').classList.toggle('go', !seats);
+  if (!seats) return;
+  const next = (Object.keys(seats) as Seat[]).find((seat) => seats[seat] === 'counter')!;
+  $('swap-text').textContent = texts.end.swapText(seatName(next), seatName(seats.counter!));
+}
+
+const newShiftCode = () => newCode(language, players(), readCode(state.code)!.level);
 
 function tick() {
   if (current?.role !== 'counter') {
@@ -319,6 +340,7 @@ function draw() {
   $('case-number').textContent =
     state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, shift.cases.length);
   $('waiting').hidden = state.case >= 0;
+  $('swapped').hidden = !state.swapped;
   $('others').textContent = texts.waiting.others(
     desksFor(players()).map(([k]) => texts.desks[k].name),
   );
@@ -1051,13 +1073,18 @@ function drawEnd() {
     shift,
     { ...state, end, endedAt },
     `<p>${t.swap}</p>` +
+      `<div id="swap" hidden><button class="go" id="swap-roles">${t.swapRoles}</button><p id="swap-text"></p></div>` +
       `<div class="row"><button class="go" id="again">${t.again}</button><button id="home">${t.home}</button></div>`,
   );
+  drawSwap();
+  $('swap-roles').onclick = () => {
+    const seats = nextSeats();
+    /* The answer brings this device to the next shift like all the others */
+    if (seats) startNext({ code: newShiftCode(), time: state.time, quirks: state.quirks }, seats);
+  };
   $('again').onclick = () => {
-    const { level } = readCode(state.code)!;
-    const code = newCode(language, players(), level);
     /* The others leave the old room and find the new one with the new code */
-    openCounter(newCounter(code, state.time, state.quirks, state.room && newKey()));
+    openCounter(newCounter(newShiftCode(), state.time, state.quirks, state.room && newKey()));
   };
   $('home').onclick = () => {
     leave();

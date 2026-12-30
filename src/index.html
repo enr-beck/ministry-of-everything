@@ -143,10 +143,12 @@
       </div>
       <main>
         <div id="waiting" class="paper wait">
+          <p id="swapped" class="swapped" data-t="room.crew.counterSwapped" hidden></p>
           <h2 data-t="waiting.title"></h2>
           <div id="big-code" class="big-code"></div>
           <p id="others"></p>
           <p id="connected" role="status"></p>
+          <div id="counter-crew" class="crew" hidden></div>
           <p data-t="waiting.text"></p>
           <button class="go" id="next" data-t="waiting.next"></button>
         </div>
@@ -216,6 +218,12 @@
         </div>
       </div>
       <main>
+        <!-- Until the shift begins: who else is in the room -->
+        <div id="crew-box" class="paper" role="status" hidden>
+          <h2 id="crew-title"></h2>
+          <div id="archive-crew" class="crew"></div>
+          <p data-t="room.crew.text"></p>
+        </div>
         <div id="choose-desk" class="paper wait" hidden></div>
         <!-- On a phone a bar at the bottom, see src/archive.css -->
         <div id="tab-bar" hidden>
