@@ -106,7 +106,7 @@ npm run dev
 | `npm run typecheck` | Checks the types, also of the tests and of the service worker |
 | `npm test` | Checks codes, rules and texts, for example that every rule can apply, that all languages are complete and both changelogs match. Also checks the room server |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
-| `npm run website` | Puts texts and pictures for the page on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. The texts are in `scripts/website-texts.ts` |
+| `npm run website` | Puts texts and pictures for the page on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `scripts/website-texts.ts` |
 | `npm run format` | Formats the code |
 
 Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing).
