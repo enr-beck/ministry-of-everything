@@ -8,7 +8,7 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Added
 
-- Some applicants now have requests that nobody else makes. There are twelve new ones, always two that are easy to mix up, each with stories and rules of its own. ([#48](https://github.com/enr-beck/ministry-of-everything/pull/48))
+- Some applicants now have requests that nobody else makes. There are twelve new ones, always two that are easy to mix up, each with stories and rules of its own. ([#49](https://github.com/enr-beck/ministry-of-everything/pull/49))
 
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 
