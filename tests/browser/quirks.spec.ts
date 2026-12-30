@@ -74,10 +74,10 @@ test('the archive knows the words of the witch', async ({ page, context }) => {
   await expectToFit(page);
   await stamp(page, { ...right, fee: (right.fee + 1) % 4 });
   await expect(page.locator('#stamp-options :checked')).toHaveCount(1);
-  await page.locator('#stamp-options').getByText(word!, { exact: true }).click();
+  await page.locator('#stamp-options').getByRole('radio', { name: word!, exact: true }).check();
   await page.locator(`#fee${right.fee}`).check();
   await page.locator('#submit').click();
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
   await expect(page.locator('#stamp-options')).toContainText(t.stamps[0]!);
 });
 
@@ -194,7 +194,7 @@ test('the form of Medusa is in mirror writing', async ({ page }) => {
   await expectToFit(page);
   /* Whoever comes next has a normal form again */
   await stamp(page, solve(makeShift(code), 0));
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
   await expect(page.locator('#fields')).toHaveCSS('transform', 'none');
 });
 

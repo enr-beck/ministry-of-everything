@@ -245,14 +245,14 @@ test('the head of office has more cases and less time, also in the next shift', 
 }) => {
   await page.clock.install();
   await openCounter(page, { level: 'headOfOffice', quirks: false });
-  await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
+  await expect(page.locator('#case-number')).toHaveText('Fall 1/6');
   await page.clock.fastForward('07:50');
   await expect(page.locator('#end')).toBeHidden();
   await page.clock.fastForward('00:11');
   await expect(page.locator('#end')).toContainText(LANGUAGES.de.end.title.time);
   await page.locator('#again').click();
   await page.locator('#next').click();
-  await expect(page.locator('#case-number')).toHaveText('Fall 1 von 6');
+  await expect(page.locator('#case-number')).toHaveText('Fall 1/6');
   await expect(page.locator('#clock')).toHaveText('8:00');
 });
 

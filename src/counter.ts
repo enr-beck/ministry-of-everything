@@ -1,5 +1,14 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
-import { bossArt, faxMachine, sandwich, scene, signArt, signatureArt, tubePost } from './art.ts';
+import {
+  bossArt,
+  faxMachine,
+  sandwich,
+  scene,
+  signArt,
+  signatureArt,
+  stampHandle,
+  tubePost,
+} from './art.ts';
 import { desksFor, helperDesk } from './desks.ts';
 import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
@@ -34,7 +43,12 @@ import { stationBox } from './station-box.ts';
 import { stationFault, type StationFaults, stationFaults } from './station-faults.ts';
 import { storyFor } from './stories.ts';
 
-const PAPER_COLOURS = ['#ffc4d0', '#ffe66b', '#b9ccff'];
+/* Front and edge */
+const PAPER_COLOURS = [
+  ['#ffc4d0', '#e795a7'],
+  ['#ffe66b', '#dbb92b'],
+  ['#b9ccff', '#8aa3e6'],
+] as const;
 /* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
 const TORCH_START = { x: 55, y: 105 };
 const TORCH_STEP = 20;
@@ -111,8 +125,12 @@ export function openCounter(newState: CounterState) {
   openRoom();
   $<HTMLFormElement>('decision').reset();
   $('message').textContent = '';
-  drawOptions('fee', R.FEES);
-  drawOptions('paper', texts.papers, { style: (i) => `--f:${PAPER_COLOURS[i]}` });
+  drawOptions('fee', R.FEES.map(coin));
+  drawOptions(
+    'paper',
+    texts.papers.map((name) => `<span class="stack">${name}</span>`),
+    { style: (i) => `--f:${PAPER_COLOURS[i]![0]};--edge:${PAPER_COLOURS[i]![1]}` },
+  );
   drawnStamps = '';
   torch = TORCH_START;
   drawSoundButton($('sounds'), texts.bar.sounds);
@@ -215,7 +233,7 @@ function tickClock() {
 
 function drawOptions(
   name: string,
-  labels: readonly (string | number)[],
+  labels: readonly string[],
   {
     style = () => '',
     order = labels.map((_, i) => i),
@@ -229,6 +247,53 @@ function drawOptions(
     .join('');
 }
 
+/* The colours are in src/counter.css */
+const coin = (fee: number) => `<span class="coin coin-${fee}">${fee}</span>`;
+
+/* Under the witch's curse all stamps look the same, or their colours would give them away */
+const stampTool = (word: string, kind: number | 'cursed') =>
+  `<span class="tool tool-${kind}">${stampHandle}<b>${word}</b></span>`;
+const isCursed = () => activeQuirk() === 'witch';
+const wordOn = (stamp: number) =>
+  isCursed() ? texts.quirks.witch.words[shift.quirks.curse[stamp]!]! : texts.stamps[stamp]!;
+
+/* Puts the fee and the paper for the copy on the desk as soon as they are chosen */
+function drawChoice() {
+  const chosen = new FormData($<HTMLFormElement>('decision'));
+  const paper = chosen.get('paper');
+  $('carbon').hidden = paper === null;
+  if (paper !== null) $('carbon').style.background = PAPER_COLOURS[Number(paper)]![0];
+  const fee = chosen.get('fee');
+  $('paid').innerHTML = fee === null ? '' : coin(R.FEES[Number(fee)]!);
+}
+$('decision').onchange = drawChoice;
+
+/* The stamp comes down on a copy of the form, which then disappears. So nobody has to wait for it. */
+function showStamping(stamp: number, right: boolean) {
+  document.querySelector('.stamping')?.remove();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const copy = $('sheet').cloneNode(true) as HTMLElement;
+  for (const e of [copy, ...copy.querySelectorAll('[id], [data-field]')]) {
+    /* The styles need to know the parts, everything else must only find the real form */
+    if (e.id) e.classList.add(e.id);
+    e.removeAttribute('id');
+    e.removeAttribute('data-field');
+  }
+  copy.classList.add('stamping', right ? 'accepted' : 'refused');
+  copy.inert = true;
+  const kind = isCursed() ? 'cursed' : stamp;
+  copy.insertAdjacentHTML(
+    'beforeend',
+    `<b class="imprint tool-${kind}">${wordOn(stamp)}</b>${stampTool(wordOn(stamp), kind)}`,
+  );
+  copy.onanimationend = (e) => {
+    if (e.target === copy) copy.remove();
+  };
+  /* When the shift ends in the meantime */
+  copy.onanimationcancel = copy.onanimationend;
+  $('sheet').after(copy);
+}
+
 /* Only redrawn for a new case, so that the choice stays after a complaint */
 let drawnStamps = '';
 function drawStamps(cursed: boolean) {
@@ -236,13 +301,11 @@ function drawStamps(cursed: boolean) {
   if (key === drawnStamps) return;
   drawnStamps = key;
   $('stamp-options').classList.toggle('cursed', cursed);
-  if (cursed)
-    drawOptions(
-      'stamp',
-      texts.stamps.map((_, i) => texts.quirks.witch.words[shift.quirks.curse[i]!]!),
-      { order: shift.quirks.order },
-    );
-  else drawOptions('stamp', texts.stamps);
+  drawOptions(
+    'stamp',
+    texts.stamps.map((_, i) => stampTool(wordOn(i), cursed ? 'cursed' : i)),
+    cursed ? { order: shift.quirks.order } : {},
+  );
 }
 
 function draw() {
@@ -251,7 +314,11 @@ function draw() {
   shareShift();
   drawRoom();
   $('counter-code').textContent = $('big-code').textContent = state.code;
-  $('complaints').textContent = texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS);
+  $('complaints').innerHTML =
+    `<span class="unseen">${texts.bar.complaints(state.complaints, R.MAX_COMPLAINTS)}</span>` +
+    Array.from({ length: R.MAX_COMPLAINTS }, (_, i) =>
+      i < state.complaints ? '<i class="full"></i>' : '<i></i>',
+    ).join('');
   $('case-number').textContent =
     state.case < 0 ? '' : texts.bar.caseOf(state.case + 1, shift.cases.length);
   $('waiting').hidden = state.case >= 0;
@@ -296,6 +363,7 @@ function draw() {
   );
   drawFields(c, quirk);
   drawStamps(quirk === 'witch');
+  drawChoice();
   drawMotto();
   drawCirculars();
   /* First, because it begins the lunch break, which everything else waits for */
@@ -371,8 +439,9 @@ function drawMotto() {
   $('motto').hidden = !shift.motto;
   if (!shift.motto) return;
   const t = texts.counter.motto;
-  $('motto').innerHTML =
-    `<h3>${t.title(texts.mottos[shift.motto].title)}</h3><p>${t.text(texts.desks.archive)}</p>`;
+  /* What to do with it is only explained once, so that the desk stays clear */
+  const explanation = state.case ? '' : `<p>${t.text(texts.desks.archive)}</p>`;
+  $('motto').innerHTML = `<h3>${t.title(texts.mottos[shift.motto].title)}</h3>${explanation}`;
 }
 
 function drawCirculars() {
@@ -886,17 +955,21 @@ $('decision').onsubmit = (e) => {
   const parts = ['stamp', 'fee', 'paper'] as const;
   if (!parts.every((k) => chosen.has(k))) {
     $('message').textContent = t.incomplete;
+    $('message').scrollIntoView({ block: 'nearest' });
     return;
   }
-  play('stamp');
+  /* When the stamp hits the paper */
+  play('stamp', 0.12);
   const right = solve(shift, state.case);
   const wrong = parts.filter((k) => Number(chosen.get(k)) !== right[k]);
+  showStamping(Number(chosen.get('stamp')), !wrong.length);
   if (wrong.length) {
     const answer = Object.fromEntries(wrong.map((k) => [k, Number(chosen.get(k))]));
     record().mistakes.push({ kind: 'answer', answer });
     if (complain()) return;
     draw();
     $('message').textContent = t.wrong[wrong.length]!;
+    $('message').scrollIntoView({ block: 'nearest' });
     return;
   }
   const done = texts.requests[R.REQUESTS[currentCase().request]!.id].title;

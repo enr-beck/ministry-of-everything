@@ -2,6 +2,13 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.35] - 2026-12-30 12:18 UTC - A real desk
+
+### Changed
+
+- The counter now has a desk with stamps, coins and coloured paper instead of a form with buttons. The fee and the paper you choose land next to the form, and the stamp comes down on it with a bang. ([#38](https://github.com/enr-beck/ministry-of-everything/pull/38))
+- On a phone, a normal case at the counter fits on one screen. The bar at the top is flatter, and three circles count the complaints. ([#38](https://github.com/enr-beck/ministry-of-everything/pull/38))
+
 ## [0.1.34] - 2026-12-30 00:29 UTC - Trouble at the other desks
 
 <!-- highlight -->

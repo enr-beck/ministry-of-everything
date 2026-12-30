@@ -84,10 +84,12 @@ $('archive-form').onsubmit = (e) => {
 
 /* Leaving needs a second click, except when the shift is over */
 for (const button of document.querySelectorAll<HTMLButtonElement>('.leave')) {
+  const label = button.querySelector('span')!;
   let sure = false;
   const reset = () => {
     sure = false;
-    button.textContent = texts.bar.leave;
+    label.textContent = texts.bar.leave;
+    button.classList.remove('sure');
   };
   button.onclick = () => {
     if (sure || (state?.role === 'counter' ? state.end : state?.ended)) {
@@ -97,7 +99,8 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.leave')) {
       return;
     }
     sure = true;
-    button.textContent = texts.bar.sure;
+    label.textContent = texts.bar.sure;
+    button.classList.add('sure');
     setTimeout(reset, 3000);
   };
 }

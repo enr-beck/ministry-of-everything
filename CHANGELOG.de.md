@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.35] - 2026-12-30 12:18 UTC - Ein richtiger Schreibtisch
+
+### Geändert
+
+- Der Schalter hat jetzt einen Schreibtisch mit Stempeln, Münzen und farbigem Papier statt eines Formulars mit Knöpfen. Gebühr und Papier landen nach der Wahl beim Formular, und der Stempel knallt sichtbar darauf.
+- Auf dem Handy passt ein normaler Fall am Schalter auf einen Bildschirm. Die Leiste oben ist flacher, und drei Kreise zählen die Beschwerden.
+
 ## [0.1.34] - 2026-12-30 00:29 UTC - Ärger an den anderen Plätzen
 
 ### Neu

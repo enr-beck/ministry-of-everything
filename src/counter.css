@@ -1,0 +1,539 @@
+/* The counter during a shift: the applicant behind the counter, below it the desk with form, stamps, coins and
+   paper. The wall and the wood continue the drawing (scene() in src/art.ts), so they are the same in all colours. */
+
+/* Read out, but not visible */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The bar in one line, even on a small phone */
+#counter .bar > div {
+  padding-block: 2px;
+  gap: 0 14px;
+}
+#complaints {
+  position: relative;
+  display: flex;
+  gap: 4px;
+}
+#complaints i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+#complaints .full {
+  background: #ff8c9b;
+}
+@media (max-width: 480px) {
+  #counter .bar > div {
+    padding-inline: 8px 4px;
+    column-gap: 6px;
+    font-size: 15px;
+  }
+  #counter .bar button:not(.sure) {
+    width: 34px;
+    padding: 5px;
+  }
+  #complaints {
+    gap: 3px;
+  }
+  #complaints i {
+    width: 11px;
+    height: 11px;
+  }
+  #counter .bar .word {
+    display: none;
+  }
+}
+#counter:has(#desk:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+#counter main:has(#desk:not([hidden])) {
+  flex: 1;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+#desk {
+  container-type: inline-size;
+  /* The stamp may fly out of the picture */
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Behind the counter ---------- */
+
+.wall {
+  /* On a low screen a bit smaller, so that a normal case fits without scrolling */
+  --width: min(100cqw, 460px, max(300px, 43dvh));
+  --side: max(16px, (100cqw - 1080px) / 2);
+  --edge: calc(var(--width) * 252 / 360);
+  --ceiling: calc(var(--width) * 26 / 360);
+  position: relative;
+  background:
+    linear-gradient(#f1919f var(--ceiling), #fbd3d8 var(--ceiling) var(--edge), #a34a3a var(--edge))
+      bottom / 100% calc(var(--width) * 261 / 360) no-repeat,
+    #f1919f;
+  border-bottom: 7px solid #5e2118;
+}
+/* The lower edge of the drawing is the front of the counter, where the desk is now */
+.wall .window {
+  width: var(--width);
+  aspect-ratio: 360 / 261;
+  margin: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.wall:has(.dark) {
+  background: #100d17;
+}
+.wall .speech {
+  position: relative;
+  width: fit-content;
+  max-width: min(100% - 24px, 460px);
+  margin: 0 auto;
+  translate: 0 8px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--ink);
+  line-height: 1.3;
+}
+.wall .speech::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% - 8px);
+  width: 14px;
+  height: 14px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  background: var(--sheet);
+  transform: rotate(45deg);
+}
+
+/* ---------- The desk ---------- */
+
+.desktop {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px 12px 12px;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 118px, #5e2118 118px 120px),
+    repeating-linear-gradient(90deg, #0000 0 37px, #0001 37px 39px), #8a4030;
+}
+.alerts {
+  display: grid;
+  gap: 12px;
+}
+.alerts:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.file {
+  position: relative;
+}
+/* Over the edge of the counter, which saves space */
+.alerts:not(:has(> :not([hidden]))) + .file:has(.notes > :not([hidden])) {
+  margin-top: -26px;
+}
+.notes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: -4px;
+}
+.notes > div {
+  padding: 7px 11px;
+  background: #ffdf5c;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 1px 2px 0 #0004;
+  transform: rotate(1deg);
+}
+.notes h3 {
+  font-size: 15px;
+}
+#circulars {
+  background: #dfe8ff;
+  transform: rotate(-0.8deg);
+}
+#sheet,
+.stamping {
+  position: relative;
+}
+#sheet .form,
+.stamping .form {
+  position: relative;
+  padding: 6px 13px;
+  rotate: -0.6deg;
+  box-shadow: 0 1px 4px #0006;
+}
+.file .form h2 {
+  display: none;
+}
+.file .form dl {
+  margin: 0;
+}
+.file .form dl div {
+  gap: 8px;
+  padding: 2px 0;
+}
+.file .form dt {
+  width: 8em;
+  font-size: 13px;
+}
+.file .form dd {
+  line-height: 1.4;
+}
+#carbon,
+.carbon {
+  position: absolute;
+  inset: 7px -7px -7px 9px;
+  rotate: 1deg;
+  box-shadow: 0 2px 5px #0006;
+}
+/* At the edge, so that it never covers what the form says */
+#paid,
+.paid {
+  position: absolute;
+  right: 10px;
+  bottom: -24px;
+  z-index: 1;
+  rotate: 9deg;
+  pointer-events: none;
+}
+
+/* ---------- Stamps, coins and paper ---------- */
+
+#decision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#decision fieldset {
+  margin: 0;
+}
+#decision fieldset:first-of-type,
+#decision > :not(fieldset) {
+  grid-column: 1 / -1;
+}
+#decision legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#decision .opt label {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+#decision .opt label:has(:checked) {
+  outline: 0;
+}
+/* What is drawn must not catch the click */
+.tool,
+.coin,
+.stack {
+  pointer-events: none;
+}
+#stamp-options {
+  gap: 8px;
+}
+.tool {
+  --colour: #5b4a78;
+  --shade: #3b2e52;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  transition: translate 0.12s;
+}
+.tool-0 {
+  --colour: #23714a;
+  --shade: #175236;
+}
+.tool-1 {
+  --colour: #b3182b;
+  --shade: #7f0f1e;
+}
+.tool-2 {
+  --colour: #2134a6;
+  --shade: #141f70;
+}
+.tool svg {
+  width: 42px;
+  margin-bottom: -2px;
+}
+.tool b {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 3px 2px;
+  border: solid var(--colour);
+  border-width: 6px 6px 10px;
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    0 0 0 2px var(--ink),
+    0 6px 0 var(--ink);
+}
+.opt label:has(:checked) .tool {
+  translate: 0 -6px;
+}
+.opt label:has(:checked) .tool b {
+  box-shadow:
+    0 0 0 4px #ffd22e,
+    0 0 0 6px var(--ink),
+    0 14px 6px #0006;
+}
+/* Three long words below each other: these stamps lie on their side */
+#stamp-options.cursed .tool {
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+}
+#stamp-options.cursed .tool svg {
+  margin: 0;
+  rotate: -90deg;
+}
+#stamp-options.cursed .opt label:has(:checked) .tool {
+  translate: 6px 0;
+}
+#fee-options,
+#paper-options {
+  gap: 2px;
+  height: 100%;
+}
+.coin {
+  --metal: #ffd22e;
+  --rim: #c98f0c;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--metal);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow:
+    inset 0 0 0 3px var(--metal),
+    inset 0 0 0 5px var(--rim),
+    0 3px 0 var(--rim),
+    0 5px 0 var(--ink);
+}
+@media (max-width: 480px) {
+  .coin {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* Nothing to pay: only a place for a coin */
+.coin-0 {
+  border-style: dashed;
+  background: var(--sheet);
+  box-shadow: none;
+}
+.coin-5 {
+  --metal: #e09a69;
+  --rim: #a85c2c;
+}
+.coin-13 {
+  --metal: #dfe4ea;
+  --rim: #8d99a8;
+}
+.stack {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 6px);
+  max-width: 64px;
+  height: 46px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(225deg, #fff 9px, var(--ink) 9px 11px, var(--f) 11px);
+  font-size: 12.5px;
+  box-shadow:
+    3px 3px 0 var(--edge),
+    4px 4px 0 var(--ink);
+}
+.opt label:has(:checked) :is(.coin, .stack) {
+  outline: 4px solid #ffd22e;
+  outline-offset: 1px;
+}
+#submit {
+  min-height: 50px;
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 4px #141f70,
+    0 3px 0 #0006;
+}
+.desktop #message {
+  min-height: 0;
+  margin: 0;
+  color: #fff;
+}
+
+/* ---------- The moment of stamping ---------- */
+
+.stamping {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  pointer-events: none;
+  animation: hand-in 0.4s 0.75s ease-in both;
+}
+.stamping.refused {
+  animation-name: fade-away;
+}
+.imprint {
+  position: absolute;
+  right: 14px;
+  top: 34%;
+  padding: 7px 11px;
+  border: 4px solid;
+  border-radius: 7px;
+  color: var(--colour);
+  font-weight: 900;
+  font-size: 23px;
+  line-height: 1;
+  text-transform: uppercase;
+  rotate: -7deg;
+  opacity: 0;
+  animation: imprint 0.01s 0.14s forwards;
+}
+.imprint:not(.tool-0, .tool-1, .tool-2) {
+  --colour: #5b4a78;
+}
+.stamping .tool {
+  position: absolute;
+  right: 14px;
+  top: calc(34% - 44px);
+  width: 170px;
+  transition: none;
+  animation: slam 0.5s both;
+}
+.stamping .tool svg {
+  width: 66px;
+}
+.stamping .tool b {
+  padding-block: 7px;
+  font-size: 19px;
+}
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: translateY(-110px) rotate(-14deg) scale(1.15);
+  }
+  28%,
+  46% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(40px, -120px) rotate(12deg);
+  }
+}
+@keyframes imprint {
+  to {
+    opacity: 0.88;
+  }
+}
+@keyframes hand-in {
+  to {
+    opacity: 0;
+    transform: translateY(-160px) scale(0.8) rotate(-4deg);
+  }
+}
+@keyframes fade-away {
+  30% {
+    transform: translateX(-9px);
+  }
+  60% {
+    transform: translateX(9px);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 760px) {
+  .wall {
+    --width: min(46cqw, 476px);
+  }
+  .wall .window {
+    margin: 0 0 0 var(--side);
+  }
+  .wall .speech {
+    position: absolute;
+    top: 22%;
+    left: calc(var(--side) + var(--width) + 22px);
+    max-width: calc(100cqw - 2 * var(--side) - var(--width) - 22px);
+    margin: 0;
+    translate: none;
+    padding: 13px 18px;
+    font-size: 19px;
+  }
+  .wall .speech::after {
+    bottom: 16px;
+    left: -9px;
+    transform: rotate(135deg);
+  }
+  .desktop {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 40px;
+    padding: 22px max(16px, (100cqw - 1080px) / 2) 28px;
+  }
+  .alerts {
+    grid-column: 1 / -1;
+  }
+  .file .form dl div {
+    padding: 5px 0;
+  }
+  .file .form dt {
+    font-size: 14px;
+  }
+  #decision {
+    align-content: start;
+    gap: 18px 24px;
+  }
+  .tool svg {
+    width: 52px;
+  }
+  .tool b {
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .coin {
+    width: 50px;
+    height: 50px;
+    font-size: 19px;
+  }
+  .stack {
+    height: 54px;
+    font-size: 15px;
+  }
+}

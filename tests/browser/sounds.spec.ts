@@ -101,5 +101,5 @@ test('the game goes on without any audio', async ({ page }) => {
   const code = codeWith('de', (c) => c.species !== 'witch');
   await openCounter(page, { code, quirks: false });
   await stamp(page, solve(makeShift(code), 0));
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
 });

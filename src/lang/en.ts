@@ -236,7 +236,7 @@ const en: Texts = {
   },
   bar: {
     code: 'Code',
-    caseOf: (n, all) => `Case ${n} of ${all}`,
+    caseOf: (n, all) => `Case ${n}/${all}`,
     complaints: (n, all) => `Complaints ${n} of ${all}`,
     leave: 'Leave',
     sure: 'Really?',

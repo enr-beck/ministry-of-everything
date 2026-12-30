@@ -45,7 +45,7 @@ async function openDesks(
   );
   const next = async (i: number) => {
     await stamp(page, solve(makeShift(code), i));
-    await expect(page.locator('#case-number')).toHaveText(`Fall ${i + 2} von 5`);
+    await expect(page.locator('#case-number')).toHaveText(`Fall ${i + 2}/5`);
   };
   return { shift: makeShift(code), stations, pages, next };
 }
