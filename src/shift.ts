@@ -6,7 +6,7 @@ import * as R from './rules.ts';
 
 /* Raise this by one whenever the same code leads to a different shift or different rules than before.
    npm test notices when that is necessary. Devices with different numbers refuse each other's codes. */
-export const SHIFT_VERSION = 9;
+export const SHIFT_VERSION = 10;
 
 export interface Applicant extends R.Facts {
   name: string;

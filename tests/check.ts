@@ -145,7 +145,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    '00b71c4a854a',
+    '54605ff31961',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprint here in tests/check.ts.',
   );
 }
@@ -219,6 +219,7 @@ for (const k of languages) {
     for (const [name] of Object.values(t.species))
       assert.doesNotMatch(story, new RegExp('\\b' + name, 'i'), `${k}: names the species`);
   };
+  for (const name of allNames) expectNoSpecies(name);
   for (const { id, only, versions } of R.REQUESTS) {
     assert.deepEqual(
       t.requests[id].versions.map((lines) => lines.length),
@@ -934,7 +935,7 @@ for (const species of R.SPECIES)
   const fingerprint = createHash('sha256').update(JSON.stringify(samples)).digest('hex');
   assert.equal(
     fingerprint.slice(0, 12),
-    '4abd32281468',
+    'ef28493c304c',
     'The faults of single desks are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
   );
 }
@@ -987,7 +988,7 @@ for (const species of R.SPECIES)
   const fingerprint = createHash('sha256').update(JSON.stringify(samples)).digest('hex');
   assert.equal(
     fingerprint.slice(0, 12),
-    'd1875fadda4a',
+    '0f14553e8136',
     'The forms of the tube post are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
   );
 }

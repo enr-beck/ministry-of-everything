@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.47] - 2026-12-30 17:17 UTC - Graf Zahnstein, bitte
+
+### Neu
+
+- Zwanzig neue Antragsteller pro Sprache, deren Namen nach Amt oder nach Märchen klingen. Graf Zahnstein und Tusnelda Tintenklecks lassen grüßen, und Buchstabieren lohnt sich weiterhin.
+
+### Geändert
+
+- Ältere Schichtcodes funktionieren nicht mehr. Ladet das Spiel auf allen Geräten neu, damit ihr dieselbe Version habt.
+
 ## [0.1.46] - 2026-12-30 17:10 UTC - Euer Amt, eure Regeln
 
 ### Neu
