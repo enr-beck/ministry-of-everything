@@ -286,6 +286,9 @@ svg {
   height: 20px;
   accent-color: var(--blue);
 }
+.choice + #room-features {
+  margin-top: 12px;
+}
 .levels {
   display: grid;
 }

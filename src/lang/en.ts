@@ -38,6 +38,22 @@ const en: Texts = {
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
     room: 'Connect the devices (trial): everyone sees who is there, the clock and, at the end, the review. Faults hit the other desks as well, and the next shift starts for everyone with the roles swapped. Needs the internet.',
+    roomFeaturesTitle: 'What should happen at the other desks?',
+    roomFeatures: {
+      tubePost: {
+        name: 'Tube post',
+        text: 'Some forms need a seal from another desk.',
+      },
+      stationFaults: {
+        name: 'Faults at single desks',
+        text: 'A drawer or a locker jams, or the table of fees is torn.',
+      },
+      boss: { name: 'The boss at every desk', text: 'Otherwise they only come to the counter.' },
+      powerCut: {
+        name: 'Power cut at every desk',
+        text: 'Otherwise only the counter is in the dark.',
+      },
+    },
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:

@@ -5,6 +5,12 @@ import type { Players } from './desks.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import { hasRooms, newKey, type NextSeat } from './room.ts';
+import {
+  chosenFeatures,
+  rememberFeatures,
+  ROOM_FEATURES,
+  type RoomFeature,
+} from './room-features.ts';
 import { type Level, type LevelId, LEVELS, minutesFor, type TimeId, TIMES } from './rules.ts';
 import { $, leave, savedState, state } from './session.ts';
 import { compareVersion, newCode, readCode } from './shift.ts';
@@ -35,11 +41,33 @@ function drawTimes() {
     .join('');
 }
 
+const checkedFeatures = () =>
+  [...$('room-features').querySelectorAll<HTMLInputElement>('input:checked')].map(
+    (input) => input.value as RoomFeature,
+  );
+
+function drawFeatures() {
+  const on = chosenFeatures();
+  $('feature-list').innerHTML = ROOM_FEATURES.map((k) => {
+    const { name, text } = texts.start.roomFeatures[k];
+    return `<label><input type="checkbox" id="feature-${k}" value="${k}" ${on.includes(k) ? 'checked' : ''}><span><b>${name}</b><br>${text}</span></label>`;
+  }).join('');
+}
+
+/* Only matters once the devices are connected */
+function showFeatures() {
+  $('room-features').hidden = !$<HTMLInputElement>('with-room').checked;
+}
+$('with-room').onchange = showFeatures;
+$('feature-list').onchange = () => rememberFeatures(checkedFeatures());
+
 function drawStart() {
   $<HTMLSelectElement>('language').value = language;
   fillColourMenu($<HTMLSelectElement>('colours'), texts.colours);
   drawLevels();
   drawTimes();
+  drawFeatures();
+  showFeatures();
   drawUnread();
   $('code-error').textContent = '';
   hasRooms().then((found) => {
@@ -63,7 +91,11 @@ $('counter-form').onsubmit = (e) => {
   const time = data.get('time') as TimeId;
   const quirks = $<HTMLInputElement>('with-quirks').checked;
   const connected = !$('room-option').hidden && $<HTMLInputElement>('with-room').checked;
-  openCounter(newCounter(code, time, quirks, connected ? newKey() : undefined));
+  openCounter(
+    connected
+      ? newCounter(code, time, quirks, newKey(), checkedFeatures())
+      : newCounter(code, time, quirks),
+  );
 };
 
 $('archive-form').onsubmit = (e) => {
@@ -109,10 +141,10 @@ addEventListener('left', drawStart);
 
 /* The counter of the room has started the next shift, and this device has another role in it */
 addEventListener('next', (e) => {
-  const { code, time, quirks, seat } = (e as CustomEvent<NextSeat>).detail;
+  const { code, time, quirks, features, seat } = (e as CustomEvent<NextSeat>).detail;
   if (!readCode(code)) return;
   if (seat === 'counter')
-    openCounter({ ...newCounter(code, time, quirks, newKey()), swapped: true });
+    openCounter({ ...newCounter(code, time, quirks, newKey(), features), swapped: true });
   else
     openArchive({
       role: 'archive',

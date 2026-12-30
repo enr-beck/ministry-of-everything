@@ -17,6 +17,7 @@ import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
 import { enterRoom, leaveRoom, newKey, type RoomView, share, startNext } from './room.ts';
 import { type FormOnItsWay, isSameForm } from './room-messages.ts';
+import type { RoomFeature } from './room-features.ts';
 import * as R from './rules.ts';
 import {
   $,
@@ -96,6 +97,7 @@ export const newCounter = (
   time: R.TimeId,
   quirks: boolean,
   room?: string,
+  features?: RoomFeature[],
 ): CounterState => ({
   role: 'counter',
   code,
@@ -117,6 +119,7 @@ export const newCounter = (
   /* For each case so far: when it began, how long it took and what went wrong */
   records: [],
   room,
+  features,
   end: null,
 });
 
@@ -161,13 +164,16 @@ function openRoom() {
   enterRoom({ code: state.code, key: state.room, onChange });
 }
 
+const isOn = (feature: RoomFeature) => state.features?.includes(feature) ?? true;
+
 /* What hits the other desks as well */
 function sharedEvent() {
   if (state.case < 0 || state.end) return null;
-  if (currentFault() === 'powerCut') return 'powerCut';
+  if (currentFault() === 'powerCut') return isOn('powerCut') ? 'powerCut' : null;
   if (bossIsEverywhere()) return 'boss';
   /* One after the other: first the form has to come back */
-  return isWaitingForPost() ? null : (stations.at[state.case] ?? null);
+  if (isWaitingForPost() || !isOn('stationFaults')) return null;
+  return stations.at[state.case] ?? null;
 }
 
 /* Only the clock and what happens at every desk, nothing about the case. After the shift also how it went. */
@@ -652,7 +658,8 @@ function formOnItsWay(): FormOnItsWay | undefined {
 
 /* Decided once for each case, so that a form never needs a seal all of a sudden */
 function startPost() {
-  const needed = state.room && formHere() && post.everyoneIsHere(room, players());
+  const needed =
+    state.room && isOn('tubePost') && formHere() && post.everyoneIsHere(room, players());
   state.post = needed ? { step: 'here', round: 0, note: '' } : undefined;
 }
 
@@ -791,7 +798,8 @@ function caughtByBoss() {
 }
 
 function tickBoss() {
-  if (state.room && bossIsHere() && !state.fault.everyoneUntil) sendBossEverywhere();
+  if (state.room && isOn('boss') && bossIsHere() && !state.fault.everyoneUntil)
+    sendBossEverywhere();
   if (bossIsEverywhere() && Date.now() >= state.fault.everyoneUntil!) countLate();
   if (!bossIsHere()) return;
   const { bossAt, typedAt } = state.fault;
@@ -1162,11 +1170,14 @@ function drawEnd() {
   $('swap-roles').onclick = () => {
     const seats = nextSeats();
     /* The answer brings this device to the next shift like all the others */
-    if (seats) startNext({ code: newShiftCode(), time: state.time, quirks: state.quirks }, seats);
+    const { time, quirks, features } = state;
+    if (seats) startNext({ code: newShiftCode(), time, quirks, features }, seats);
   };
   $('again').onclick = () => {
     /* The others leave the old room and find the new one with the new code */
-    openCounter(newCounter(newShiftCode(), state.time, state.quirks, state.room && newKey()));
+    openCounter(
+      newCounter(newShiftCode(), state.time, state.quirks, state.room && newKey(), state.features),
+    );
   };
   $('home').onclick = () => {
     leave();

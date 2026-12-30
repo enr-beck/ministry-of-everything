@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.46] - 2026-12-30 17:10 UTC - Your office, your rules
+
+### Added
+
+- If you connect your devices, the counter can now choose on the start screen what happens at the other desks: tube post, faults at single desks, the boss and the power cut can each be turned off. The choice also applies after swapping roles. ([#53](https://github.com/enr-beck/ministry-of-everything/pull/53))
+
 ## [0.1.45] - 2026-12-30 17:02 UTC - Real tube post
 
 <!-- highlight -->
