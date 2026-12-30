@@ -1,6 +1,6 @@
 /* What the desks get to see when a fault hits one of them (src/station-faults.ts). */
 import type { Desk, Players } from './desks.ts';
-import { bold, table } from './html.ts';
+import { bold, section, table } from './html.ts';
 import { texts } from './i18n.ts';
 import { FEES } from './rules.ts';
 import {
@@ -57,9 +57,10 @@ export function lock(fault: Jam, stations: StationFaults, stuck: boolean) {
   const keys = t.keys.map(
     (key, i) => `<button data-key="${i}" ${stuck ? 'disabled' : ''}>${key}</button>`,
   );
-  return (
-    `<h2>${t[fault].lock}</h2><p>${t.lockText}</p><p class="plate">${stations.plates[fault]}</p>` +
-    `<p>${t.keyText}</p><div class="buttons keys">${keys.join('')}</div>` +
-    `<p role="status" class="status">${stuck ? t.stuck : ''}</p>`
+  return section(
+    t[fault].lock,
+    `<p>${t.lockText}</p><p class="plate">${stations.plates[fault]}</p>` +
+      `<p>${t.keyText}</p><div class="buttons keys">${keys.join('')}</div>` +
+      `<p role="status" class="status">${stuck ? t.stuck : ''}</p>`,
   );
 }

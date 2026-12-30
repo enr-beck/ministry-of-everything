@@ -2,11 +2,18 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.39] - 2026-12-30 13:32 UTC - A full waiting room
+## [0.1.40] - 2026-12-30 13:44 UTC - A full waiting room
 
 ### Changed
 
 - The start screen now shows the waiting room: a row of creatures with queue numbers below a sign with the title. It will be a while until it is their turn. ([#43](https://github.com/enr-beck/ministry-of-everything/pull/43))
+
+## [0.1.39] - 2026-12-30 13:38 UTC - A look for every desk
+
+### Changed
+
+- Every desk now looks like its job: the archive is a filing cabinet with drawers, the cashier has a cash book with coins and coloured paper, and the caretaker a locker full of notes. With fewer players, whoever has several desks finds all of it. ([#44](https://github.com/enr-beck/ministry-of-everything/pull/44))
+- On a phone, names in the files and the bar with the clock need fewer lines. ([#44](https://github.com/enr-beck/ministry-of-everything/pull/44))
 
 ## [0.1.38] - 2026-12-30 12:58 UTC - The applicants come alive
 

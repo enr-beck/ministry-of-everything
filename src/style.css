@@ -756,11 +756,6 @@ details[open] summary {
     700 16px/1.35 'Courier Prime',
     monospace;
 }
-.note {
-  border: 2px solid var(--blue);
-  padding: 12px;
-  border-radius: 4px;
-}
 .password {
   display: flex;
   gap: 8px;

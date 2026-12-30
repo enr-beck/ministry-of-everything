@@ -66,6 +66,8 @@ async function unlock(hit: Page, list: string[][], stations: StationFaults, faul
   const right = list.find(([plate]) => plate === stations.plates[fault])![1]!;
   const wrong = t.stations.keys.find((key) => key !== right)!;
   await expectToFit(hit);
+  /* The clock of the room does not push anything into a second line */
+  expect((await hit.locator('#archive .bar').boundingBox())!.height).toBeLessThan(60);
   await hit.getByRole('button', { name: wrong, exact: true }).click();
   await expect(hit.locator('#folder .status')).toHaveText(t.stations.stuck);
   await expect(hit.getByRole('button', { name: right, exact: true })).toBeDisabled();

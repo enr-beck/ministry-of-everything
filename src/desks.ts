@@ -31,3 +31,8 @@ export const desksFor = (players: Players) => Object.entries(DESKS[players]) as 
 /* The desk that opens circulars and helps with fires and quirks */
 export const helperDesk = (players: Players) =>
   desksFor(players).find(([, tabs]) => tabs.includes('quirks'))![0];
+
+/* Whose furniture a tab belongs to. With four players every desk has only its own. Whoever has several
+   desks at once finds the cabinet, the book and the locker again. */
+export const furnitureOf = (tab: Tab, desk: Desk) =>
+  tab === 'steps' ? desk : desksFor(4).find(([, tabs]) => tabs.includes(tab))![0];

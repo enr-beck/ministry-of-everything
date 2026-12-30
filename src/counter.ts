@@ -1,7 +1,9 @@
 /* The counter: sees the applicant and the form, solves the quirks and stamps. */
 import {
   bossArt,
+  coin,
   faxMachine,
+  PAPER_COLOURS,
   sandwich,
   scene,
   signArt,
@@ -44,12 +46,6 @@ import { stationBox } from './station-box.ts';
 import { stationFault, type StationFaults, stationFaults } from './station-faults.ts';
 import { storyFor } from './stories.ts';
 
-/* Front and edge */
-const PAPER_COLOURS = [
-  ['#ffc4d0', '#e795a7'],
-  ['#ffe66b', '#dbb92b'],
-  ['#b9ccff', '#8aa3e6'],
-] as const;
 /* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
 const TORCH_START = { x: 55, y: 105 };
 const TORCH_STEP = 20;
@@ -248,9 +244,6 @@ function drawOptions(
     )
     .join('');
 }
-
-/* The colours are in src/counter.css */
-const coin = (fee: number) => `<span class="coin coin-${fee}">${fee}</span>`;
 
 /* Under the witch's curse all stamps look the same, or their colours would give them away */
 const stampTool = (word: string, kind: number | 'cursed') =>

@@ -1,5 +1,5 @@
 /* All drawings, as SVG text. */
-import type { Tab } from './desks.ts';
+import type { Desk, Tab } from './desks.ts';
 import {
   drumming,
   effects,
@@ -298,3 +298,42 @@ export const tabIcon = (tab: keyof typeof TAB_ICONS) =>
 export const soundIcon = (on: boolean) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>` +
   `<path d="${on ? 'M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12' : 'M16 9l6 6M22 9l-6 6'}"/></svg>`;
+
+/* The colours are in src/counter.css */
+export const coin = (fee: number) => `<span class="coin coin-${fee}">${fee}</span>`;
+
+/* Front and edge of the paper in each colour */
+export const PAPER_COLOURS = [
+  ['#ffc4d0', '#e795a7'],
+  ['#ffe66b', '#dbb92b'],
+  ['#b9ccff', '#8aa3e6'],
+] as const;
+
+/* What stands at each desk. The colours are the same as in src/furniture.css. */
+const drawerArt = (y: number) =>
+  `<path d="M11 ${y}H53V${y + 14}H11Z" fill="#5d8f7e"/><path d="M17 ${y + 4}H35V${y + 10}H17Z" fill="#fffaf2" stroke-width="1.5"/><path d="M41 ${y + 7}h7" stroke-width="3.5"/>`;
+const FURNITURE: Record<Desk, string> = {
+  archive: `<path d="M7 4H57V60H7Z" fill="#3f6b5c"/>${[8, 25, 42].map(drawerArt).join('')}`,
+  cashier:
+    '<path d="M4 12H60V56H4Z" fill="#8c2f3d"/><path d="M8 9H32V51H8ZM32 9H56V51H32Z" fill="#fffaf2"/>' +
+    '<path d="M12 18H27M12 26H27M12 34H27M12 42H27M37 18H45M37 26H45" stroke-width="1.5"/>' +
+    '<circle cx="46" cy="39" r="8.5" fill="#ffd22e"/><path d="M42.5 36h7M46 36v7"/>',
+  caretaker:
+    '<path d="M12 3H52V58H12Z" fill="#45678a"/><path d="M17 8H47V53H17Z" fill="#6c90b5"/>' +
+    '<path d="M24 15H40M24 21H40M24 27H40M15 58V62M49 58V62" stroke-width="2.5"/>' +
+    '<path d="M36 40v-3a4 4 0 0 1 8 0v3" fill="none"/><path d="M34 40H46V49H34Z" fill="#ffd22e"/>',
+};
+export const furnitureArt = (desk: Desk) =>
+  `<svg viewBox="0 0 64 64" aria-hidden="true" stroke="${D}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FURNITURE[desk]}</svg>`;
+
+/* The caretaker's keys, on a hook in the locker */
+export const keyRing = `<svg class="key-ring" viewBox="0 0 74 60" aria-hidden="true" stroke="${D}" stroke-width="2" stroke-linejoin="round"><path d="M37 0v8" stroke-width="5"/><circle cx="37" cy="17" r="9" fill="none" stroke-width="6"/><circle cx="37" cy="17" r="9" fill="none" stroke="#d5dde3" stroke-width="2.5"/>${[
+  ['#ffd22e', 38],
+  ['#d5dde3', 2],
+  ['#e79a5f', -36],
+]
+  .map(
+    ([colour, angle]) =>
+      `<path transform="rotate(${angle} 37 17)" fill="${colour}" d="M37 24a7 7 0 0 1 3 13.3V56h-6v-3h-4v-4h4v-3h-3v-4h3v-4.700A7 7 0 0 1 37 24Z"/>`,
+  )
+  .join('')}</svg>`;

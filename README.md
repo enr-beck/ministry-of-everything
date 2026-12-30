@@ -60,6 +60,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Six kinds of fault, others in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm", the tube post is blocked until two players pull a lever at the same time, the intern sorts all files by eye colour and spills coffee on the names, and while the boss walks by the counter has to keep typing
 - New rules, fees, files, paper colours and codes in every shift
 - Applicants with moods: they come in through the door, blink, get impatient after 45 seconds and are delighted or offended by the stamp
+- Every desk looks different: the archive is a filing cabinet with a drawer for each request, the cashier has a cash book and the caretaker a locker full of notes. With fewer players, whoever has several desks finds all of it
 - A desk at the counter with stamps, coins and coloured paper. What is chosen lands on the form, and the stamp comes down on it. Under the witch's curse all stamps have the same colour, so that it gives nothing away
 - Sounds at the counter: the bang of the stamp, a gong for every new queue number and a creaking, crackling fax machine. The loudspeaker at the top turns them off
 - A service certificate at the counter after the shift, with a grade, a silly title and a remark on what went wrong. It can be shared or saved as a picture
@@ -125,6 +126,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/art.ts` | All drawings |
 | `src/waiting-room.ts` | The picture on the start screen: who waits there and with which number. On a phone, only the three in the middle are shown |
 | `src/moods.ts`, `src/moods.css` | The faces of the applicants in each mood and what happens around them, and how they move. What the rules or the archive need never changes with the mood |
+| `src/furniture.css` | The cabinet, the cash book and the locker. Which tab belongs to which of them is in `src/desks.ts` |
 | `src/style.css`, `src/counter.css`, `src/archive.css` | The look of the game, of the counter during a shift (the wall and the desk with form, stamps, coins and paper), and of the tabs at all other desks, which are a bar at the bottom of a phone |
 | `src/sounds.ts` | The sounds at the counter, all of them computed, and the button that turns them off |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
