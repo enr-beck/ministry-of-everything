@@ -2,6 +2,7 @@
    for it: without a server or a network, the devices play without a room as before. */
 import {
   type ClientMessage,
+  type FormOnItsWay,
   HEARTBEAT_SECONDS,
   readServerMessage,
   ROOM_PATH,
@@ -19,6 +20,9 @@ export interface RoomView {
   left: number | null;
   leftAt: number;
   event: RoomEvent | null;
+  form?: FormOnItsWay | undefined;
+  /* What somebody has put on that form */
+  seal?: number | undefined;
   review?: ShiftReview | undefined;
   others: number;
   busy: number;
@@ -36,6 +40,7 @@ export interface Shared {
   phase: RoomState['phase'];
   clock: { left: number } | { endsAt: number } | null;
   event: RoomEvent | null;
+  form: FormOnItsWay | undefined;
   /* Only once the shift is over */
   review?: ShiftReview | undefined;
 }
@@ -113,6 +118,11 @@ class Room {
     this.#change({ ...this.#view, looksBusy: true });
   }
 
+  /* Not remembered here. The desk sends it again until the server knows it. */
+  sendSeal(form: FormOnItsWay, seal: number) {
+    if (this.#socket?.readyState === WebSocket.OPEN) this.#send({ type: 'seal', form, seal });
+  }
+
   /* The counter takes the room with it */
   leave() {
     if (this.#options.key && this.#socket?.readyState === WebSocket.OPEN)
@@ -149,9 +159,9 @@ class Room {
       return;
     }
     if (!this.#shared) return;
-    const { phase, clock, event, review } = this.#shared;
+    const { phase, clock, event, form, review } = this.#shared;
     const left = clock && Math.max(0, 'left' in clock ? clock.left : clock.endsAt - Date.now());
-    this.#send({ type: 'host', code, key, state: { phase, left, event, review } });
+    this.#send({ type: 'host', code, key, state: { phase, left, event, form, review } });
   }
 
   #connect() {
@@ -170,7 +180,7 @@ class Room {
     this.#heardAt = Date.now();
     if (message.type === 'room') {
       this.#failures = 0;
-      const { state, others, busy, host } = message;
+      const { state, others, busy, host, seal } = message;
       if (state.event !== 'boss') this.#looksBusy = false;
       this.#change({
         status: 'open',
@@ -180,6 +190,7 @@ class Room {
         busy,
         looksBusy: this.#looksBusy,
         host,
+        seal,
       });
     } else if (message.type === 'none') {
       /* The counter may only be reconnecting */
@@ -235,3 +246,5 @@ export function leaveRoom() {
 export const share = (shared: Shared) => room?.share(shared);
 /* Tells the counter that this desk looks busy for the boss */
 export const lookBusy = () => room?.lookBusy();
+/* Sends a form back to the counter with this seal */
+export const sendSeal = (form: FormOnItsWay, seal: number) => room?.sendSeal(form, seal);

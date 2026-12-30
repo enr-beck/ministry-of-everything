@@ -3,6 +3,7 @@ import { gradeOf, remarkOf, solvedCases, titleOf } from './certificate.ts';
 import { canShare, type Certificate, drawCertificate, shareOrSave } from './certificate-image.ts';
 import { minutes } from './html.ts';
 import { texts } from './i18n.ts';
+import { sealName } from './tube-post-box.ts';
 import * as R from './rules.ts';
 import type { Mistake } from './session.ts';
 import { readCode, type Shift, solve } from './shift.ts';
@@ -40,6 +41,8 @@ const MISTAKES: {
   ashes: () => texts.end.mistakes.ashes,
   tube: () => texts.end.mistakes.tube,
   boss: () => texts.end.mistakes.boss,
+  seal: ({ seal }) => texts.end.mistakes.seal(sealName(seal)),
+  recall: () => texts.end.mistakes.recall,
   late: ({ desks }) => texts.end.mistakes.late(desks),
 };
 

@@ -3,7 +3,7 @@ import type { Players } from '../desks.ts';
 import type { Species } from '../rules.ts';
 
 /* A desk as it is called in the middle and at the beginning of a sentence */
-type DeskName = { name: string; the: string; The: string; toThe: string };
+export type DeskName = { name: string; the: string; The: string; toThe: string };
 type Talk = { title: string; lines: ['counter' | 'archive', string][]; note: string };
 
 const de = {
@@ -230,6 +230,11 @@ const de = {
       regulars: {
         title: 'Stammgäste',
         text: 'Wer abgelehnt wurde, steht manchmal später in derselben Schicht noch einmal da, mit demselben Antrag und beleidigt. Dafür gibt es eine Mahnung mehr, als in der Akte steht. Mitbringsel und Wartenummer sind neu, also rechnet noch einmal nach.',
+      },
+      post: {
+        title: 'Echte Rohrpost',
+        text: 'Nur mit verbundenen Geräten: Manche Formulare brauchen ein Siegel von einem anderen Platz. Der Schalter schickt das Formular los und beschreibt das richtige Siegel, der andere Platz stempelt und schickt es zurück.',
+        label: 'Siegel mit einer Schnecke',
       },
     },
     tips: {
@@ -538,6 +543,8 @@ const de = {
       ashes: 'Zu Asche zerfallen',
       tube: 'Hebel der Rohrpost nicht gleichzeitig gezogen',
       boss: 'Vom Chef erwischt',
+      seal: (seal: string) => `Falsches Siegel: ${seal}`,
+      recall: 'Formular ohne Siegel zurückgeholt',
       late: (n: number) =>
         n === 1 ? 'Ein Platz vom Chef erwischt' : `${n} Plätze vom Chef erwischt`,
     },
@@ -621,6 +628,8 @@ const de = {
       boss: 'Der Chef hat das Team beim Nichtstun erwischt.',
       late: 'Der Schalter hat getippt, der Rest des Amtes hat zugesehen.',
       tube: 'Beim Herunterzählen kam jeder auf eine andere Zahl.',
+      recall: 'Ein Formular hat nie ein Siegel gesehen.',
+      seal: 'Ein Formular trug kurz das Siegel einer fremden Behörde.',
       grips: 'Das Faxgerät spricht nicht mehr mit dem Team.',
       water: 'Über die Wasserqualität liegt eine Beschwerde vor.',
       stool: 'Der Hocker wackelt bis heute.',
@@ -636,6 +645,37 @@ const de = {
       `Dienstzeugnis mit der Note ${mark}, ${grade}. Titel: ${title}. ${sentence} ${remark}`,
   },
   /* Störungen, die bei verbundenen Geräten einen einzelnen Platz treffen */
+  /* Forms that need a seal from another desk, while the devices are connected */
+  post: {
+    title: 'Dieses Formular braucht ein Siegel',
+    text: (who: DeskName) =>
+      `Schick es mit der Rohrpost weg. Lass dir von ${who.toThe} vorlesen, für welches Referat es ist, und beschreib das Siegel dazu. Solange es weg ist, siehst du nicht, was darauf steht.`,
+    send: (who: DeskName) => `${who.toThe[0]!.toUpperCase()}${who.toThe.slice(1)} schicken`,
+    awayTitle: 'Das Formular ist unterwegs',
+    awayText: (who: DeskName) =>
+      `Lass dir von ${who.toThe} das Referat vorlesen und beschreib das Siegel dazu.`,
+    recall: 'Ohne Siegel zurückholen',
+    /* They sound alike in every language */
+    offices: ['Ablage', 'Auflage', 'Anlage', 'Umlage'],
+    animals: ['Schnecke', 'Ente'],
+    seal: (animal: string, left: boolean, crown: boolean) =>
+      `${animal} ${crown ? 'mit' : 'ohne'} Krone, schaut nach ${left ? 'links' : 'rechts'}`,
+    wrong: (seal: string) => `Falsches Siegel: ${seal}. Schick das Formular noch einmal los.`,
+    lost: ' 10 Sekunden verloren.',
+    doneTitle: 'Das Formular ist zurück',
+    right: 'Plopp! Das Siegel stimmt.',
+    recalled: 'Ohne Siegel. Hoffentlich fragt keiner nach.',
+    nobody: 'Am anderen Ende sitzt gerade keiner. Heute geht es auch ohne Siegel.',
+    /* At the desk that has the form */
+    deskTitle: 'Rohrpost vom Schalter',
+    deskText:
+      'Lies dem Schalter vor, für welches Referat das Formular ist. Er beschreibt dir das Siegel dazu.',
+    again: 'Das Siegel war falsch.',
+    slip: 'Zu siegeln für das Referat',
+    choose: 'Welches Siegel nimmst du?',
+    sendBack: 'Zurückschicken',
+    sent: 'Und ab durch die Röhre, zurück zum Schalter.',
+  },
   stations: {
     counter: { name: 'Schalter', the: 'der Schalter', The: 'Der Schalter', toThe: 'dem Schalter' },
     jammedDrawer: {

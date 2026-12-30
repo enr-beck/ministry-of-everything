@@ -13,7 +13,8 @@ import {
 import { type Desk, type DeskLists, desksFor, furnitureOf, type Tab } from './desks.ts';
 import { bold, list, minutes, section, table } from './html.ts';
 import { texts } from './i18n.ts';
-import { enterRoom, lookBusy, type RoomView, timeLeft } from './room.ts';
+import { enterRoom, lookBusy, type RoomView, sendSeal, timeLeft } from './room.ts';
+import { isSameForm } from './room-messages.ts';
 import * as R from './rules.ts';
 import { $, type ArchiveState, enter, leave, save, state as current } from './session.ts';
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
@@ -29,11 +30,14 @@ import {
   type StationFaults,
   stationFaults,
 } from './station-faults.ts';
+import { planPost, type PostPlan } from './tube-post.ts';
+import { deskPost, sealArt } from './tube-post-box.ts';
 
 /* Set by openArchive, before anything else here is used */
 let state: ArchiveState;
 let shift: Shift;
 let stations: StationFaults;
+let postPlan: PostPlan;
 /* null as long as there is no room */
 let room: RoomView | null = null;
 /* What the boss sees at this desk. Whoever was caught reads about it for a moment. */
@@ -59,6 +63,7 @@ export function openArchive(newState: ArchiveState) {
   state = newState;
   shift = enter(newState);
   stations = stationFaults(state.code, shift);
+  postPlan = planPost(state.code, shift, stations);
   drawnFault = undefined;
   const names = Object.keys(desks()) as Desk[];
   if (names.length === 1) state.desk = names[0]!;
@@ -147,7 +152,53 @@ function drawRoom() {
     room.event === 'powerCut'
   );
   drawStation();
+  drawPost();
 }
+
+/* ---------- Forms from the counter that need a seal ---------- */
+
+/* The one that is at this desk right now */
+const formHere = () => {
+  const form = room?.status === 'open' ? room.form : undefined;
+  return form && postPlan.forms[form.place]?.desk === state.desk ? form : undefined;
+};
+const sealingOf = (form: ReturnType<typeof formHere>) =>
+  form && isSameForm(form, state.sealing) ? state.sealing : undefined;
+
+function drawPost() {
+  const form = formHere();
+  const sealing = sealingOf(form);
+  /* Again after a broken connection or a reload */
+  if (form && sealing?.sent && room!.seal === undefined) sendSeal(form, sealing.seal);
+  const box = $('desk-post');
+  /* The room reports again and again. Only redrawn for something new, so that the choice keeps its focus. */
+  const shown = form ? [state.code, form.place, form.round, !!sealing?.sent].join() : '';
+  if (box.dataset.shown === shown) return;
+  const arrived = form && !sealing?.sent;
+  box.dataset.shown = shown;
+  box.hidden = !form;
+  box.innerHTML = form ? deskPost(form, postPlan, sealing) : '';
+  /* The form lies at the top, wherever somebody is reading */
+  if (arrived) scrollTo(0, 0);
+}
+
+$('desk-post').onchange = (e) => {
+  const form = formHere();
+  if (!form) return;
+  const seal = Number((e.target as HTMLInputElement).value);
+  state.sealing = { ...form, seal, sent: false };
+  save();
+  $('desk-post').querySelector('.seal-place')!.innerHTML = sealArt(seal);
+  $('desk-post').querySelector('button')!.disabled = false;
+};
+$('desk-post').onsubmit = (e) => {
+  e.preventDefault();
+  const sealing = sealingOf(formHere());
+  if (!sealing) return;
+  sealing.sent = true;
+  save();
+  drawPost();
+};
 
 /* ---------- Faults of a single desk ---------- */
 

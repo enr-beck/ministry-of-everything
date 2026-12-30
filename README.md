@@ -28,7 +28,7 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
-**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, a power cut leaves all of them with only a torch, the boss turns up at all of them at once, and after the shift everyone gets the service certificate and the review, not only the counter. While the boss is there, every other desk has five seconds to press a button and look busy, or the team loses ten seconds for each one that was too late. Some faults hit a single desk: a jammed drawer in the archive, a torn table of fees at the cashier, a jammed locker at the caretaker. Another desk then has the list of keys or the missing piece. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
+**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, a power cut leaves all of them with only a torch, the boss turns up at all of them at once, and after the shift everyone gets the service certificate and the review, not only the counter. While the boss is there, every other desk has five seconds to press a button and look busy, or the team loses ten seconds for each one that was too late. Some faults hit a single desk: a jammed drawer in the archive, a torn table of fees at the cashier, a jammed locker at the caretaker. Another desk then has the list of keys or the missing piece. In up to two cases the form needs a seal: the counter sends it to another desk by tube post, that desk reads out which office it is for, the counter describes the seal of that office, and the desk finds it among similar ones, stamps the form and sends it back. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -78,11 +78,13 @@ The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by on
 
 ### Rooms
 
-Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and which fault hits the other desks, and the server passes that on. The only thing the other desks say is that they look busy for the boss. The server counts them, and the counter decides who was too late. After the shift the counter also sends how it went (`src/shift-review.ts`): how it ended, how long each case took and what went wrong. All rules stay on the devices, and the server never learns a solution: every device computes what would have been correct from the code. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and which fault hits the other desks, and the server passes that on. The other desks only say that they look busy for the boss, and which seal they have put on a form. The server counts them, and the counter decides who was too late. After the shift the counter also sends how it went (`src/shift-review.ts`): how it ended, how long each case took and what went wrong. All rules stay on the devices, and the server never learns a solution: every device computes what would have been correct from the code. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
 
 The option only appears where a room server answers. Another event for all desks is a new entry in `EVENTS` in `src/room-messages.ts`, sent by `src/counter.ts` and shown by `src/archive.ts`.
 
 Which cases have a fault of a single desk, and which key or fee is missing, is in `src/station-faults.ts`. It comes from the code as well, but from random numbers of its own, so a shift without a room is not affected. These faults only show while every desk is connected. As soon as one is missing, everything is back in its place, because nobody could help.
+
+Which forms need a seal, from which desk and which seal is right, is in `src/tube-post.ts`, again with random numbers of its own. This tube post has nothing to do with the fault of the same name, which works without a room. The counter tells the room that a form is on its way, and the desk which seal somebody has put on it. The server does not know whether it is right, the counter checks that. If a desk is missing for ten seconds, the form comes back without a seal, and the counter can also fetch it back at the cost of 30 seconds.
 
 ## Development
 
@@ -120,6 +122,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
 | `src/room.ts`, `src/room-messages.ts` | The connection to the room, and what is said over it |
 | `src/station-faults.ts`, `src/station-box.ts` | Faults that hit a single desk of a room, and what each desk gets to see of them |
+| `src/tube-post.ts`, `src/tube-post-box.ts` | Forms that need a seal from another desk of a room, and what the counter and that desk see of them |
 | `server/` | The room server |
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |

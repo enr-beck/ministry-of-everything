@@ -47,6 +47,14 @@ import {
   TORN_ROWS,
   whoIsHit,
 } from '../src/station-faults.ts';
+import {
+  OFFICES,
+  planPost,
+  SEALED_FORMS,
+  sealParts,
+  SEALS,
+  SEALS_AT_DESK,
+} from '../src/tube-post.ts';
 import type { RoomView } from '../src/room.ts';
 import { storyFor } from '../src/stories.ts';
 
@@ -763,6 +771,8 @@ for (const species of R.SPECIES)
     ashes: { kind: 'ashes' },
     tube: { kind: 'tube' },
     boss: { kind: 'boss' },
+    seal: { kind: 'seal', seal: 1 },
+    recall: { kind: 'recall' },
     late: { kind: 'late', desks: 2 },
     stool: { kind: 'stool', stool: '1' },
     water: { kind: 'water', water: '1' },
@@ -903,6 +913,59 @@ for (const species of R.SPECIES)
     fingerprint.slice(0, 12),
     '7babeacaaca8',
     'The faults of single desks are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
+  );
+}
+
+/* ---------- Forms that need a seal from another desk, while the devices are connected ---------- */
+{
+  let n = 0;
+  let both = 0;
+  let all = 0;
+  const samples: unknown[] = [];
+  for (const players of PLAYERS)
+    for (const level of levels) {
+      const desks = new Set<string>();
+      for (let i = 0; i < 300; i++) {
+        const code = newCode('de', players, level, () => (n++ * 0.618034) % 1);
+        const shift = makeShift(code);
+        const stations = stationFaults(code, shift);
+        const { forms, offices, seals } = planPost(code, shift, stations);
+        if (i < 20) samples.push({ forms, offices, seals });
+        all++;
+        if (forms.length === SEALED_FORMS) both++;
+        assert.ok(forms.length >= 1 && forms.length <= SEALED_FORMS, `${code}: no form`);
+        assert.equal(new Set(forms.map((form) => form.case)).size, forms.length);
+        for (const form of forms) {
+          desks.add(form.desk);
+          const fault = shift.faults[form.case]?.id;
+          assert.ok(fault !== 'blockedTube' && fault !== 'boss', `${code}: form during ${fault}`);
+          if (level === 'internship') assert.notEqual(form.case, 0);
+          /* The desk always has the seal that is needed */
+          assert.ok(seals.includes(offices[form.office]!));
+        }
+        /* With more than two players, nobody gets both */
+        if (players > 2 && forms.length === 2) assert.notEqual(forms[0]!.desk, forms[1]!.desk);
+        assert.equal(new Set(offices).size, OFFICES);
+        assert.equal(new Set(seals).size, SEALS_AT_DESK);
+      }
+      assert.equal(desks.size, desksFor(players).length);
+    }
+  assert.ok(both / all > 0.95, `only ${both} of ${all} shifts have ${SEALED_FORMS} forms`);
+  /* Every seal is described differently */
+  for (const k of languages) {
+    const t = LANGUAGES[k].post;
+    assert.equal(new Set(t.offices).size, OFFICES);
+    const names = Array.from({ length: SEALS }, (_, seal) => {
+      const { animal, left, crown } = sealParts(seal);
+      return t.seal(t.animals[animal]!, left, crown);
+    });
+    assert.equal(new Set(names).size, SEALS);
+  }
+  const fingerprint = createHash('sha256').update(JSON.stringify(samples)).digest('hex');
+  assert.equal(
+    fingerprint.slice(0, 12),
+    '656ee13d1e88',
+    'The forms of the tube post are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
   );
 }
 

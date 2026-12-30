@@ -517,6 +517,78 @@ legend {
   display: grid;
   gap: 14px;
 }
+.post {
+  background: #ffdf5c;
+  display: grid;
+  gap: 10px;
+}
+.post .seal {
+  width: 64px;
+  border-radius: 50%;
+  background: #fff;
+}
+.offices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.offices li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#desk-post {
+  margin-bottom: 14px;
+}
+#desk-post form {
+  display: grid;
+  gap: 12px;
+}
+.slip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fffaf2;
+  border: 2px solid;
+}
+.slip p {
+  margin: 0;
+}
+.slip .plate {
+  display: block;
+  margin-top: 6px;
+}
+.seal-place {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 2px dashed #9b8f8a;
+  border-radius: 50%;
+}
+.seal-place .seal {
+  width: 68px;
+  rotate: -8deg;
+}
+.opt.seals {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* What came back with the form */
+.seal-mark {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  rotate: 9deg;
+  pointer-events: none;
+}
+.seal-mark .seal {
+  width: 58px;
+}
 #desk-station {
   gap: 8px;
   margin-bottom: 14px;

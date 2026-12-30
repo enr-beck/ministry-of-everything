@@ -221,6 +221,11 @@ const en: Texts = {
         title: 'Regulars',
         text: 'Whoever was rejected sometimes turns up again later in the same shift, with the same request and offended. That comes with one more warning than it says in the file. The item and the queue number are new, so work it out again.',
       },
+      post: {
+        title: 'Real tube post',
+        text: 'Only with connected devices: some forms need a seal from another desk. The counter sends the form off and describes the right seal, the other desk stamps it and sends it back.',
+        label: 'Seal with a snail',
+      },
     },
     tips: {
       title: 'For your first round',
@@ -521,6 +526,8 @@ const en: Texts = {
       ashes: 'Crumbled to ashes',
       tube: 'Levers of the tube post not pulled at the same time',
       boss: 'Caught by the boss',
+      seal: (seal) => `Wrong seal: ${seal}`,
+      recall: 'Form fetched back without a seal',
       late: (n) => (n === 1 ? 'One desk caught by the boss' : `${n} desks caught by the boss`),
     },
     noMistakes: 'No mistakes.',
@@ -600,6 +607,8 @@ const en: Texts = {
       boss: 'The boss caught the team doing nothing.',
       late: 'The counter was typing, the rest of the ministry was watching.',
       tube: 'When counting down, everyone arrived at a different number.',
+      recall: 'One form has never seen a seal.',
+      seal: 'For a moment, a form had the seal of some other ministry.',
       grips: 'The fax machine is no longer on speaking terms with the team.',
       water: 'There has been a complaint about the water quality.',
       stool: 'The stool is still wobbling.',
@@ -612,6 +621,34 @@ const en: Texts = {
     witness: (name, species) => `${name}, ${species}`,
     alt: (mark, grade, title, sentence, remark) =>
       `Service certificate with the grade ${mark}, ${grade}. Title: ${title}. ${sentence} ${remark}`,
+  },
+  post: {
+    title: 'This form needs a seal',
+    text: (who) =>
+      `Send it off by tube post. Have ${who.the} read out which office it is for, and describe the seal of that office. While the form is away, you cannot see what it says.`,
+    send: (who) => `Send to ${who.the}`,
+    awayTitle: 'The form is on its way',
+    awayText: (who) =>
+      `Have ${who.the} read out the name of the office, and describe the seal next to it.`,
+    recall: 'Fetch it back without a seal',
+    offices: ['Filing', 'Filling', 'Firing', 'Fining'],
+    animals: ['Snail', 'Duck'],
+    seal: (animal, left, crown) =>
+      `${animal} ${crown ? 'with a' : 'without a'} crown, facing ${left ? 'left' : 'right'}`,
+    wrong: (seal) => `Wrong seal: ${seal}. Send the form off again.`,
+    lost: ' 10 seconds lost.',
+    doneTitle: 'The form is back',
+    right: 'Plop! The seal is right.',
+    recalled: 'No seal. Let’s hope nobody asks.',
+    nobody: 'There is nobody at the other end right now. Today it will do without a seal.',
+    deskTitle: 'Tube post from the counter',
+    deskText:
+      'Read out to the counter which office the form is for. They will describe the seal of that office.',
+    again: 'That was the wrong seal.',
+    slip: 'To be sealed for the Office of',
+    choose: 'Which seal do you take?',
+    sendBack: 'Send it back',
+    sent: 'Off it goes through the tube, back to the counter.',
   },
   stations: {
     counter: { name: 'Counter', the: 'the counter', The: 'The counter', toThe: 'the counter' },

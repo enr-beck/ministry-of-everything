@@ -149,7 +149,16 @@ export async function clearTube(page: Page, helper: Page) {
   await page.locator('#pressure-form button').click();
 }
 
+/* Does without the seal if the case needs one from another desk, see tube-post.spec.ts for how it should be */
+async function skipSeal(page: Page) {
+  const send = page.locator('#post [data-do=send]');
+  if (!(await send.isVisible())) return;
+  await send.click();
+  await page.locator('#post [data-do=recall]').click();
+}
+
 export async function stamp(page: Page, { stamp, fee, paper }: Result) {
+  await skipSeal(page);
   await page.locator(`#stamp${stamp}`).check();
   await page.locator(`#fee${fee}`).check();
   await page.locator(`#paper${paper}`).check();
