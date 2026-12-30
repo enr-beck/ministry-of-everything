@@ -40,7 +40,7 @@ const de = {
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
-    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr und nach der Schicht die Auswertung, und Stromausfall und Chef treffen jeden Platz. Braucht Internet.',
+    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr und nach der Schicht die Auswertung, und Störungen treffen auch die anderen Plätze. Braucht Internet.',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
@@ -624,6 +624,44 @@ const de = {
     /* Read out instead of the picture */
     alt: (mark: string, grade: string, title: string, sentence: string, remark: string) =>
       `Dienstzeugnis mit der Note ${mark}, ${grade}. Titel: ${title}. ${sentence} ${remark}`,
+  },
+  /* Störungen, die bei verbundenen Geräten einen einzelnen Platz treffen */
+  stations: {
+    counter: { name: 'Schalter', the: 'der Schalter', The: 'Der Schalter', toThe: 'dem Schalter' },
+    jammedDrawer: {
+      title: 'Im Archiv klemmt eine Schublade',
+      own: (who: DeskName) =>
+        `Du kommst nicht an deine Akten. ${who.The} hat die Schlüsselliste. Unter „Akten“ siehst du, was auf dem Schloss steht.`,
+      others: (who: DeskName) =>
+        `An die Akten kommt gerade keiner. ${who.The} hat die Schlüsselliste.`,
+      lock: 'Die Schublade klemmt',
+    },
+    jammedLocker: {
+      title: 'Beim Hausmeister klemmt der Spind',
+      own: (who: DeskName) =>
+        `Du kommst nicht an die Rundschreiben. ${who.The} hat die Schlüsselliste. Unter „Rundschreiben“ siehst du, was auf dem Schloss steht.`,
+      others: (who: DeskName) =>
+        `An die Rundschreiben kommt gerade keiner. ${who.The} hat die Schlüsselliste.`,
+      lock: 'Der Spind klemmt',
+    },
+    tornFees: {
+      title: 'Die Gebührentabelle ist zerrissen',
+      own: (who: DeskName) =>
+        `Unter „Gebühr“ fehlt ein Stück der Tabelle. ${who.The} hat es gefunden. Sag, was du an der Risskante siehst.`,
+      others: (who: DeskName) => `Der Kasse fehlt ein Stück davon. ${who.The} hat es gefunden.`,
+      help: (who: DeskName) =>
+        `Das fehlende Stück liegt bei dir, aber ohne die Namen der Wesen. Frag, welcher Fleck an der Risskante ist, und sag ${who.toThe} die Taler dazu.`,
+      head: ['Fleck an der Kante', 'Taler'],
+    },
+    keyHelp: (who: DeskName) =>
+      `Du hast die Schlüsselliste. Lass dir von ${who.toThe} sagen, was auf dem Schloss steht, und hör genau hin.`,
+    keyHead: ['Auf dem Schloss', 'Schlüssel'],
+    keys: ['Herz', 'Stern', 'Kleeblatt', 'Brezel'],
+    lockText: 'Auf dem Schloss steht:',
+    keyText: 'Welchen Schlüssel nimmst du?',
+    stuck: 'Falscher Schlüssel. Er steckt fest, und du ruckelst ein paar Sekunden daran.',
+    marks: ['Kaffeefleck', 'Teefleck', 'Fettfleck', 'Tintenfleck'],
+    torn: (mark: string) => `abgerissen, ${mark}`,
   },
   archive: {
     choose: {

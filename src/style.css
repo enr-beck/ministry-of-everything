@@ -322,6 +322,7 @@ svg {
   #motto,
   #circulars,
   #fault,
+  #counter-station,
   #fire,
   #quirk {
     grid-column: 1/-1;
@@ -474,11 +475,28 @@ legend {
   color: var(--blue);
 }
 #fault,
+#counter-station,
+#desk-station,
 #fire {
   background: #ffdf5c;
   display: grid;
   gap: 14px;
 }
+#desk-station {
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.plate {
+  justify-self: start;
+  width: max-content;
+  padding: 8px 18px;
+  border: 3px solid;
+  border-radius: 6px;
+  font:
+    700 30px 'Courier Prime',
+    monospace;
+}
+.buttons.keys,
 #fire .buttons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));

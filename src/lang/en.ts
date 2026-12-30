@@ -35,7 +35,7 @@ const en: Texts = {
     times: { tight: 'Tight', normal: 'Normal', plenty: 'Plenty', none: 'No clock' },
     minutes: (n) => `${n} min`,
     quirks: 'Applicants have quirks',
-    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and power cuts and the boss hit every desk. Needs the internet.',
+    room: 'Connect the devices (trial): everyone sees the clock and, after the shift, the review, and faults hit the other desks as well. Needs the internet.',
     openCounter: 'Open the counter',
     office: 'Archive, cashier and more',
     officeIntro:
@@ -602,6 +602,42 @@ const en: Texts = {
     witness: (name, species) => `${name}, ${species}`,
     alt: (mark, grade, title, sentence, remark) =>
       `Service certificate with the grade ${mark}, ${grade}. Title: ${title}. ${sentence} ${remark}`,
+  },
+  stations: {
+    counter: { name: 'Counter', the: 'the counter', The: 'The counter', toThe: 'the counter' },
+    jammedDrawer: {
+      title: 'A drawer is jammed in the archive',
+      own: (who) =>
+        `You cannot get to your files. ${who.The} has the list of keys. Look under “Files” to see what it says on the lock.`,
+      others: (who) => `Nobody can get to the files right now. ${who.The} has the list of keys.`,
+      lock: 'The drawer is jammed',
+    },
+    jammedLocker: {
+      title: 'The caretaker’s locker is jammed',
+      own: (who) =>
+        `You cannot get to the circulars. ${who.The} has the list of keys. Look under “Circulars” to see what it says on the lock.`,
+      others: (who) =>
+        `Nobody can get to the circulars right now. ${who.The} has the list of keys.`,
+      lock: 'The locker is jammed',
+    },
+    tornFees: {
+      title: 'The table of fees is torn',
+      own: (who) =>
+        `Under “Fees”, a piece of the table is missing. ${who.The} has found it. Say what you see at the torn edge.`,
+      others: (who) => `The cashier is missing a piece of it. ${who.The} has found it.`,
+      help: (who) =>
+        `You have the missing piece, but without the names of the applicants. Ask which stain is at the torn edge and tell ${who.the} the fee next to it.`,
+      head: ['Stain at the edge', 'Thalers'],
+    },
+    keyHelp: (who) =>
+      `You have the list of keys. Ask ${who.the} what it says on the lock, and listen closely.`,
+    keyHead: ['On the lock', 'Key'],
+    keys: ['Heart', 'Star', 'Clover', 'Pretzel'],
+    lockText: 'The lock says:',
+    keyText: 'Which key do you take?',
+    stuck: 'Wrong key. It is stuck, and you spend a few seconds wiggling it.',
+    marks: ['Coffee stain', 'Tea stain', 'Grease stain', 'Ink stain'],
+    torn: (mark) => `torn off, ${mark.toLowerCase()}`,
   },
   archive: {
     choose: {

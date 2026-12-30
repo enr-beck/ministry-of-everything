@@ -118,7 +118,7 @@ export function readCode(code: string): Mode | undefined {
   return CODE_MODES[number % CODE_MODES.length];
 }
 
-function randomFrom(code: string) {
+export function randomFrom(code: string) {
   let a = 2166136261;
   for (const c of code) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -129,13 +129,7 @@ function randomFrom(code: string) {
   };
 }
 
-/* Only for codes that readCode understands */
-export function makeShift(code: string): Shift {
-  const { language, players, level } = readCode(code)!;
-  const { cases: count, faults, motto: withMotto } = R.LEVELS[level];
-  const { names, passwords, locale } = LANGUAGES[language];
-  /* Without the version, so that a new one does not change the shifts by itself */
-  const random = randomFrom(code.slice(1));
+export function drawWith(random: () => number): Random {
   const below = (n: number) => Math.floor(random() * n);
   /* Never called with an empty list */
   const pick = <T>(list: readonly T[]) => list[below(list.length)]!;
@@ -147,6 +141,17 @@ export function makeShift(code: string): Shift {
     }
     return a;
   };
+  return { below, pick, shuffle };
+}
+
+/* Only for codes that readCode understands */
+export function makeShift(code: string): Shift {
+  const { language, players, level } = readCode(code)!;
+  const { cases: count, faults, motto: withMotto } = R.LEVELS[level];
+  const { names, passwords, locale } = LANGUAGES[language];
+  /* Without the version, so that a new one does not change the shifts by itself */
+  const random = randomFrom(code.slice(1));
+  const { below, pick, shuffle } = drawWith(random);
 
   const species = shuffle(R.SPECIES);
   const requests = shuffle([...R.REQUESTS.keys()]);

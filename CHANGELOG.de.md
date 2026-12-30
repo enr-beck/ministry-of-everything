@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.34] - 2026-12-30 00:29 UTC - Ärger an den anderen Plätzen
+
+### Neu
+
+- Sind die Geräte verbunden, treffen Störungen jetzt auch einzelne Plätze: Im Archiv klemmt eine Schublade, an der Kasse ist die Gebührentabelle zerrissen, und zu viert klemmt beim Hausmeister der Spind. Was fehlt, hat immer ein anderer Platz, also helft euch.
+
 ## [0.1.33] - 2026-12-29 23:07 UTC - Auswertung für alle
 
 ### Geändert

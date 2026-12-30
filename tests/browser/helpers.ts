@@ -43,12 +43,14 @@ export async function openCounter(
     quirks = true,
     players = 2,
     level = 'clerk',
+    room = false,
   }: {
     code?: string;
     time?: TimeId;
     quirks?: boolean;
     players?: Players;
     level?: LevelId;
+    room?: boolean;
   } = {},
 ) {
   watchErrors(page);
@@ -57,6 +59,7 @@ export async function openCounter(
   await page.locator(`#level-${level}`).check();
   await page.locator(`#time-${time}`).check();
   await page.locator('#with-quirks').setChecked(quirks);
+  if (room) await page.locator('#with-room').check();
   await page.locator('#counter-form button').click();
   if (code) {
     await page.evaluate((c) => {

@@ -10,10 +10,21 @@ import { $, type ArchiveState, enter, leave, save, state as current } from './se
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
 import { drawShiftEnd } from './shift-end.ts';
 import { endedShift } from './shift-review.ts';
+import { lock, stationBox } from './station-box.ts';
+import {
+  isJam,
+  KEY_SECONDS,
+  STATION_FAULTS,
+  type StationFault,
+  stationFault,
+  type StationFaults,
+  stationFaults,
+} from './station-faults.ts';
 
 /* Set by openArchive, before anything else here is used */
 let state: ArchiveState;
 let shift: Shift;
+let stations: StationFaults;
 /* null as long as there is no room */
 let room: RoomView | null = null;
 /* What the boss sees at this desk. Whoever was caught reads about it for a moment. */
@@ -38,6 +49,8 @@ const desks = () =>
 export function openArchive(newState: ArchiveState) {
   state = newState;
   shift = enter(newState);
+  stations = stationFaults(state.code, shift);
+  drawnFault = undefined;
   const names = Object.keys(desks()) as Desk[];
   if (names.length === 1) state.desk = names[0]!;
   room = null;
@@ -90,6 +103,11 @@ function tick() {
   }
   drawRoomClock();
   if (boss === 'caught' && Date.now() >= caughtUntil) showBoss(null);
+  /* The lock can be tried again */
+  if (state.stuckUntil && Date.now() >= state.stuckUntil) {
+    delete state.stuckUntil;
+    draw();
+  }
 }
 
 function drawRoomClock() {
@@ -119,6 +137,45 @@ function drawRoom() {
     room.host &&
     room.event === 'powerCut'
   );
+  drawStation();
+}
+
+/* ---------- Faults of a single desk ---------- */
+
+/* The fault that the folder was last drawn with */
+let drawnFault: StationFault | undefined;
+const currentFault = () => stationFault(room, players());
+
+function drawStation() {
+  const fault = currentFault();
+  stationBox($('desk-station'), state.desk, fault, stations, players());
+  if (fault === drawnFault) return;
+  const tabs: (ArchiveState['tab'] | undefined)[] = [fault, drawnFault].map(
+    (x) => x && STATION_FAULTS[x].tab,
+  );
+  drawnFault = fault;
+  /* Any other page stays as it is, with whatever is open or typed there */
+  if (state.desk && tabs.includes(state.tab)) drawFolder();
+}
+
+function tryKey(key: number) {
+  const fault = currentFault();
+  if (!isJam(fault)) return;
+  if (key === stations.keys[stations.plates[fault]])
+    state.unlocked = [...(state.unlocked ?? []), fault];
+  else state.stuckUntil = Date.now() + KEY_SECONDS * 1000;
+}
+
+/* A jammed lock instead of the page, as long as it is closed */
+function drawFolder() {
+  if (state.tab === 'review') {
+    drawReview();
+    return;
+  }
+  const fault = currentFault();
+  const locked =
+    isJam(fault) && STATION_FAULTS[fault].tab === state.tab && !state.unlocked?.includes(fault);
+  $('folder').innerHTML = locked ? lock(fault, stations, !!state.stuckUntil) : PAGES[state.tab]();
 }
 
 /* The counter decides when the time is up, and then the event is over */
@@ -222,7 +279,15 @@ const PAGES: Record<Tab, () => string> = {
   },
   fees() {
     const t = texts.archive.fees;
-    const rows = R.SPECIES.map((k) => [texts.species[k][0], bold(R.FEES[shift.fees[k]]!)]);
+    const torn = currentFault() === 'tornFees' ? stations.torn : [];
+    const rows = R.SPECIES.map((k) => {
+      const mark = torn.indexOf(k);
+      const fee = bold(R.FEES[shift.fees[k]]!);
+      return [
+        texts.species[k][0],
+        mark < 0 ? fee : texts.stations.torn(texts.stations.marks[mark]!),
+      ];
+    });
     return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>${list(t.list)}`;
   },
   papers() {
@@ -326,8 +391,7 @@ function draw() {
         `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${k === 'review' ? texts.end.tab : texts.archive.tabs[k]}</button>`,
     )
     .join('');
-  if (state.tab === 'review') drawReview();
-  else if (state.desk) $('folder').innerHTML = PAGES[state.tab]();
+  if (state.desk || state.tab === 'review') drawFolder();
   else drawDesks();
 }
 
@@ -355,8 +419,10 @@ $('tabs').onclick = (e) => {
 };
 
 $('folder').onclick = (e) => {
-  const action = (e.target as Element).closest<HTMLElement>('[data-do]')?.dataset.do;
-  if (!action) return;
+  const button = (e.target as Element).closest<HTMLElement>('[data-do], [data-key]');
+  if (!button) return;
+  const { do: action, key } = button.dataset;
+  if (key) tryKey(Number(key));
   if (action === 'home') {
     leave();
     dispatchEvent(new Event('left'));
