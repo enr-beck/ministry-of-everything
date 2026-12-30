@@ -163,7 +163,7 @@ test('without a connection the light comes back, and the room is found again', a
   await expect(page.locator('#counter-room')).toHaveText('Verbunden: 1 von 1');
 });
 
-/* Both devices when the boss arrives. The counter's time only passes with runFor. */
+/* Both devices when the boss arrives. From then on, the time only passes with runFor, for both. */
 async function waitForBoss(page: Page, context: BrowserContext) {
   await page.clock.install();
   const { code, archive } = await openBoth(page, context, 'boss');
@@ -219,8 +219,9 @@ test('whoever does not look busy in time costs the team ten seconds', async ({ p
     () => JSON.parse(sessionStorage.getItem('ministry-of-everything')!).records[1].mistakes,
   );
   expect(mistakes).toEqual([{ kind: 'late', desks: 1 }]);
-  /* After a moment the desk is free again */
-  await expect(archive.locator('#office-boss')).toBeHidden({ timeout: 8000 });
+  /* After a moment the desk is free again. How much of it has passed depends on when it heard of the end. */
+  await page.clock.runFor(6000);
+  await expect(archive.locator('#office-boss')).toBeHidden();
 });
 
 test('a second counter with the same code does not disturb the first', async ({
