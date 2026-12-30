@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { createLogger, defineConfig, type Plugin, transformWithOxc } from 'vite';
+import { defineConfig, type Plugin, transformWithOxc } from 'vite';
 import { ROOM_PATH } from './src/room-messages.ts';
 
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
@@ -41,12 +41,16 @@ const proxy = {
 };
 
 /* Whoever closes the page also cuts its connection to the room, which is not an error */
-const logger = createLogger();
-const { error } = logger;
-logger.error = (message, options) => {
-  const code = (options?.error as NodeJS.ErrnoException | undefined)?.code;
-  const isCut = code === 'ECONNRESET' || code === 'EPIPE';
-  if (!isCut || !message.includes('ws proxy')) error(message, options);
+const quietProxy: Plugin = {
+  name: 'quiet-proxy',
+  configResolved({ logger }) {
+    const { error } = logger;
+    logger.error = (message, options) => {
+      const code = (options?.error as NodeJS.ErrnoException | undefined)?.code;
+      const isCut = code === 'ECONNRESET' || code === 'EPIPE';
+      if (!isCut || !message.includes('ws proxy')) error(message, options);
+    };
+  },
 };
 
 /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /ministry-of-everything/). */
@@ -55,8 +59,7 @@ export default defineConfig({
   root: path.join(import.meta.dirname, 'src'),
   base: './',
   publicDir: '../public',
-  customLogger: logger,
-  plugins: [serviceWorker],
+  plugins: [serviceWorker, quietProxy],
   server: { proxy },
   preview: { proxy },
   build: {
