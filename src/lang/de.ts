@@ -13,6 +13,8 @@ const de = {
   start: {
     intro:
       'Ein Spiel für zwei bis vier Leute, jeder an einem eigenen Gerät. Einer sieht, wer vor dem Schalter steht. Die anderen kennen die Vorschriften. Redet miteinander, am selben Tisch oder per Sprachchat. Zeigt euch nicht die Bildschirme.',
+    waitingRoom:
+      'Ein Wartesaal: Auf einer Stuhlreihe sitzen Wesen mit Wartenummern, darunter ein Zwerg, ein Vampir mit Bauhelm und ein Gespenst. Aufgerufen ist erst Nummer 4.',
     howToPlay: 'So wird gespielt, mit Beispiel',
     players: 'Wie viele spielt ihr?',
     language: 'Sprache',

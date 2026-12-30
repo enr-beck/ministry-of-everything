@@ -267,8 +267,11 @@ export const SIGNS = [
 export const signArt = (sign: number, label: string) =>
   `<svg viewBox="0 0 40 40" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${SIGNS[sign]}</svg>`;
 
-/* Only the figure, for the certificate and for the app icons in scripts/icons.ts */
-export const portrait = (species: Species, hat: Hat) => figure(species, hat);
+/* Only the figure, for the certificate, the waiting room and the app icons in scripts/icons.ts */
+export type PortraitDetails = Pick<Details, 'float' | 'mood'>;
+export const portrait = (species: Species, hat: Hat, details?: PortraitDetails) =>
+  figure(species, hat, details);
+export const itemArt = (item: Item) => ITEM_ART[item];
 
 /* The wooden handle of a stamp. What is written on the stamp is not part of the drawing. */
 export const stampHandle = `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M16 24H32L36 52H12Z" fill="#a5642d" stroke="${D}" stroke-width="2"/><path d="M25 24H32L36 52H28Z" fill="#7d4619"/><circle cx="24" cy="16" r="14" fill="#c98645" stroke="${D}" stroke-width="2"/><path d="M26 3a14 14 0 0 1 0 26Q36 16 26 3Z" fill="#a5642d"/></svg>`;

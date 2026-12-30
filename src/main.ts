@@ -1,5 +1,4 @@
 import { openArchive } from './archive.ts';
-import { scene } from './art.ts';
 import { fillColourMenu } from './colours.ts';
 import { newCounter, openCounter } from './counter.ts';
 import type { Players } from './desks.ts';
@@ -9,6 +8,7 @@ import { hasRooms, newKey } from './room.ts';
 import { type Level, type LevelId, LEVELS, minutesFor, type TimeId, TIMES } from './rules.ts';
 import { $, leave, savedState, state } from './session.ts';
 import { compareVersion, newCode } from './shift.ts';
+import { waitingRoom } from './waiting-room.ts';
 import { drawUnread } from './whats-new.ts';
 
 const chosenLevel = () =>
@@ -46,7 +46,7 @@ function drawStart() {
     $('room-option').hidden = !found;
   });
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
-  $('picture').innerHTML = scene('vampire', 'hardHat', 'chicken', texts.counter.scene);
+  $('picture').innerHTML = waitingRoom(texts.start.waitingRoom);
 }
 
 fillLanguageMenu($<HTMLSelectElement>('language'), drawStart);

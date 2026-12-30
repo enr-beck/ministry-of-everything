@@ -181,9 +181,56 @@ svg {
   display: grid;
   gap: 20px;
 }
-#start .picture {
-  border-radius: 8px;
+/* The title as a sign above the waiting room. The wall continues the drawing (src/waiting-room.ts), so it is the
+   same in all colours. */
+.waiting-room {
   overflow: hidden;
+  margin: -16px -16px 0;
+  border-top: 14px solid #f1919f;
+  background: #fbd3d8;
+}
+.waiting-room h1 {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 26px auto 0;
+  padding: 12px 24px 14px;
+  border: 3px solid #fffaf2;
+  border-radius: 10px;
+  outline: 5px solid #2134a6;
+  background: #2134a6;
+  color: #fffaf2;
+  font-size: clamp(32px, 9vw, 52px);
+  text-align: center;
+  text-wrap: balance;
+}
+/* What it hangs on */
+.waiting-room h1::before {
+  content: '';
+  position: absolute;
+  inset: -34px 14% auto;
+  height: 26px;
+  border: solid #74291f;
+  border-width: 0 5px;
+}
+/* Only the three in the middle, 600 of 1400 */
+.waiting-room svg {
+  width: calc(100% * 1400 / 600);
+  margin-left: calc(-100% * 400 / 600);
+}
+@media (min-width: 680px) {
+  .waiting-room {
+    margin: 0;
+    border-radius: 8px;
+  }
+  .waiting-room h1 {
+    margin-bottom: -6px;
+  }
+  .waiting-room svg {
+    width: 100%;
+    margin: 0;
+    overflow: visible;
+  }
 }
 #start .roles {
   display: grid;
@@ -205,9 +252,8 @@ svg {
 @media (min-width: 900px) {
   #start .intro {
     display: grid;
-    grid-template-columns: 5fr 6fr;
+    grid-template-columns: 3fr 2fr;
     gap: 32px;
-    align-items: center;
   }
 }
 .intro {

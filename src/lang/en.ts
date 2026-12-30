@@ -8,6 +8,8 @@ const en: Texts = {
   start: {
     intro:
       'A game for two to four people, each on their own device. One of you sees who is standing at the counter. The others know the rules. Talk to each other, at the same table or in a voice chat. Don’t show each other your screens.',
+    waitingRoom:
+      'A waiting room: a row of creatures with queue numbers, among them a dwarf, a vampire in a hard hat and a ghost. Only number 4 has been called.',
     howToPlay: 'How to play, with an example',
     players: 'How many of you are playing?',
     language: 'Language',
