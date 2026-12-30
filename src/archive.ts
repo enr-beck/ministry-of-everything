@@ -1,6 +1,6 @@
 /* Everything the counter does not know, sorted into tabs. With more than two players, several desks
    share the tabs (src/desks.ts). */
-import { bossArt, SIGNS, signArt } from './art.ts';
+import { bossArt, SIGNS, signArt, tabIcon } from './art.ts';
 import { type Desk, type DeskLists, desksFor, type Tab } from './desks.ts';
 import { bold, list, minutes, table } from './html.ts';
 import { texts } from './i18n.ts';
@@ -255,7 +255,8 @@ const PAGES: Record<Tab, () => string> = {
       const open = request === state.request ? ' open' : '';
       return `<details name="request" data-request="${request}"${open}><summary>${words.title}</summary>${list(items)}</details>`;
     });
-    return `<p>${t.text}</p><p>${t.order}</p><div class="rules">${requests.join('')}</div>`;
+    const how = `<details class="how"><summary>${t.how}</summary><p>${t.text}</p><p>${t.order}</p></details>`;
+    return `${how}<div class="rules">${requests.join('')}</div>`;
   },
   files() {
     const t = texts.archive.files;
@@ -386,15 +387,46 @@ function draw() {
   $('folder').hidden = !open;
   const tabs: ArchiveState['tab'][] = state.desk ? [...desks()[state.desk]!] : [];
   if (state.ended) tabs.unshift('review');
-  $('tabs').innerHTML = tabs
-    .map(
-      (k) =>
-        `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${k === 'review' ? texts.end.tab : texts.archive.tabs[k]}</button>`,
-    )
-    .join('');
+  drawTabs(tabs);
   if (state.desk || state.tab === 'review') drawFolder();
   else drawDesks();
 }
+
+/* In the bar on a phone, what every case needs comes first. A desk with few tabs has room for all of them. */
+const BAR_SIZE = 5;
+const FIRST: ArchiveState['tab'][] = ['review', 'rules', 'files', 'fees', 'papers'];
+
+function drawTabs(tabs: ArchiveState['tab'][]) {
+  const inBar =
+    tabs.length <= BAR_SIZE ? tabs : FIRST.filter((k) => tabs.includes(k)).slice(0, BAR_SIZE - 1);
+  const isRest = (k: ArchiveState['tab']) => !inBar.includes(k);
+  const first = tabs.find((k) => !isRest(k));
+  const place = (k: ArchiveState['tab']) => (isRest(k) ? 'rest' : k === first ? 'first' : '');
+  $('tabs').innerHTML = tabs
+    .map((k) => {
+      const name = k === 'review' ? texts.end.tab : texts.archive.tabs[k];
+      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}" class="${place(k)}">${tabIcon(k)}<span>${name}</span></button>`;
+    })
+    .join('');
+  const more = tabs.some(isRest);
+  $('tab-bar').hidden = !tabs.length;
+  $('tab-bar').style.setProperty('--tabs', String(inBar.length + Number(more)));
+  $('more').hidden = !more;
+  $('more').innerHTML = `${tabIcon('more')}<span>${texts.archive.more}</span>`;
+  $('more').classList.toggle('current', isRest(state.tab));
+  showRest(false);
+}
+
+function showRest(shown: boolean) {
+  $('more').setAttribute('aria-expanded', String(shown));
+}
+$('more').onclick = () => showRest($('more').getAttribute('aria-expanded') !== 'true');
+addEventListener('click', (e) => {
+  if (!(e.target as Element).closest('#tab-bar')) showRest(false);
+});
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') showRest(false);
+});
 
 function drawDesks() {
   const t = texts.archive.choose;
@@ -417,6 +449,8 @@ $('tabs').onclick = (e) => {
   if (!button) return;
   state.tab = button.dataset.tab as ArchiveState['tab'];
   draw();
+  /* The bar can be reached from anywhere on the page */
+  scrollTo(0, 0);
 };
 
 $('folder').onclick = (e) => {

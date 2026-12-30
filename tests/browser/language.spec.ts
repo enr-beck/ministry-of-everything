@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { newCode } from '../../src/shift.ts';
-import { openArchive } from './helpers.ts';
+import { openArchive, openTab } from './helpers.ts';
 
 const title = (page: Page) => page.locator('h1');
 
@@ -43,7 +43,7 @@ test('explains a wrong code and a wrong password', async ({ page }) => {
   await page.locator('#archive-form button').click();
   await expect(page.locator('#code-error')).toContainText('Diesen Code gibt es nicht');
   await openArchive(page, newCode('de'));
-  await page.locator('[data-tab=circulars]').click();
+  await openTab(page, 'circulars');
   await page.locator('#password').fill('Quatsch');
   await page.locator('#password-form button').click();
   await expect(page.locator('#password-error')).toContainText('Kennwort unbekannt');

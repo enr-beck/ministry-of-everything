@@ -82,7 +82,12 @@ export async function openArchive(page: Page, code: string, desk?: Desk) {
   await expect(page.locator('#folder')).toBeVisible();
 }
 
-export const openTab = (page: Page, name: Tab) => page.locator(`[data-tab=${name}]`).click();
+/* On a phone, some tabs are behind "More" */
+export async function openTab(page: Page, name: Tab) {
+  const tab = page.locator(`[data-tab=${name}]`);
+  if (!(await tab.isVisible())) await page.locator('#more').click();
+  await tab.click();
+}
 
 /* The tables of a tab, as text */
 export async function readTables(page: Page, name: Tab) {

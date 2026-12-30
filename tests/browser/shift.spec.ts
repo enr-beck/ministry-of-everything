@@ -134,7 +134,7 @@ for (const language of Object.keys(LANGUAGES) as LanguageId[]) {
       const shift = makeShift(code);
       const archive = await context.newPage();
       await openArchive(archive, code);
-      await expect(archive.locator('[data-tab=circulars]')).toBeVisible();
+      await expect(archive.locator('[data-tab=circulars]')).toHaveCount(1);
       await expect(archive.locator('[data-tab=fax]')).toHaveCount(0);
       await expect(archive.locator('[data-tab=motto]')).toHaveCount(0);
       await expect(page.locator('#motto')).toBeHidden();

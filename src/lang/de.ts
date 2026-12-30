@@ -669,6 +669,8 @@ const de = {
       text: (n: number) =>
         `Ihr spielt zu ${n === 3 ? 'dritt' : 'viert'}. Sprecht euch ab, jeden Platz gibt es nur einmal.`,
     },
+    /* On a phone, opens the tabs that do not fit into the bar */
+    more: 'Mehr',
     tabs: {
       steps: 'Ablauf',
       motto: 'Motto',
@@ -744,6 +746,7 @@ const de = {
       order: 'Erst kommt das Motto, danach kommen die Rundschreiben.',
     },
     rules: {
+      how: 'So liest du die Vorschriften',
       text: 'Die Leute sagen am Schalter nicht, wie ihr Antrag heißt. Wähl den, der zu ihrer Geschichte passt. Zu jedem gibt es einen ähnlichen, also achtet auf die Einzelheiten.',
       order:
         'Geh die Liste von oben nach unten durch. Die erste Zeile, die passt, gilt. In der nächsten Schicht können andere Vorschriften gelten, also verlass dich nicht auf dein Gedächtnis.',

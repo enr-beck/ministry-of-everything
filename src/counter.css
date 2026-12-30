@@ -10,11 +10,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* The bar in one line, even on a small phone */
-#counter .bar > div {
-  padding-block: 2px;
-  gap: 0 14px;
-}
 #complaints {
   position: relative;
   display: flex;

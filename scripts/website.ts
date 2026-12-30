@@ -97,7 +97,7 @@ async function pageOf(language: LanguageId) {
     const page = await open();
     await openArchive(page, witch);
     await openTab(page, 'rules');
-    await page.locator('#folder summary').nth(5).click();
+    await page.locator('.rules summary').nth(5).click();
     await ready(page);
     return take(`archive-${language}`, page);
   };
