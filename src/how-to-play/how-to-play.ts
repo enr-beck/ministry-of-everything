@@ -2,7 +2,9 @@
    texts of the game itself. */
 import {
   bossArt,
+  circularLetters,
   faxMachine,
+  mottoPoster,
   sandwich,
   scene,
   type SceneOptions,
@@ -22,7 +24,7 @@ import { type Example, makeExample } from './example.ts';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const items = (entries: string[]) => entries.map((x) => `<li>${x}</li>`).join('');
 const card = (picture: string, title: string, body: string) =>
-  `<article class="card">${picture}<div><h3>${title}</h3>${body}</div></article>`;
+  `<article class="card">${picture}<div><h4>${title}</h4>${body}</div></article>`;
 
 function drawDesks() {
   const t = texts.howToPlay.desks;
@@ -172,28 +174,32 @@ function drawTrouble() {
     const [hat, item, details, as = k] = looks[k];
     return card(scene(as, hat, item, name, details), name, `<p>${t.species[k]}</p>`);
   });
-  const inBox = (picture: string) => `<div class="fax">${picture}</div>`;
+  const onDesk = (picture: string) => `<div class="on-desk">${picture}</div>`;
   const dark = scene('witch', 'topHat', 'plant', texts.faults.powerCut.title, {
     torch: { x: 160, y: 135 },
   });
   const { blockedTube, intern, boss } = texts.faults;
   const coloured = scene('dwarf', 'none', 'suitcase', intern.title, { eyes: 'blue' });
   const regular = scene('alien', 'flowers', 'umbrella', t.regulars.title, { offended: true });
-  $('trouble').innerHTML =
-    beings.join('') +
+  const { motto, circulars } = texts.archive.tabs;
+  $('applicants').innerHTML = beings.join('');
+  $('faults').innerHTML = [
     card(
-      inBox(faxMachine('blue', 'pretzel', texts.fax.label)),
+      onDesk(faxMachine('blue', 'pretzel', texts.fax.label)),
       texts.fax.title,
       `<p>${t.fax}</p>`,
-    ) +
-    card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`) +
-    card(inBox(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`) +
-    card(inBox(tubePost(blockedTube.label)), blockedTube.title, `<p>${t.blockedTube}</p>`) +
-    card(coloured, intern.title, `<p>${t.intern}</p>`) +
-    card(inBox(bossArt(boss.label)), boss.title, `<p>${t.boss}</p>`) +
-    card('', texts.archive.tabs.motto, `<p>${t.motto}</p>`) +
-    card('', texts.archive.tabs.circulars, `<p>${t.circulars}</p>`) +
-    card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`);
+    ),
+    card(dark, texts.faults.powerCut.title, `<p>${t.powerCut}</p>`),
+    card(onDesk(sandwich(lunch.label)), lunch.title, `<p>${t.lunchBreak}</p>`),
+    card(onDesk(tubePost(blockedTube.label)), blockedTube.title, `<p>${t.blockedTube}</p>`),
+    card(coloured, intern.title, `<p>${t.intern}</p>`),
+    card(onDesk(bossArt(boss.label)), boss.title, `<p>${t.boss}</p>`),
+  ].join('');
+  $('more').innerHTML = [
+    card(onDesk(mottoPoster(motto)), motto, `<p>${t.motto}</p>`),
+    card(onDesk(circularLetters(circulars)), circulars, `<p>${t.circulars}</p>`),
+    card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`),
+  ].join('');
 }
 
 function draw() {

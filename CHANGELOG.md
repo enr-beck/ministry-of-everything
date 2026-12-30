@@ -2,6 +2,13 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.41] - 2026-12-30 13:57 UTC - A picture for everything
+
+### Changed
+
+- On the page “How to play”, everything that gets in your way now has a picture, including the motto and the circulars. All the pictures are the same height. ([#46](https://github.com/enr-beck/ministry-of-everything/pull/46))
+- What gets in your way on that page is now sorted into applicants, faults and everything else. ([#46](https://github.com/enr-beck/ministry-of-everything/pull/46))
+
 ## [0.1.40] - 2026-12-30 13:44 UTC - A full waiting room
 
 ### Changed

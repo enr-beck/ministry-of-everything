@@ -169,7 +169,15 @@ const en: Texts = {
     },
     trouble: {
       title: 'What gets in your way',
-      text: 'You can turn off the applicants’ quirks before the game, and an internship has no faults. Otherwise, from the second case on, each one comes with a fault, and every shift has different ones.',
+      applicants: {
+        title: 'Applicants and their quirks',
+        text: 'You can turn off the quirks before the game.',
+      },
+      faults: {
+        title: 'Faults',
+        text: 'From the second case on, each one comes with a fault, and every shift has different ones. An internship has none.',
+      },
+      more: 'And also',
       species: {
         vampire:
           'Has to leave before sunrise. After 90 seconds they crumble to ashes, and you have a complaint. Without a clock the curtains stay drawn.',
