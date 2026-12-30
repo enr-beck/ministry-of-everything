@@ -111,6 +111,8 @@ npm run dev
 
 Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing).
 
+Every pull request is also checked for the texts of the website: if it adds something new to the changelog, it has to change these texts as well or say in its description why they still fit. The exact line is in [CLAUDE.md](CLAUDE.md#page-on-softcapgamescom).
+
 The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
@@ -148,6 +150,8 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `public/softcap-splash.js` | The intro of Soft Cap Games before the start screen. An unchanged copy, the original is in [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
+| `scripts/website-texts.ts`, `scripts/website.ts` | The texts about the game for softcapgames.com, and what takes the pictures for them |
+| `scripts/website-texts-check.ts` | Reminds of these texts in a pull request with something new. For an earlier merge: `node scripts/website-texts-check.ts <commit>` |
 | `scripts/icons.ts` | Draws the app icons again: `node scripts/icons.ts` |
 
 The code is TypeScript. Vite and Node only strip the types, Node 22.18 and newer runs the tests and scripts without any other tool. `tsconfig.json` covers everything except the service worker, which has its own `tsconfig.worker.json`. The structure of the texts comes from `src/lang/de.ts`, so a missing or needless text in another language is already an error in the type check.
