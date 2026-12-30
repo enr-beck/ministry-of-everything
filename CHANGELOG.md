@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.43] - 2026-12-30 15:55 UTC - Room for every word
+
+### Fixed
+
+- With three players in the internship, the German word for circulars is no longer cut off in the bar of the cashier on narrow phones. ([#52](https://github.com/enr-beck/ministry-of-everything/pull/52))
+
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 
 ### Fixed

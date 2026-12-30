@@ -84,6 +84,11 @@
     font-size: 11px;
     line-height: 1.3;
   }
+  /* The longest word gets more room than the others. Not the rest, which would move the bar when it opens. */
+  #tab-bar button:not(.rest),
+  #tab-bar button:not(.rest) span {
+    min-width: min-content;
+  }
   #tabs svg {
     display: block;
   }

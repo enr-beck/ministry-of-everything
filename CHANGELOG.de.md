@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.43] - 2026-12-30 15:55 UTC - Platz für jedes Wort
+
+### Behoben
+
+- Im Praktikum zu dritt ist das Wort „Rundschreiben“ in der Leiste der Kasse auf schmalen Handys nicht mehr abgeschnitten.
+
 ## [0.1.42] - 2026-12-30 14:16 UTC - Ordnung in der Leiste
 
 ### Behoben
