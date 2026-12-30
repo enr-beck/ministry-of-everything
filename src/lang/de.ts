@@ -40,7 +40,7 @@ const de = {
     times: { tight: 'Knapp', normal: 'Normal', plenty: 'Viel', none: 'Ohne Uhr' },
     minutes: (n: number) => `${n} Min.`,
     quirks: 'Antragsteller haben Macken',
-    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr, und Stromausfall und Chef treffen jeden Platz. Braucht Internet.',
+    room: 'Geräte verbinden (Probebetrieb): Alle sehen die Uhr und nach der Schicht die Auswertung, und Stromausfall und Chef treffen jeden Platz. Braucht Internet.',
     openCounter: 'Schalter besetzen',
     office: 'Archiv, Kasse und mehr',
     officeIntro:
@@ -507,6 +507,8 @@ const de = {
     wanted: (name: string, request: string) => `${name} wollte: <b>${request}</b>.`,
     motto: ({ title, rule }: { title: string; rule: string }) =>
       `Motto der Schicht: <b>${title}</b>. ${rule}`,
+    /* The tab at the connected desks */
+    tab: 'Auswertung',
     review: 'Fall für Fall',
     case: (n: number, species: string) => `Fall ${n}: ${species}`,
     took: (time: string) => `${time} Minuten`,

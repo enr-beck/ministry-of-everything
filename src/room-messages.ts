@@ -1,5 +1,6 @@
-/* What the devices and the room server (server/) tell each other. Only the clock and events: the server
-   never learns anything about a case or its solution. */
+/* What the devices and the room server (server/) tell each other: the clock, events and, after the shift, how
+   it went. The server never learns a solution. */
+import { readReview, type ShiftReview } from './shift-review.ts';
 
 /* Below the page, so that the game also works in a subfolder */
 export const ROOM_PATH = 'room';
@@ -15,6 +16,8 @@ export interface RoomState {
   left: number | null;
   /* What is happening at every desk right now */
   event: RoomEvent | null;
+  /* Only once the shift is over */
+  review?: ShiftReview | undefined;
 }
 
 /* The counter opens the room with its first message and repeats the message whenever something changes.
@@ -45,7 +48,10 @@ function readState(x: unknown): RoomState | undefined {
   if (event !== null && !isOneOf(EVENTS, event)) return;
   if (left !== null && !(typeof left === 'number' && left >= 0 && left < DAY)) return;
   /* Only what is known, so that nothing else can be passed on */
-  return { phase, left, event };
+  const state: RoomState = { phase, left, event };
+  if (x.review === undefined) return state;
+  const review = phase === 'over' ? readReview(x.review) : undefined;
+  return review && { ...state, review };
 }
 
 function parse(text: string): unknown {

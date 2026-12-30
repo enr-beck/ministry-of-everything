@@ -26,7 +26,7 @@ const expectPicture = (page: Page) =>
     .poll(() => picture(page).evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBe(1080);
 
-const picture = (page: Page) => page.locator('#certificate');
+const picture = (page: Page) => page.locator('.certificate');
 
 /* Three complaints in the first case, which is the worst grade */
 async function fail(page: Page, code: string) {
@@ -59,13 +59,13 @@ for (const language of Object.keys(LANGUAGES) as LanguageId[])
     const { mark, name, sentence, titles } = t.grades[0]!;
     const alt = t.alt(mark, name, titles[titleOf(code)]!, sentence, t.remarks.none);
     await expect(picture(page)).toHaveAttribute('alt', alt);
-    await expect(page.locator('#share')).toHaveText(t.save);
+    await expect(page.locator('.share')).toHaveText(t.save);
     await expectPicture(page);
     await expectToFit(page);
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('#share').click(),
+      page.locator('.share').click(),
     ]);
     expect(download.suggestedFilename()).toBe(t.file);
     const file = readFileSync(await download.path());
@@ -92,8 +92,8 @@ test('the certificate is shared as a picture where the device can do that', asyn
   await fail(page, await openCounter(page, { quirks: false }));
   await expect(picture(page)).toHaveAttribute('alt', new RegExp(t.grades[5]!.sentence));
   await expect(picture(page)).toHaveAttribute('alt', new RegExp(t.remarks.answer));
-  await expect(page.locator('#share')).toHaveText(t.share);
-  await page.locator('#share').click();
+  await expect(page.locator('.share')).toHaveText(t.share);
+  await page.locator('.share').click();
   await expect(page).toHaveTitle(`${t.file} image/png`);
   /* Whoever closes the menu does not want the picture either */
   expect(downloads).toBe(0);
@@ -105,7 +105,7 @@ test('without a network there is a certificate too, and none in the next shift',
   const code = await openCounter(page, { quirks: false });
   await page.context().setOffline(true);
   await fail(page, code);
-  await expect(page.locator('#share')).toBeVisible();
+  await expect(page.locator('.share')).toBeVisible();
   await expectPicture(page);
   await page.locator('#again').click();
   await expect(page.locator('#end')).toBeHidden();

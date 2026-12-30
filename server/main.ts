@@ -1,4 +1,4 @@
-/* The room server. Passes on the clock and events between the devices of a shift and writes nothing down,
+/* The room server. Passes on the clock, events and the result between the devices of a shift and writes nothing down,
    neither to a file nor to the log. Only reachable from this computer, Caddy stands in front of it. */
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -14,11 +14,14 @@ const MAX_MESSAGES = 60;
 const rooms = new Rooms();
 const connections = new Map<WebSocket, { alive: boolean; messages: number }>();
 
+/* In bytes. The review of a shift is the longest message, tests/rooms.ts checks that it fits. */
+const MAX_MESSAGE = 4096;
+
 /* The game asks here whether there is a room server at all */
 const server = createServer((request, response) => {
   response.writeHead(request.url === `/${ROOM_PATH}` ? 204 : 404).end();
 });
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE });
 
 /* Other websites have no business here. Whoever is not a browser sends no origin. */
 function isOwnPage(origin: string | undefined, host: string | undefined) {

@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.33] - 2026-12-29 23:07 UTC - Auswertung für alle
+
+### Geändert
+
+- Sind die Geräte verbunden, sehen nach der Schicht alle Plätze das Dienstzeugnis und alle Fehler, nicht nur der Schalter.
+
 ## [0.1.32] - 2026-12-29 20:05 UTC - Der Chef kommt zu allen
 
 ### Geändert

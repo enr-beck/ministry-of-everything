@@ -1,4 +1,4 @@
-/* Connected devices: one room, one clock, and a power cut or the boss at every desk. */
+/* Connected devices: one room, one clock, a power cut, the boss and the review at every desk. */
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import type { FaultId } from '../../src/rules.ts';
@@ -16,7 +16,7 @@ function codeWithFault(fault: FaultId) {
 }
 
 /* The counter with a room, still waiting for the first applicant */
-async function openRoom(page: Page, code: string) {
+async function openRoom(page: Page, code: string, desks = 1) {
   watchErrors(page);
   await page.goto('./');
   await page.locator('#with-quirks').uncheck();
@@ -28,7 +28,7 @@ async function openRoom(page: Page, code: string) {
     sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
   }, code);
   await page.reload();
-  await expect(page.locator('#connected')).toHaveText('Verbunden: 0 von 1');
+  await expect(page.locator('#connected')).toHaveText(`Verbunden: 0 von ${desks}`);
 }
 
 async function openBoth(page: Page, context: BrowserContext, fault: FaultId = 'powerCut') {
@@ -83,6 +83,61 @@ test('everyone sees the clock, and a power cut hits every desk', async ({ page, 
   await expect(archive.locator('#archive-room')).toHaveText(t.room.closed);
   await expect(archive.locator('#shared-clock')).toBeHidden();
   await expect(archive.locator('#folder')).toBeVisible();
+});
+
+test('after the shift every desk sees the certificate and all mistakes', async ({
+  page,
+  context,
+}) => {
+  const code = newCode('de', 3, 'internship');
+  const shift = makeShift(code);
+  await openRoom(page, code, 2);
+  const archive = await context.newPage();
+  await openArchive(archive, code, 'archive');
+  /* The third player never gets around to choosing a desk */
+  const other = await context.newPage();
+  watchErrors(other);
+  await other.goto('./');
+  await other.locator('#code').fill(code);
+  await other.locator('#archive-form button').click();
+  await expect(page.locator('#connected')).toHaveText('Verbunden: 2 von 2');
+
+  await page.locator('#next').click();
+  const right = solve(shift, 0);
+  await stamp(page, { ...right, fee: (right.fee + 1) % 4 });
+  await expect(page.locator('#complaints')).toContainText('1');
+  for (let i = 0; i < shift.cases.length - 1; i++) await stamp(page, solve(shift, i));
+  await expect(page.locator('#case-number')).toHaveText('Fall 5 von 5');
+  await expect(archive.locator('.review')).toHaveCount(0);
+  await stamp(page, solve(shift, shift.cases.length - 1));
+
+  const review = await page.locator('.review').innerHTML();
+  const alt = (await page.locator('#end .certificate').getAttribute('alt'))!;
+  for (const desk of [archive, other]) {
+    await expect(desk.locator('#folder .verdict')).toHaveText(t.end.stamp.done);
+    await expect(desk.locator('#folder .certificate')).toHaveAttribute('alt', alt);
+    await expect(desk.locator('#folder .share')).toBeVisible();
+    expect(await desk.locator('.review').innerHTML()).toBe(review);
+    await expect(desk.locator('.review')).toHaveCSS('padding-left', '0px');
+    await expectToFit(desk);
+  }
+
+  /* The folders are still there to look something up */
+  await openTab(archive, 'rules');
+  await expect(archive.locator('#folder .rules')).toBeVisible();
+  await expect(archive.locator('.review')).toHaveCount(0);
+
+  /* The next shift has a new room, but whoever is still reading can go on, even after a reload */
+  await page.locator('#again').click();
+  await expect(archive.locator('#archive-room')).toHaveText(t.room.closed);
+  await archive.locator('[data-tab=review]').click();
+  await archive.reload();
+  await expect(archive.locator('#folder .certificate')).toHaveAttribute('alt', alt);
+  await archive.locator('[data-do=home]').click();
+  await expect(archive.locator('#start')).toBeVisible();
+  /* No second click is needed */
+  await other.locator('#archive .leave').click();
+  await expect(other.locator('#start')).toBeVisible();
 });
 
 test('without a connection the light comes back, and the room is found again', async ({
