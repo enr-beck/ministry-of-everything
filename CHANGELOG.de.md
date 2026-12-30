@@ -2,11 +2,20 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
-## [0.1.43] - 2026-12-30 15:55 UTC - Platz für jedes Wort
+## [0.1.43] - 2026-12-30 15:51 UTC - Alle tauschen
+
+### Neu
+
+- Sind die Geräte verbunden, startet die nächste Schicht auf Knopfdruck für alle, und zwar mit getauschten Rollen: Jemand anders sitzt am Schalter, und niemand muss einen neuen Code eingeben.
+- Sind die Geräte verbunden, zeigt ein Warteraum vor der Schicht, wer schon da ist.
+
+### Geändert
+
+- Sind die Geräte verbunden, wird jeder Platz nur einmal vergeben. Wer später kommt, sieht, welche noch frei sind.
 
 ### Behoben
 
-- Im Praktikum zu dritt ist das Wort „Rundschreiben“ in der Leiste der Kasse auf schmalen Handys nicht mehr abgeschnitten.
+- Bei fünf Reitern auf einem schmalen Handy ist das Wort „Rundschreiben“ nicht mehr abgeschnitten.
 
 ## [0.1.42] - 2026-12-30 14:16 UTC - Ordnung in der Leiste
 

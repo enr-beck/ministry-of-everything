@@ -46,6 +46,7 @@
     border: 0;
     border-radius: 0;
   }
+  #crew-box,
   #desk-station {
     margin: 0;
     border-radius: 0;
@@ -84,13 +85,12 @@
     font-size: 11px;
     line-height: 1.3;
   }
-  /* The longest word gets more room than the others. Not the rest, which would move the bar when it opens. */
-  #tab-bar button:not(.rest),
-  #tab-bar button:not(.rest) span {
-    min-width: min-content;
-  }
   #tabs svg {
     display: block;
+  }
+  /* A long word may take some room from the other tabs */
+  #tab-bar button:not(.rest) {
+    min-width: max-content;
   }
   #tab-bar button[aria-selected='true'],
   #more.current {

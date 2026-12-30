@@ -876,6 +876,7 @@ for (const species of R.SPECIES)
       busy: 0,
       looksBusy: false,
       host: true,
+      desks: desks.map(([desk]) => desk),
     };
     assert.equal(stationFault(room, players), 'tornFees');
     const without: Partial<RoomView>[] = [

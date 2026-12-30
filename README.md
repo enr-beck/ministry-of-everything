@@ -28,7 +28,7 @@ The page [How to play](https://ministry-of-everything.softcapgames.com/how-to-pl
 
 The time in the table is the normal one. The counter can also choose a tight one (7 minutes, or 6 for the head of office), plenty of it (15 or 12 minutes) or no clock at all.
 
-**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room: every desk sees the clock, a power cut leaves all of them with only a torch, the boss turns up at all of them at once, and after the shift everyone gets the service certificate and the review, not only the counter. While the boss is there, every other desk has five seconds to press a button and look busy, or the team loses ten seconds for each one that was too late. Some faults hit a single desk: a jammed drawer in the archive, a torn table of fees at the cashier, a jammed locker at the caretaker. Another desk then has the list of keys or the missing piece. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
+**Connected devices (trial):** The counter can tick "Connect the devices" on the start screen. Whoever then enters the code is in the same room. Before the shift, a waiting room shows who is there, and each desk is given out only once. During the shift every desk sees the clock, a power cut leaves all of them with only a torch, the boss turns up at all of them at once, and after the shift everyone gets the service certificate and the review, not only the counter. While the boss is there, every other desk has five seconds to press a button and look busy, or the team loses ten seconds for each one that was too late. Some faults hit a single desk: a jammed drawer in the archive, a torn table of fees at the cashier, a jammed locker at the caretaker. Another desk then has the list of keys or the missing piece. After the shift, the counter can start the next one for everyone with the roles swapped: each player moves up one desk towards the counter, and nobody has to enter a new code. This needs the internet. If the connection breaks, the shift goes on and the devices find each other again.
 
 For a first round, choose the internship and turn off the clock and the quirks on the start screen.
 
@@ -78,7 +78,9 @@ The version in the code is `SHIFT_VERSION` in `src/shift.ts`. It is raised by on
 
 ### Rooms
 
-Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and which fault hits the other desks, and the server passes that on. The only thing the other desks say is that they look busy for the boss. The server counts them, and the counter decides who was too late. After the shift the counter also sends how it went (`src/shift-review.ts`): how it ended, how long each case took and what went wrong. All rules stay on the devices, and the server never learns a solution: every device computes what would have been correct from the code. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+Rooms are an addition, the game never waits for them. The room has the same code as the shift. The counter opens it and tells the room server (`server/`) over a WebSocket what the clock says and which fault hits the other desks, and the server passes that on. The other desks say which desk they have and that they look busy for the boss. The server gives out each desk only once. A random key for each device tells it who comes back after a reload. It also counts who looks busy, and the counter decides who was too late. After the shift the counter also sends how it went (`src/shift-review.ts`): how it ended, how long each case took and what went wrong. All rules stay on the devices, and the server never learns a solution: every device computes what would have been correct from the code. It keeps rooms only in memory and writes no log. After a restart or a broken connection the counter opens the room again by itself. A room without its counter is deleted after an hour.
+
+To swap roles, the counter makes a new code and sends it to the server with the time, the quirks and who sits where (`swapSeats` in `src/desks.ts`). Every device then leaves for the room of the new code, where the new counter is the one that opens it. The old room stays for up to an hour and only sends latecomers there, such as a phone that was locked.
 
 The option only appears where a room server answers. Another event for all desks is a new entry in `EVENTS` in `src/room-messages.ts`, sent by `src/counter.ts` and shown by `src/archive.ts`.
 
@@ -119,6 +121,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/desks.ts` | Which desk has which tabs |
 | `src/counter.ts`, `src/archive.ts` | The counter, and all other desks |
 | `src/room.ts`, `src/room-messages.ts` | The connection to the room, and what is said over it |
+| `src/crew.ts` | The waiting room of connected devices: who is at which desk before the shift begins |
 | `src/station-faults.ts`, `src/station-box.ts` | Faults that hit a single desk of a room, and what each desk gets to see of them |
 | `server/` | The room server |
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
