@@ -6,8 +6,8 @@ What players notice in Ministry of Everything, newest version first. The game sh
 
 ### Changed
 
-- On the page “How to play”, everything that gets in your way now has a picture, including the motto and the circulars. All the pictures are the same height. ([#45](https://github.com/enr-beck/ministry-of-everything/pull/45))
-- What gets in your way on that page is now sorted into applicants, faults and everything else. ([#45](https://github.com/enr-beck/ministry-of-everything/pull/45))
+- On the page “How to play”, everything that gets in your way now has a picture, including the motto and the circulars. All the pictures are the same height. ([#46](https://github.com/enr-beck/ministry-of-everything/pull/46))
+- What gets in your way on that page is now sorted into applicants, faults and everything else. ([#46](https://github.com/enr-beck/ministry-of-everything/pull/46))
 
 ## [0.1.40] - 2026-12-30 13:44 UTC - A full waiting room
 
