@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.40] - 2026-12-30 13:44 UTC - Ein voller Wartesaal
+
+### Geändert
+
+- Die Startseite zeigt jetzt den Wartesaal: Unter einem Amtsschild mit dem Titel sitzen Wesen mit Wartenummern nebeneinander. Bis sie dran sind, dauert es noch.
+
 ## [0.1.39] - 2026-12-30 13:38 UTC - Jedem Platz sein Möbel
 
 ### Geändert

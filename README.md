@@ -124,6 +124,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
 | `src/art.ts` | All drawings |
+| `src/waiting-room.ts` | The picture on the start screen: who waits there and with which number. On a phone, only the three in the middle are shown |
 | `src/moods.ts`, `src/moods.css` | The faces of the applicants in each mood and what happens around them, and how they move. What the rules or the archive need never changes with the mood |
 | `src/furniture.css` | The cabinet, the cash book and the locker. Which tab belongs to which of them is in `src/desks.ts` |
 | `src/style.css`, `src/counter.css`, `src/archive.css` | The look of the game, of the counter during a shift (the wall and the desk with form, stamps, coins and paper), and of the tabs at all other desks, which are a bar at the bottom of a phone |

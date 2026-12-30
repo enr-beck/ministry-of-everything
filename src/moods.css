@@ -23,6 +23,13 @@
   :is(#window, #picture) .eyes-closed {
     animation: blink-closed 4.6s step-end infinite;
   }
+  /* Not all of the waiting room at once */
+  .guest:nth-of-type(2n) :is(.eyes-open, .eyes-closed) {
+    animation-delay: -1.7s;
+  }
+  .guest:nth-of-type(3n) :is(.eyes-open, .eyes-closed) {
+    animation-delay: -3.1s;
+  }
   .entering {
     --after: 0s;
   }

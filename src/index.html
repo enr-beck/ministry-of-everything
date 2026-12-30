@@ -38,11 +38,16 @@
 
     <section id="start">
       <main>
+        <div class="waiting-room">
+          <h1 data-t="title"></h1>
+          <div id="picture"></div>
+        </div>
         <div class="intro">
           <div>
-            <h1 data-t="title"></h1>
             <p data-t="start.intro"></p>
             <p><a href="./how-to-play/" data-t="start.howToPlay"></a></p>
+          </div>
+          <div>
             <p>
               <button type="button" id="whats-new">
                 <span data-t="changelog.title"></span> <b id="unread" hidden></b>
@@ -57,7 +62,6 @@
               <select id="colours"></select>
             </div>
           </div>
-          <div class="picture" id="picture"></div>
         </div>
         <div class="roles">
           <form class="paper" id="counter-form">
