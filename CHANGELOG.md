@@ -2,6 +2,16 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.47] - 2026-12-30 17:17 UTC - Count Fangsworth, please
+
+### Added
+
+- Twenty new applicants per language, with names that sound like the office or a fairy tale. Count Fangsworth and Ophelia Overtime send their regards, and it still pays to have names spelled out. ([#54](https://github.com/enr-beck/ministry-of-everything/pull/54))
+
+### Changed
+
+- Older shift codes no longer work. Reload the game on every device so that you all have the same version. ([#54](https://github.com/enr-beck/ministry-of-everything/pull/54))
+
 ## [0.1.46] - 2026-12-30 17:10 UTC - Your office, your rules
 
 ### Added

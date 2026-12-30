@@ -53,7 +53,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Three versions of the rules for every request. The shift code decides which one applies, so nobody can learn them by heart
 - A calendar at the counter, because some rules only apply on a Monday or a Friday
 - Twelve kinds of applicant, each with a quirk: the vampire crumbles at sunrise, the ghost's form fades, the robot only answers yes or no, the witch curses the stamps, the dwarf needs a stool, the alien writes in its own digits, the dragon burns holes into the form, the two heads of the troll contradict each other, the shapeshifter pretends to be a vampire or a witch, Medusa's form is in mirror writing, the mermaid's bathtub leaks, the werewolf eats the form unless they get what the moon demands
-- 48 applicants per language, two for every first letter except Q and X, each with three files whose names sound alike, such as Steven Smith, Stephen Smith and Steven Smyth
+- 68 applicants per language, each with three files whose names sound alike, such as Steven Smith, Stephen Smith and Steven Smyth. 20 of them sound like the office or a fairy tale, and any name can belong to any kind of applicant, so it gives nothing away
 - Five themes for a shift, each with one special rule for all of its cases: full moon, open day, inspection, savings week and 100 years of the Ministry. The counter sees the theme, the archive knows the rule
 - Regulars: whoever was rejected may come back later in the same shift, offended and with one more warning than in the file
 - Fifteen circulars that change the rules in the middle of the shift, two of them in every shift
