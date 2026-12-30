@@ -213,15 +213,36 @@ export type RequestId =
   | 'timeTravelPast'
   | 'timeTravelFuture'
   | 'treasureBurial'
-  | 'treasureDig';
+  | 'treasureDig'
+  | 'humanRecognition'
+  | 'applianceRecognition'
+  | 'saucerLanding'
+  | 'saucerLaunch'
+  | 'tollIntroduction'
+  | 'tollIncrease'
+  | 'statueInstallation'
+  | 'statueRemoval'
+  | 'bathingPermit'
+  | 'bathingBan'
+  | 'dogTaxRegistration'
+  | 'dogTaxCancellation';
 /* When a line fits, and the stamp it leads to */
 export type Line = readonly [fits: Condition, stamp: number];
 
 /* Every request has several versions of its rules, and the shift code decides which one applies. The
    first line that fits decides the stamp. Two requests in a row are easy to mix up on purpose,
    so every story in src/lang may only fit one of the two. The example on the page "How to play" uses
-   the first version. */
-export const REQUESTS: readonly { id: RequestId; versions: readonly Line[][] }[] = [
+   the first version.
+   Those with "only" at the end are never made by anybody else. The vampire and the witch have none, because
+   the shapeshifter pretends to be one of them, and nobody should be able to tell from the request. */
+export interface Request {
+  id: RequestId;
+  only?: Species;
+  versions: readonly Line[][];
+}
+/* How often somebody with requests of their own makes one of them */
+export const OWN_REQUEST_CHANCE = 0.5;
+export const REQUESTS: readonly Request[] = [
   {
     id: 'coffinParking',
     versions: [
@@ -646,6 +667,294 @@ export const REQUESTS: readonly { id: RequestId; versions: readonly Line[][] }[]
         [wears('hardHat'), REJECTED],
         [wears('flowers'), ROOM_404],
         [byThree, APPROVED],
+        [always, REJECTED],
+      ],
+    ],
+  },
+  {
+    id: 'humanRecognition',
+    only: 'robot',
+    versions: [
+      [
+        [wears('topHat'), APPROVED],
+        [redInk, REJECTED],
+        [old, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('umbrella'), REJECTED],
+        [wears('none'), ROOM_404],
+        [byThree, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('chicken'), APPROVED],
+        [warned, REJECTED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'applianceRecognition',
+    only: 'robot',
+    versions: [
+      [
+        [brings('plant'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [old, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [wears('none'), APPROVED],
+        [banned, REJECTED],
+        [redInk, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), ROOM_404],
+        [old, APPROVED],
+        [evenNumber, REJECTED],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'saucerLanding',
+    only: 'alien',
+    versions: [
+      [
+        [brings('umbrella'), REJECTED],
+        [wears('hardHat'), APPROVED],
+        [evenNumber, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [on('monday'), ROOM_404],
+        [brings('chicken'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), APPROVED],
+        [old, REJECTED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'saucerLaunch',
+    only: 'alien',
+    versions: [
+      [
+        [brings('suitcase'), APPROVED],
+        [on('friday'), REJECTED],
+        [byThree, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('plant'), REJECTED],
+        [wears('flowers'), ROOM_404],
+        [redInk, APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [brings('chicken'), ROOM_404],
+        [banned, APPROVED],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'tollIntroduction',
+    only: 'troll',
+    versions: [
+      [
+        [old, APPROVED],
+        [wears('topHat'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('suitcase'), APPROVED],
+        [banned, REJECTED],
+        [evenNumber, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [wears('hardHat'), REJECTED],
+        [unsigned, ROOM_404],
+        [brings('chicken'), APPROVED],
+        [always, REJECTED],
+      ],
+    ],
+  },
+  {
+    id: 'tollIncrease',
+    only: 'troll',
+    versions: [
+      [
+        [brings('umbrella'), ROOM_404],
+        [(c) => c.warnings > 1, REJECTED],
+        [wears('none'), APPROVED],
+        [always, ROOM_404],
+      ],
+      [
+        [on('friday'), APPROVED],
+        [old, REJECTED],
+        [wears('hardHat'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('chicken'), REJECTED],
+        [byThree, APPROVED],
+        [banned, ROOM_404],
+        [always, REJECTED],
+      ],
+    ],
+  },
+  {
+    id: 'statueInstallation',
+    only: 'medusa',
+    versions: [
+      [
+        [brings('plant'), APPROVED],
+        [wears('hardHat'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [redInk, REJECTED],
+        [old, APPROVED],
+        [brings('suitcase'), ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [banned, ROOM_404],
+        [wears('topHat'), APPROVED],
+        [evenNumber, REJECTED],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'statueRemoval',
+    only: 'medusa',
+    versions: [
+      [
+        [wears('hardHat'), APPROVED],
+        [brings('suitcase'), REJECTED],
+        [unsigned, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [old, REJECTED],
+        [wears('flowers'), APPROVED],
+        [(c) => c.warnings > 1, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [brings('chicken'), APPROVED],
+        [brings('plant'), ROOM_404],
+        [redInk, REJECTED],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'bathingPermit',
+    only: 'mermaid',
+    versions: [
+      [
+        [brings('umbrella'), REJECTED],
+        [wears('topHat'), APPROVED],
+        [byThree, ROOM_404],
+        [always, APPROVED],
+      ],
+      [
+        [on('friday'), ROOM_404],
+        [brings('chicken'), REJECTED],
+        [old, APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [wears('flowers'), APPROVED],
+        [(c) => c.warnings > 1, REJECTED],
+        [unsigned, ROOM_404],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'bathingBan',
+    only: 'mermaid',
+    versions: [
+      [
+        [old, APPROVED],
+        [brings('suitcase'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('topHat'), APPROVED],
+        [brings('umbrella'), REJECTED],
+        [evenNumber, ROOM_404],
+        [always, REJECTED],
+      ],
+      [
+        [brings('plant'), ROOM_404],
+        [redInk, APPROVED],
+        [banned, ROOM_404],
+        [always, REJECTED],
+      ],
+    ],
+  },
+  {
+    id: 'dogTaxRegistration',
+    only: 'werewolf',
+    versions: [
+      [
+        [brings('chicken'), REJECTED],
+        [(c) => c.warnings > 1, ROOM_404],
+        [wears('none'), APPROVED],
+        [always, REJECTED],
+      ],
+      [
+        [old, APPROVED],
+        [unsigned, ROOM_404],
+        [wears('flowers'), REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('umbrella'), APPROVED],
+        [banned, REJECTED],
+        [evenNumber, ROOM_404],
+        [always, APPROVED],
+      ],
+    ],
+  },
+  {
+    id: 'dogTaxCancellation',
+    only: 'werewolf',
+    versions: [
+      [
+        [brings('suitcase'), APPROVED],
+        [on('monday'), ROOM_404],
+        [warned, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [wears('topHat'), APPROVED],
+        [brings('chicken'), ROOM_404],
+        [redInk, REJECTED],
+        [always, APPROVED],
+      ],
+      [
+        [brings('plant'), REJECTED],
+        [old, APPROVED],
+        [(c) => c.warnings > 1, ROOM_404],
         [always, REJECTED],
       ],
     ],

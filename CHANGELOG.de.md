@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.43] - 2026-12-30 15:47 UTC - Jedem sein Antrag
+
+### Neu
+
+- Manche Wesen haben jetzt Anträge, die sonst niemand stellt. Zwölf neue sind es, immer zwei davon leicht zu verwechseln, jeder mit eigenen Geschichten und Regeln.
+
 ## [0.1.42] - 2026-12-30 14:16 UTC - Ordnung in der Leiste
 
 ### Behoben

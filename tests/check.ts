@@ -137,7 +137,7 @@ assert.equal(preferredLanguage(['fr', 'es']), 'en');
   const fingerprint = createHash('sha256').update(shared).digest('hex').slice(0, 12);
   assert.equal(
     fingerprint,
-    '1aa4dc6f9236',
+    '00b71c4a854a',
     'The same code now leads to a different shift. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprint here in tests/check.ts.',
   );
 }
@@ -206,7 +206,12 @@ for (const k of languages) {
   );
 
   const stories: string[] = [];
-  for (const { id, versions } of R.REQUESTS) {
+  /* In a power cut the counter has to find out who is there */
+  const expectNoSpecies = (story: string) => {
+    for (const [name] of Object.values(t.species))
+      assert.doesNotMatch(story, new RegExp('\\b' + name, 'i'), `${k}: names the species`);
+  };
+  for (const { id, only, versions } of R.REQUESTS) {
     assert.deepEqual(
       t.requests[id].versions.map((lines) => lines.length),
       versions.map((lines) => lines.length),
@@ -214,6 +219,7 @@ for (const k of languages) {
     );
     assert.equal(t.requests[id].stories.length, 3, `${k}: stories of ${id}`);
     stories.push(...t.requests[id].stories);
+    if (only) [t.requests[id].title, ...t.requests[id].stories].forEach(expectNoSpecies);
   }
   for (const [species, own] of Object.entries(t.ownStories) as [
     R.Species,
@@ -222,18 +228,26 @@ for (const k of languages) {
     assert.ok(R.SPECIES.includes(species), `${k}: stories of ${species}`);
     assert.deepEqual(
       Object.keys(own),
-      R.REQUESTS.map((x) => x.id),
+      R.REQUESTS.filter((x) => !x.only).map((x) => x.id),
       `${k}: stories of ${species}`,
     );
-    /* In a power cut the counter has to find out who is there */
-    for (const story of Object.values(own))
-      for (const [name] of Object.values(t.species))
-        assert.doesNotMatch(story, new RegExp('\\b' + name, 'i'), `${k}: names the species`);
+    Object.values(own).forEach(expectNoSpecies);
     stories.push(...Object.values(own));
   }
   assert.equal(new Set(stories).size, stories.length, `${k}: stories are unique`);
 }
 assert.equal(SIGNS.length, 10);
+
+/* ---------- Requests that only one species makes ---------- */
+{
+  const own = R.REQUESTS.flatMap((r) => r.only ?? []);
+  for (const species of new Set(own)) {
+    /* Two that are easy to mix up, so knowing who is there is not enough */
+    assert.equal(own.filter((x) => x === species).length, 2, `${species}: needs a pair`);
+    /* Otherwise the request would tell the real one from the shapeshifter in disguise */
+    assert.ok(species !== 'shapeshifter' && !(species in R.DISGUISES), `${species}: gives it away`);
+  }
+}
 
 /* ---------- Example on the page "How to play": the conversation matches the rules ---------- */
 for (const k of languages) {
@@ -381,6 +395,8 @@ const lineHits = R.REQUESTS.map((r) => r.versions.map((lines) => lines.map(() =>
 const differences = R.REQUESTS.map((r) => r.versions.map(() => r.versions.map(() => 0)));
 /* For each request the stories told, by whoever tells them */
 const storyHits = R.REQUESTS.map(() => ({ own: new Set<string>(), general: new Set<string>() }));
+/* What those with requests of their own ask for */
+const ownRequests = { own: 0, general: 0 };
 const tellHits: Record<string, number> = {};
 const faultHits = Object.fromEntries(
   levels.map((k) => [
@@ -456,7 +472,9 @@ for (let n = 0; n < SHIFTS; n++) {
   faults.forEach((id, i) => faultHits[level][id]!.add(i));
   shift.cases.forEach((c, i) => {
     const file = shift.files.find((f) => f.name === c.name)!;
-    const { id } = R.REQUESTS[c.request]!;
+    const { id, only } = R.REQUESTS[c.request]!;
+    assert.ok(!only || only === c.species, `${code}: ${c.species} makes the request ${id}`);
+    if (R.REQUESTS.some((r) => r.only === c.species)) ownRequests[only ? 'own' : 'general']++;
     const texts = LANGUAGES[languages[n % languages.length]!];
     const comesBack = c.firstVisit !== undefined;
     assert.deepEqual([file.warnings + Number(comesBack), file.banned], [c.warnings, c.banned]);
@@ -491,7 +509,7 @@ for (let n = 0; n < SHIFTS; n++) {
       stamps.forEach((b, y) => (differences[c.request]![x]![y]! += a === b ? 0 : 1)),
     );
     const story = storyFor(texts, id, c, c.species);
-    const own = texts.ownStories[c.species]?.[id];
+    const own = (texts.ownStories[c.species] as Partial<Record<R.RequestId, string>>)[id];
     if (story === own) storyHits[c.request]!.own.add(story);
     else {
       assert.ok(texts.requests[id].stories.includes(story), `${id}: no story`);
@@ -541,7 +559,9 @@ R.REQUESTS.forEach((r, i) => {
       );
   });
   const { own, general } = storyHits[i]!;
-  const expected = languages.flatMap((k) => Object.values(LANGUAGES[k].ownStories)).length;
+  const expected = r.only
+    ? 0
+    : languages.flatMap((k) => Object.values(LANGUAGES[k].ownStories)).length;
   assert.equal(own.size, expected, `${r.id}: a story of a species never appears`);
   assert.equal(general.size, 3 * languages.length, `${r.id}: a story never appears`);
 });
@@ -559,6 +579,8 @@ R.CIRCULARS.forEach(({ id }, i) => {
   assert.ok(circularHits[i]!.shifts, `circular ${id} never comes`);
   assert.ok(circularHits[i]!.cases, `circular ${id} never changes anything`);
 });
+const ownShare = ownRequests.own / (ownRequests.own + ownRequests.general);
+assert.ok(ownShare > 0.4 && ownShare < 0.6, `requests of their own: ${ownShare}`);
 assert.equal(dayHits.size, R.DAYS.length);
 assert.deepEqual(Object.keys(mottoHits).sort(), Object.keys(R.MOTTOS).sort());
 for (const [id, { shifts, changed }] of Object.entries(mottoHits))
@@ -901,7 +923,7 @@ for (const species of R.SPECIES)
   const fingerprint = createHash('sha256').update(JSON.stringify(samples)).digest('hex');
   assert.equal(
     fingerprint.slice(0, 12),
-    '7babeacaaca8',
+    '4abd32281468',
     'The faults of single desks are now different for the same code. If that is intended, raise SHIFT_VERSION in src/shift.ts by one and put the new fingerprints in tests/check.ts.',
   );
 }

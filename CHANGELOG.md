@@ -2,6 +2,14 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.43] - 2026-12-30 15:47 UTC - To each their own request
+
+<!-- highlight -->
+
+### Added
+
+- Some applicants now have requests that nobody else makes. There are twelve new ones, always two that are easy to mix up, each with stories and rules of its own. ([#48](https://github.com/enr-beck/ministry-of-everything/pull/48))
+
 ## [0.1.42] - 2026-12-30 14:16 UTC - A tidy bar
 
 ### Fixed
