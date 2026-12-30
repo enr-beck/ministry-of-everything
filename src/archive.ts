@@ -29,7 +29,7 @@ import { $, type ArchiveState, enter, leave, save, state as current } from './se
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
 import { drawShiftEnd } from './shift-end.ts';
 import { endedShift } from './shift-review.ts';
-import { lock, stationBox } from './station-box.ts';
+import { lock, stationBox, tornOff } from './station-box.ts';
 import {
   isJam,
   KEY_SECONDS,
@@ -266,7 +266,10 @@ function tryKey(key: number) {
   if (!isJam(fault)) return;
   if (key === stations.keys[stations.plates[fault]])
     state.unlocked = [...(state.unlocked ?? []), fault];
-  else state.stuckUntil = Date.now() + KEY_SECONDS * 1000;
+  else {
+    state.stuckUntil = Date.now() + KEY_SECONDS * 1000;
+    state.stuckKey = key;
+  }
 }
 
 /* A jammed lock instead of the page, as long as it is closed */
@@ -284,7 +287,9 @@ function drawFolder() {
   dataset.furniture = furniture;
   $('folder').innerHTML =
     (furniture === 'caretaker' ? `<div class="vents">${keyRing}</div>` : '') +
-    (locked ? lock(fault, stations, !!state.stuckUntil) : PAGES[state.tab]());
+    (locked
+      ? lock(fault, stations, state.stuckUntil ? (state.stuckKey ?? 0) : undefined)
+      : PAGES[state.tab]());
 }
 
 /* The counter decides when the time is up, and then the event is over */
@@ -394,10 +399,7 @@ const PAGES: Record<Tab, () => string> = {
     const rows = R.SPECIES.map((k) => {
       const mark = torn.indexOf(k);
       const fee = coin(R.FEES[shift.fees[k]]!);
-      return [
-        texts.species[k][0],
-        mark < 0 ? fee : texts.stations.torn(texts.stations.marks[mark]!),
-      ];
+      return [texts.species[k][0], mark < 0 ? fee : tornOff(mark)];
     });
     return section(t.title, table(t.head, rows)) + section('', `<p>${t.text}</p>${list(t.list)}`);
   },

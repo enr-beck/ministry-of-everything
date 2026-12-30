@@ -591,7 +591,7 @@ legend {
   margin: auto;
 }
 /* Small, so that the applicant is still in sight on a phone */
-#fault svg {
+#fault > svg {
   max-width: 180px;
 }
 #pressure-form label {

@@ -73,6 +73,12 @@ async function unlock(hit: Page, list: string[][], stations: StationFaults, faul
   expect((await hit.locator('#archive .bar').boundingBox())!.height).toBeLessThan(60);
   await hit.getByRole('button', { name: wrong, exact: true }).click();
   await expect(hit.locator('#folder .status')).toHaveText(t.stations.stuck);
+  /* The wrong key can be seen in the lock, and it is the one that was tried */
+  const shape = (place: string) =>
+    hit.locator(`${place} g[transform^="translate(0 -46)"]`).innerHTML();
+  expect(await shape('.stuck-key')).toBe(
+    await shape(`[data-key="${t.stations.keys.indexOf(wrong)}"]`),
+  );
   await expect(hit.getByRole('button', { name: right, exact: true })).toBeDisabled();
   await hit.clock.fastForward(11_000);
   await hit.getByRole('button', { name: right, exact: true }).click();
@@ -135,6 +141,16 @@ test('the archive has the missing piece of the table of fees', async ({ page, co
     expect(mark !== undefined).toBe(stations.torn.includes(k));
     expect(mark === undefined ? shown : scrap.get(mark)).toBe(String(FEES[shift.fees[k]]));
   });
+
+  /* The same stain can be seen on both pieces */
+  for (const [i, k] of stations.torn.entries()) {
+    const stain = cashier
+      .locator('#folder table tbody tr')
+      .nth(SPECIES.indexOf(k))
+      .locator('.mark');
+    const same = archive.locator('#desk-station tbody tr').nth(i).locator('.mark');
+    expect(await stain.innerHTML()).toBe(await same.innerHTML());
+  }
 
   /* Without the helper's device nobody has to do without the table */
   await archive.close();

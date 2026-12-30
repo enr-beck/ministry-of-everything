@@ -133,7 +133,8 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `server/` | The room server |
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
-| `src/art.ts` | All drawings |
+| `src/art.ts` | All drawings, except for most of the faults |
+| `src/fault-art.ts`, `src/faults.css` | Drawings of the faults: drawer, locker, keys, stains and the small pictures next to the text |
 | `src/waiting-room.ts` | The picture on the start screen: who waits there and with which number. On a phone, only the three in the middle are shown |
 | `src/moods.ts`, `src/moods.css` | The faces of the applicants in each mood and what happens around them, and how they move. What the rules or the archive need never changes with the mood |
 | `src/start.css` | The start screen below the waiting room: the notices on the board and the two forms on the counter |

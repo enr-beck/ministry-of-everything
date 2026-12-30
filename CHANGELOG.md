@@ -2,6 +2,14 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.49] - 2026-12-30 22:35 UTC - See for yourself
+
+### Changed
+
+- You can now see what has gone wrong: the drawer hangs askew, papers stick out of the locker, and the boss walks along the corridor before they reach you. ([#58](https://github.com/enr-beck/ministry-of-everything/pull/58))
+- A piece is really missing from the torn table of fees. What kind of stain is at the edge is no longer written there, so describe it to the others. ([#58](https://github.com/enr-beck/ministry-of-everything/pull/58))
+- The keys have pictures too, and a wrong one visibly stays stuck in the lock. ([#58](https://github.com/enr-beck/ministry-of-everything/pull/58))
+
 ## [0.1.48] - 2026-12-30 22:05 UTC - Please fill in the form
 
 ### Changed
