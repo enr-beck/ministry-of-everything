@@ -73,8 +73,9 @@
 /* ---------- Behind the counter ---------- */
 
 .wall {
-  /* On a low screen a bit smaller, so that a normal case fits without scrolling */
-  --width: min(100cqw, 460px, max(300px, 43dvh));
+  /* On a low screen a bit smaller, so that a normal case fits without scrolling. In steps of 40 pixels the
+     edge of the counter lies on a whole pixel and meets the drawing exactly. */
+  --width: min(round(down, 100cqw, 40px), 440px, round(max(300px, 43dvh), 40px));
   --side: max(16px, (100cqw - 1080px) / 2);
   --edge: calc(var(--width) * 252 / 360);
   --ceiling: calc(var(--width) * 26 / 360);
@@ -82,7 +83,7 @@
   background:
     linear-gradient(#f1919f var(--ceiling), #fbd3d8 var(--ceiling) var(--edge), #a34a3a var(--edge))
       bottom / 100% calc(var(--width) * 261 / 360) no-repeat,
-    #f1919f;
+    linear-gradient(#f1919f 50%, #a34a3a 50%);
   border-bottom: 7px solid #5e2118;
 }
 /* The lower edge of the drawing is the front of the counter, where the desk is now */
@@ -482,7 +483,7 @@
 
 @media (min-width: 760px) {
   .wall {
-    --width: min(46cqw, 476px);
+    --width: min(round(down, 46cqw, 40px), 480px);
   }
   .wall .window {
     margin: 0 0 0 var(--side);
