@@ -10,6 +10,7 @@ import {
   stationFaults,
   type StationFaults,
 } from '../../src/station-faults.ts';
+import { planPost } from '../../src/tube-post.ts';
 import {
   expectToFit,
   freeCode,
@@ -30,10 +31,12 @@ async function openDesks(
   players: Players,
   desks: Desk[],
 ) {
-  /* Nothing at the next case, no fire and no blocked tube post, which would come before the stamping */
+  /* Nothing at the next case, no fire, no blocked tube post and no form that needs a seal, which would come
+     before the stamping */
   const fits = (code: string) => {
     const shift = makeShift(code);
     const { at } = stationFaults(code, shift);
+    if (planPost(code, shift, { at }).forms.some((form) => form.case === 1)) return false;
     return at[1] === fault && !at[2] && ['lunchBreak', 'intern'].includes(shift.faults[1]!.id);
   };
   const code = await freeCode(() => {

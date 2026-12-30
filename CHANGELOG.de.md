@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.45] - 2026-12-30 17:02 UTC - Echte Rohrpost
+
+### Neu
+
+- Sind eure Geräte verbunden, brauchen manche Formulare jetzt ein Siegel von einem anderen Platz. Der Schalter schickt das Formular mit der Rohrpost los und beschreibt das richtige Siegel, der andere Platz stempelt und schickt es zurück. Die eine Schnecke sieht der anderen dabei sehr ähnlich.
+
 ## [0.1.44] - 2026-12-30 16:13 UTC - Jedem sein Antrag
 
 ### Neu

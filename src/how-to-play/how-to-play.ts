@@ -7,6 +7,7 @@ import {
   mottoPoster,
   sandwich,
   scene,
+  sealPicture,
   type SceneOptions,
   signatureArt,
   tubePost,
@@ -199,6 +200,11 @@ function drawTrouble() {
     card(onDesk(mottoPoster(motto)), motto, `<p>${t.motto}</p>`),
     card(onDesk(circularLetters(circulars)), circulars, `<p>${t.circulars}</p>`),
     card(regular, t.regulars.title, `<p>${t.regulars.text}</p>`),
+    card(
+      onDesk(sealPicture({ animal: 0, left: false, crown: true }, t.post.label)),
+      t.post.title,
+      `<p>${t.post.text}</p>`,
+    ),
   ].join('');
 }
 

@@ -1,7 +1,13 @@
 /* The rooms: who is in which one, its clock and its event. Everything is only in memory. After a restart
    the counter opens its room again by itself. */
 import type { Desk, Seats } from '../src/desks.ts';
-import type { ClientMessage, NextShift, RoomState, ServerMessage } from '../src/room-messages.ts';
+import {
+  type ClientMessage,
+  isSameForm,
+  type NextShift,
+  type RoomState,
+  type ServerMessage,
+} from '../src/room-messages.ts';
 
 /* A connected device */
 export interface Member {
@@ -18,6 +24,8 @@ interface Room {
   others: Map<Member, Place>;
   /* Those of the others who look busy while the boss is here */
   busy: Set<Member>;
+  /* What one of the others has put on the form in the state */
+  seal: number | undefined;
   state: RoomState;
   /* When the time in the state was right */
   setAt: number;
@@ -51,6 +59,10 @@ export class Rooms {
     }
     if (message.type === 'busy') {
       this.#lookBusy(member);
+      return;
+    }
+    if (message.type === 'seal') {
+      this.#seal(member, message);
       return;
     }
     if (message.type === 'next') {
@@ -105,6 +117,7 @@ export class Rooms {
       host: member,
       others: new Map(),
       busy: new Set(),
+      seal: undefined,
       state,
       setAt: now,
       hostSeenAt: now,
@@ -113,6 +126,7 @@ export class Rooms {
     if (room.host && room.host !== member) this.#codes.delete(room.host);
     /* The next visit of the boss begins from scratch */
     if (state.event !== 'boss') room.busy.clear();
+    if (!isSameForm(state.form, room.state.form)) room.seal = undefined;
     Object.assign(room, { host: member, state, setAt: now });
     this.#rooms.set(code, room);
     this.#codes.set(member, code);
@@ -175,6 +189,15 @@ export class Rooms {
     this.#tell(room);
   }
 
+  /* The first one counts, in case two devices are at the same desk */
+  #seal(member: Member, { form, seal }: Extract<ClientMessage, { type: 'seal' }>) {
+    const room = this.#roomOf(member);
+    if (!room?.others.has(member) || room.seal !== undefined) return;
+    if (!isSameForm(form, room.state.form)) return;
+    room.seal = seal;
+    this.#tell(room);
+  }
+
   #close(member: Member) {
     const code = this.#codes.get(member);
     if (code !== undefined && this.#rooms.get(code)?.host === member) this.#remove(code);
@@ -201,6 +224,7 @@ export class Rooms {
       host: !!room.host,
       desks: [...room.others.values()].flatMap(({ desk }) => desk ?? []),
     };
+    if (room.seal !== undefined) message.seal = room.seal;
     for (const member of [room.host, ...room.others.keys()]) member?.send(message);
   }
 }

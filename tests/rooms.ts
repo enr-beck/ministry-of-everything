@@ -15,6 +15,7 @@ import {
 } from '../src/room-messages.ts';
 import type { CounterState, Mistake } from '../src/session.ts';
 import { endedShift, reviewOf } from '../src/shift-review.ts';
+import { SEALED_FORMS } from '../src/tube-post.ts';
 
 const KEY = 'a'.repeat(32);
 const CODE = 'ABCDEF';
@@ -43,7 +44,28 @@ const dark: RoomState = { ...running, event: 'powerCut' };
   ])
     assert.equal(read(bad), undefined, JSON.stringify(bad));
   assert.deepEqual(read({ type: 'busy', stamp: 1 }), { type: 'busy' });
+  /* A form on its way, and the seal that somebody has put on it */
+  const form = { place: 1, round: 2 };
+  const away = { ...host, state: { ...running, form } };
+  assert.deepEqual(read({ ...away, state: { ...running, form: { ...form, office: 1 } } }), away);
+  assert.deepEqual(read({ type: 'seal', form, seal: 7, right: 1 }), {
+    type: 'seal',
+    form,
+    seal: 7,
+  });
+  for (const bad of [
+    { ...host, state: { ...running, form: { place: 2, round: 0 } } },
+    { ...host, state: { ...running, form: { place: 0, round: -1 } } },
+    { ...host, state: { ...running, phase: 'waiting', form } },
+    { type: 'seal', form, seal: 8 },
+    { type: 'seal', form, seal: '1' },
+    { type: 'seal', seal: 1 },
+  ])
+    assert.equal(read(bad), undefined, JSON.stringify(bad));
   assert.equal(readServerMessage('{"type":"room"}'), undefined);
+  const room = { type: 'room', state: running, others: 1, busy: 0, host: true, desks: [], seal: 3 };
+  assert.deepEqual(readServerMessage(JSON.stringify(room)), room);
+  assert.equal(readServerMessage(JSON.stringify({ ...room, seal: 8 })), undefined);
 }
 
 /* ---------- The review after the shift ---------- */
@@ -58,7 +80,14 @@ const counterState = {
     {
       startedAt: 1,
       seconds: 60,
-      mistakes: [answer, answer, { kind: 'stool', stool: '3' }, { kind: 'late', desks: 2 }],
+      mistakes: [
+        answer,
+        answer,
+        { kind: 'stool', stool: '3' },
+        { kind: 'late', desks: 2 },
+        { kind: 'seal', seal: 5 },
+        { kind: 'recall' },
+      ],
     },
     undefined,
   ],
@@ -102,6 +131,7 @@ const over: RoomState = { phase: 'over', left: 0, event: null, review };
     withMistake(100, answer),
     withMistake(1, { kind: 'toString' }),
     withMistake(1, { kind: 'late', desks: 4 }),
+    withMistake(1, { kind: 'seal', seal: 8 }),
     withMistake(1, { kind: 'stool', stool: '<b>' }),
     withMistake(1, { kind: 'answer', answer: { stamp: 3 } }),
   ])
@@ -115,16 +145,23 @@ const kinds: Mistake[] = [
   { kind: 'grips' },
   ...['0', '1', '2', '3'].map((stool): Mistake => ({ kind: 'stool', stool })),
 ];
+/* Only some of the forms need a seal, and one of the six is the right one */
+const sealing: Mistake[] = [
+  { kind: 'recall' },
+  ...[0, 1, 2, 3, 4].map((seal): Mistake => ({ kind: 'seal', seal })),
+];
 const longest: RoomState = {
   ...over,
   review: reviewOf(
     {
       ...counterState,
       case: 5,
-      records: Array.from({ length: 6 }, () => ({
+      records: Array.from({ length: 6 }, (_, i) => ({
         startedAt: 0,
         seconds: 86_400,
-        mistakes: Array.from({ length: 200 }, () => kinds).flat(),
+        mistakes: Array.from({ length: 200 }, () =>
+          i < SEALED_FORMS ? [...kinds, ...sealing] : kinds,
+        ).flat(),
       })),
     },
     { how: 'complaints', seconds: 86_400 },
@@ -287,6 +324,38 @@ const join = (rooms: Rooms, device: Device, code = CODE) =>
   host(rooms, counter);
   host(rooms, counter, visit);
   assert.equal(busy(), 0);
+}
+{
+  /* A form goes to the others and comes back with a seal */
+  const rooms = new Rooms(() => now);
+  const [counter, archive, cashier] = [new Device(), new Device(), new Device()];
+  const seal = (device: Device, round: number, seal: number) =>
+    rooms.receive(device, { type: 'seal', form: { place: 0, round }, seal });
+  const back = () => (counter.last?.type === 'room' ? counter.last.seal : undefined);
+  const away = (round: number): RoomState => ({ ...running, form: { place: 0, round } });
+  host(rooms, counter);
+  join(rooms, archive);
+  join(rooms, cashier);
+  seal(archive, 0, 1);
+  assert.equal(back(), undefined, 'there is no form yet');
+  host(rooms, counter, away(0));
+  assert.deepEqual(archive.last?.type === 'room' && archive.last.state.form, away(0).form);
+  seal(counter, 0, 1);
+  seal(new Device(), 0, 1);
+  assert.equal(back(), undefined);
+  /* The first one counts, also when the counter repeats itself */
+  seal(archive, 0, 1);
+  seal(cashier, 0, 2);
+  host(rooms, counter, away(0));
+  assert.equal(back(), 1);
+  /* When the same form is sent again, a seal from the time before is too late */
+  host(rooms, counter, away(1));
+  seal(archive, 0, 1);
+  assert.equal(back(), undefined);
+  seal(archive, 1, 3);
+  assert.equal(back(), 3);
+  host(rooms, counter);
+  assert.equal(back(), undefined);
 }
 {
   /* Abandoned rooms disappear, and there is an end to both rooms and devices */

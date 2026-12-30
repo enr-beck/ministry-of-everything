@@ -259,6 +259,17 @@ export const signatureArt = (kind: Signature, label: string | undefined) => {
   const drips = kind === 'red' ? 'M60 18v9M100 16v7' : '';
   return `<svg viewBox="0 0 130 30" role="img" aria-label="${label}"><path d="M4 22Q18-6 22 14T38 18Q46 2 50 16T72 14Q84 4 88 18T126 10${drips}" stroke="${kind === 'red' ? '#c4101f' : '#2134a6'}" stroke-width="3" fill="none"/></svg>`;
 };
+/* The seals of the tube post. They only differ in the animal, where it looks, and the crown. */
+const SEAL_ANIMALS = [
+  '<path d="M7 45Q12 40 20 40H38Q42 40 42 34V28Q42 23 46.5 23T51 28V36Q51 46 41 46H7Z"/><path d="M45 24L42 16M49 24L52 17"/><circle cx="25" cy="31" r="11.5"/><path d="M25 31a3 3 0 0 1 3-3a5 5 0 0 1 2 9a8 8 0 0 1-12-6"/>',
+  '<path d="M8 31Q18 36 30 31Q32 29 31 25A8 8 0 1 1 46.5 26Q46 30 43 33Q46 47 28 47Q11 47 8 31Z"/><path d="M46.5 20L55 24 46.5 27Z"/><circle cx="40" cy="22" r="1"/><path d="M18 38Q26 43 33 37"/>',
+];
+const CROWN_PLACES = ['translate(25 17)', 'translate(39 13)'];
+export const sealPicture = (
+  { animal, left, crown }: { animal: number; left: boolean; crown: boolean },
+  label: string,
+) =>
+  `<svg class="seal" viewBox="0 0 72 72" role="img" aria-label="${label}" fill="none" stroke="#2134a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="36" r="34"/><circle cx="36" cy="36" r="30" stroke-width="1" stroke-dasharray="1 3"/><g transform="${left ? 'translate(66 5) scale(-1 1)' : 'translate(6 5)'}">${SEAL_ANIMALS[animal]}${crown ? `<path transform="${CROWN_PLACES[animal]}" d="M-7 0V-9L-3 -5 0 -11 3 -5 7 -9V0Z" fill="#2134a6"/>` : ''}</g></svg>`;
 /* The alien's digits. Chosen so that they are easy to mix up when described */
 export const SIGNS = [
   '<circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="2"/>',
@@ -286,7 +297,7 @@ export const stampHandle = `<svg viewBox="0 0 48 52" aria-hidden="true"><path d=
 
 const TAB_ICONS: Record<Tab | 'review' | 'more', string> = {
   review:
-    'M12 3.500l2.500 5.300 5.800.7-4.300 4 1.200 5.800-5.200-2.900-5.200 2.900 1.200-5.800-4.300-4 5.800-.7z',
+    'M12 3.500l2.5 5.300 5.800.7-4.300 4 1.200 5.800-5.200-2.900-5.200 2.900 1.200-5.800-4.300-4 5.800-.7z',
   steps: 'M4 6l2 2 3-4M4 15l2 2 3-4M12 7h8M12 16h8',
   motto: 'M5 21V4h14l-4 4.500 4 4.500H5',
   rules:

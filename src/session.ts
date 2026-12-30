@@ -3,6 +3,7 @@ import type { Desk, Tab } from './desks.ts';
 import { chosenLanguage, useLanguage } from './i18n.ts';
 import type { QuestionId, Result, TimeId } from './rules.ts';
 import { leaveRoom } from './room.ts';
+import type { FormOnItsWay } from './room-messages.ts';
 import { makeShift, readCode } from './shift.ts';
 import type { Jam } from './station-faults.ts';
 import type { EndedShift } from './shift-review.ts';
@@ -44,6 +45,15 @@ export interface FaultState {
   late?: number;
   note: string;
 }
+/* The form of the current case, if it needs a seal from another desk (src/tube-post.ts) */
+export interface PostState {
+  step: 'here' | 'away' | 'done';
+  /* How often it came back with the wrong seal */
+  round: number;
+  /* What is on it at the end. Missing if it had to do without. */
+  seal?: number;
+  note: string;
+}
 export type Mistake =
   | { kind: 'answer'; answer: Partial<Result> }
   | { kind: 'grips' }
@@ -52,6 +62,9 @@ export type Mistake =
   | { kind: 'boss' }
   /* How many of the other desks the boss caught */
   | { kind: 'late'; desks: number }
+  /* The wrong one from another desk, and a form that was fetched back without any */
+  | { kind: 'seal'; seal: number }
+  | { kind: 'recall' }
   | { kind: 'stool'; stool: string }
   | { kind: 'water'; water: string }
   | { kind: 'treat'; treat: string };
@@ -77,6 +90,7 @@ export interface CounterState {
   lunchEndsAt: number;
   quirk: QuirkState;
   fault: FaultState;
+  post?: PostState | undefined;
   /* Has gaps if the shift began in a version without records */
   records: (CaseRecord | null | undefined)[];
   /* The key to the room, if the devices are connected */
@@ -106,6 +120,8 @@ export interface ArchiveState {
   /* The jammed locks this desk has opened so far, and until when a wrong key blocks the current one */
   unlocked?: Jam[];
   stuckUntil?: number;
+  /* The form from the counter that this desk has sealed last */
+  sealing?: FormOnItsWay & { seal: number; sent: boolean };
   /* How the shift went, once the counter has shared it. Stays here when the room closes. */
   ended?: EndedShift;
 }

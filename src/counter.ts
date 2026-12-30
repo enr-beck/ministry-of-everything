@@ -16,6 +16,7 @@ import { desksFor, helperDesk, type Seat, swapSeats } from './desks.ts';
 import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
 import { enterRoom, leaveRoom, newKey, type RoomView, share, startNext } from './room.ts';
+import { type FormOnItsWay, isSameForm } from './room-messages.ts';
 import * as R from './rules.ts';
 import {
   $,
@@ -45,6 +46,8 @@ import { reviewOf } from './shift-review.ts';
 import { drawSoundButton, play } from './sounds.ts';
 import { stationBox } from './station-box.ts';
 import { stationFault, type StationFaults, stationFaults } from './station-faults.ts';
+import * as post from './tube-post.ts';
+import { counterPost, sealArt, sealName } from './tube-post-box.ts';
 import { storyFor } from './stories.ts';
 
 /* Where the torch points when the power goes out: at the door, so that the applicant has to be found */
@@ -54,6 +57,9 @@ const TORCH_STEP = 20;
 let state: CounterState;
 let shift: Shift;
 let stations: StationFaults;
+let postPlan: post.PostPlan;
+/* Since when a desk has been missing, or 0 */
+let aloneSince = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let torch = TORCH_START;
 /* null until something is known about the room */
@@ -120,6 +126,8 @@ export function openCounter(newState: CounterState) {
   state = { ...defaults, ...newState };
   shift = enter(state);
   stations = stationFaults(state.code, shift);
+  postPlan = post.planPost(state.code, shift, stations);
+  aloneSince = 0;
   openRoom();
   $<HTMLFormElement>('decision').reset();
   $('message').textContent = '';
@@ -148,6 +156,7 @@ function openRoom() {
   const onChange = (view: RoomView) => {
     room = view;
     drawRoom();
+    receiveForm(view);
   };
   enterRoom({ code: state.code, key: state.room, onChange });
 }
@@ -156,7 +165,9 @@ function openRoom() {
 function sharedEvent() {
   if (state.case < 0 || state.end) return null;
   if (currentFault() === 'powerCut') return 'powerCut';
-  return bossIsEverywhere() ? 'boss' : (stations.at[state.case] ?? null);
+  if (bossIsEverywhere()) return 'boss';
+  /* One after the other: first the form has to come back */
+  return isWaitingForPost() ? null : (stations.at[state.case] ?? null);
 }
 
 /* Only the clock and what happens at every desk, nothing about the case. After the shift also how it went. */
@@ -170,6 +181,7 @@ function shareShift() {
         ? { endsAt: state.endsAt }
         : { left: state.minutes * 60000 },
     event: sharedEvent(),
+    form: formOnItsWay(),
     review: state.end ? reviewOf(state, state.end) : undefined,
   });
 }
@@ -213,6 +225,7 @@ function tick() {
   tickClock();
   tickLunch();
   tickBoss();
+  tickPost();
   tickQuirk();
   tickMood();
 }
@@ -368,7 +381,9 @@ function draw() {
   drawCirculars();
   /* First, because it begins the lunch break, which everything else waits for */
   drawFault();
-  const waiting = drawFire() || isStuck();
+  const burning = drawFire();
+  drawPost(burning);
+  const waiting = burning || isStuck() || isWaitingForPost();
   $('decision').hidden = waiting || state.quirk.dry;
   if (!waiting && !state.quirk.start) {
     /* Everything that depends on time waits until the counter can talk again */
@@ -496,7 +511,7 @@ function drawFields(c: Applicant, quirk: R.Species | '') {
   $('fields').innerHTML = (Object.entries(values) as [keyof typeof values, string | number][])
     .map(
       ([k, v]) =>
-        `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten || isStuck() ? '' : v}</dd></div>`,
+        `<div><dt>${t.fields[k]}</dt><dd data-field="${k}">${state.quirk.eaten || isStuck() || formOnItsWay() ? '' : v}</dd></div>`,
     )
     .join('');
   $('fields').classList.toggle('mirrored', quirk === 'medusa');
@@ -621,6 +636,71 @@ $('fault').onsubmit = (e) => {
     fault.tries++;
     fault.loose = fault.tries >= R.TUBE_TRIES;
     fault.note = (fault.loose ? t.byItself : t.apart) + (state.minutes ? t.lost : '');
+  }
+  draw();
+};
+
+/* ---------- Forms that need a seal from another desk ---------- */
+
+const isWaitingForPost = () => !!state.post && state.post.step !== 'done';
+const formHere = () => postPlan.forms.find((form) => form.case === state.case);
+
+function formOnItsWay(): FormOnItsWay | undefined {
+  if (state.post?.step !== 'away' || state.end) return;
+  return { place: postPlan.forms.indexOf(formHere()!), round: state.post.round };
+}
+
+/* Decided once for each case, so that a form never needs a seal all of a sudden */
+function startPost() {
+  const needed = state.room && formHere() && post.everyoneIsHere(room, players());
+  state.post = needed ? { step: 'here', round: 0, note: '' } : undefined;
+}
+
+function drawPost(burning: boolean) {
+  $('post').hidden = !state.post || burning;
+  $('post').innerHTML = state.post
+    ? counterPost(state.post, texts.desks[formHere()!.desk], postPlan, price(post.RECALL_SECONDS))
+    : '';
+  const seal = state.post?.seal;
+  $('seal-mark').hidden = seal === undefined;
+  $('seal-mark').innerHTML = seal === undefined ? '' : sealArt(seal);
+}
+
+function receiveForm({ form, seal }: RoomView) {
+  /* The room may still talk about the time before */
+  if (seal === undefined || !state.post || !form || !isSameForm(form, formOnItsWay())) return;
+  const t = texts.post;
+  if (seal === postPlan.offices[formHere()!.office]) {
+    state.post = { ...state.post, step: 'done', seal, note: t.right };
+  } else {
+    lose(post.WRONG_SEAL_SECONDS);
+    record().mistakes.push({ kind: 'seal', seal });
+    const note = t.wrong(sealName(seal)) + (state.minutes ? t.lost : '');
+    state.post = { step: 'here', round: state.post.round + 1, note };
+  }
+  draw();
+}
+
+/* Nobody has to wait for a desk that is gone */
+function tickPost() {
+  if (!isWaitingForPost() || state.end || post.everyoneIsHere(room, players())) {
+    aloneSince = 0;
+    return;
+  }
+  aloneSince ||= Date.now();
+  if (Date.now() - aloneSince < post.ALONE_SECONDS * 1000) return;
+  state.post = { ...state.post!, step: 'done', note: texts.post.nobody };
+  draw();
+}
+
+$('post').onclick = (e) => {
+  const action = (e.target as Element).closest<HTMLElement>('[data-do]')?.dataset.do;
+  if (!action || !isWaitingForPost()) return;
+  if (action === 'send') state.post = { ...state.post!, step: 'away', note: '' };
+  if (action === 'recall') {
+    lose(post.RECALL_SECONDS);
+    record().mistakes.push({ kind: 'recall' });
+    state.post = { ...state.post!, step: 'done', note: texts.post.recalled };
   }
   draw();
 };
@@ -931,6 +1011,7 @@ $('next').onclick = () => {
   state.case = 0;
   state.startedAt = Date.now();
   state.endsAt = Date.now() + state.minutes * 60000;
+  startPost();
   announce();
   comeIn();
   draw();
@@ -1012,7 +1093,7 @@ $('quirk').onclick = (e) => {
 
 $('decision').onsubmit = (e) => {
   e.preventDefault();
-  if (state.end) return;
+  if (state.end || isWaitingForPost()) return;
   if (bossIsHere()) {
     caughtByBoss();
     return;
@@ -1055,6 +1136,7 @@ $('decision').onsubmit = (e) => {
   state.case++;
   state.quirk = freshQuirk();
   state.fault = freshFault();
+  startPost();
   announce(0.4);
   comeIn();
   draw();
