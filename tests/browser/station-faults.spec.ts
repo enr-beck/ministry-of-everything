@@ -10,7 +10,15 @@ import {
   stationFaults,
   type StationFaults,
 } from '../../src/station-faults.ts';
-import { expectToFit, openArchive, openCounter, openTab, readTables, stamp } from './helpers.ts';
+import {
+  expectToFit,
+  freeCode,
+  openArchive,
+  openCounter,
+  openTab,
+  readTables,
+  stamp,
+} from './helpers.ts';
 
 const t = LANGUAGES.de;
 
@@ -22,17 +30,19 @@ async function openDesks(
   players: Players,
   desks: Desk[],
 ) {
-  let code: string;
-  let stations: StationFaults;
-  do {
-    code = newCode('de', players);
-    stations = stationFaults(code, makeShift(code));
-    /* Nothing at the next case, no fire and no blocked tube post, which would come before the stamping */
-  } while (
-    stations.at[1] !== fault ||
-    stations.at[2] ||
-    !['lunchBreak', 'intern'].includes(makeShift(code).faults[1]!.id)
-  );
+  /* Nothing at the next case, no fire and no blocked tube post, which would come before the stamping */
+  const fits = (code: string) => {
+    const shift = makeShift(code);
+    const { at } = stationFaults(code, shift);
+    return at[1] === fault && !at[2] && ['lunchBreak', 'intern'].includes(shift.faults[1]!.id);
+  };
+  const code = await freeCode(() => {
+    for (;;) {
+      const code = newCode('de', players);
+      if (fits(code)) return code;
+    }
+  });
+  const stations = stationFaults(code, makeShift(code));
   await openCounter(page, { code, quirks: false, room: true });
   const pages: Page[] = [];
   for (const desk of desks) {

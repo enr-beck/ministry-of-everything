@@ -1,6 +1,8 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { WebSocket } from 'ws';
 import type { Desk, Players, Tab } from '../../src/desks.ts';
 import type { LanguageId } from '../../src/lang/index.ts';
+import { readServerMessage, ROOM_PATH } from '../../src/room-messages.ts';
 import type { LevelId, Result, TimeId } from '../../src/rules.ts';
 import { type Applicant, compareVersion, makeShift, newCode, type Shift } from '../../src/shift.ts';
 
@@ -34,6 +36,49 @@ export function codeWith(language: LanguageId, fits: (first: Applicant, shift: S
   }
 }
 
+/* Whether the room server knows a room with this code */
+const hasRoom = (code: string) =>
+  new Promise<boolean>((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:18431/${ROOM_PATH}`);
+    socket.on('error', reject);
+    socket.on('open', () => socket.send(JSON.stringify({ type: 'join', code })));
+    socket.on('message', (data) => {
+      resolve(readServerMessage(String(data))?.type !== 'none');
+      socket.close();
+    });
+  });
+
+/* A code for a room. All tests share one server, which keeps abandoned rooms for an hour, and there are only
+   a few thousand codes of each kind. So every worker has its own ones and skips those it has used. */
+export async function freeCode(make: () => string) {
+  const { parallelIndex, config } = test.info();
+  for (;;) {
+    const code = make();
+    const sum = [...code].reduce((sum, x) => (sum * 31 + x.charCodeAt(0)) % 65521, 0);
+    if (sum % config.workers === parallelIndex && !(await hasRoom(code))) return code;
+  }
+}
+
+/* Begins the shift with this code instead of a random one */
+export async function startShift(page: Page, code?: string) {
+  /* The random code must not get a room. After the reload, the page has its connections back. */
+  if (code)
+    await page.evaluate(() => {
+      window.WebSocket = class {
+        static OPEN = 1;
+        readyState = 0;
+        close() {}
+      } as unknown as typeof window.WebSocket;
+    });
+  await page.locator('#counter-form button').click();
+  if (!code) return;
+  await page.evaluate((c) => {
+    const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
+    sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
+  }, code);
+  await page.reload();
+}
+
 /* Opens the counter and calls in the first applicant. With a code, that shift is played. */
 export async function openCounter(
   page: Page,
@@ -60,14 +105,7 @@ export async function openCounter(
   await page.locator(`#time-${time}`).check();
   await page.locator('#with-quirks').setChecked(quirks);
   if (room) await page.locator('#with-room').check();
-  await page.locator('#counter-form button').click();
-  if (code) {
-    await page.evaluate((c) => {
-      const state = JSON.parse(sessionStorage.getItem('ministry-of-everything')!);
-      sessionStorage.setItem('ministry-of-everything', JSON.stringify({ ...state, code: c }));
-    }, code);
-    await page.reload();
-  }
+  await startShift(page, code);
   await page.locator('#next').click();
   return (await page.locator('#counter-code').textContent())!;
 }
