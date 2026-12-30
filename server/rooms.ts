@@ -1,21 +1,29 @@
 /* The rooms: who is in which one, its clock and its event. Everything is only in memory. After a restart
    the counter opens its room again by itself. */
-import type { ClientMessage, RoomState, ServerMessage } from '../src/room-messages.ts';
+import type { Desk, Seats } from '../src/desks.ts';
+import type { ClientMessage, NextShift, RoomState, ServerMessage } from '../src/room-messages.ts';
 
 /* A connected device */
 export interface Member {
   send(message: ServerMessage): void;
 }
+/* What is known about one of the others */
+interface Place {
+  device: string | undefined;
+  desk: Desk | undefined;
+}
 interface Room {
   key: string;
   host: Member | undefined;
-  others: Set<Member>;
+  others: Map<Member, Place>;
   /* Those of the others who look busy while the boss is here */
   busy: Set<Member>;
   state: RoomState;
   /* When the time in the state was right */
   setAt: number;
   hostSeenAt: number;
+  /* Once the next shift has begun, the room only sends latecomers there, for example a phone that was locked */
+  next?: { shift: NextShift; seats: Seats };
 }
 
 export const MAX_ROOMS = 500;
@@ -45,10 +53,14 @@ export class Rooms {
       this.#lookBusy(member);
       return;
     }
+    if (message.type === 'next') {
+      this.#startNext(member, message);
+      return;
+    }
     /* A connection belongs to one room for good */
     const before = this.#codes.get(member);
     if (before !== undefined && before !== message.code) return;
-    if (message.type === 'join') this.#join(member, message.code);
+    if (message.type === 'join') this.#join(member, message);
     else this.#host(member, message);
   }
 
@@ -83,11 +95,15 @@ export class Rooms {
       member.send({ type: 'taken' });
       return;
     }
+    if (room?.next) {
+      this.#sendOn(room, member, 'counter');
+      return;
+    }
     const now = this.#now();
     room ??= {
       key,
       host: member,
-      others: new Set(),
+      others: new Map(),
       busy: new Set(),
       state,
       setAt: now,
@@ -103,15 +119,53 @@ export class Rooms {
     this.#tell(room);
   }
 
-  #join(member: Member, code: string) {
+  /* Also comes again when a device chooses a desk */
+  #join(member: Member, { code, device, desk }: Extract<ClientMessage, { type: 'join' }>) {
     const room = this.#rooms.get(code);
-    if (!room || room.host === member || room.others.size >= MAX_OTHERS) {
+    if (room?.next) {
+      this.#sendOn(room, member, desk);
+      return;
+    }
+    /* After a reload the old connection may still look alive, and would keep the desk */
+    for (const [other, place] of room?.others ?? [])
+      if (other !== member && device !== undefined && place.device === device) {
+        this.#codes.delete(other);
+        room!.others.delete(other);
+        room!.busy.delete(other);
+      }
+    const isFull = room && !room.others.has(member) && room.others.size >= MAX_OTHERS;
+    if (!room || room.host === member || isFull) {
       member.send({ type: 'none' });
       return;
     }
-    room.others.add(member);
+    const isTaken = [...room.others].some(
+      ([other, place]) => other !== member && desk !== undefined && place.desk === desk,
+    );
+    if (desk && isTaken) member.send({ type: 'occupied', desk });
+    room.others.set(member, { device, desk: isTaken ? undefined : desk });
     this.#codes.set(member, code);
     this.#tell(room);
+  }
+
+  /* Everyone gets the next shift and their seat in it. They leave by themselves and meet in its new room. */
+  #startNext(
+    member: Member,
+    { code, time, quirks, seats }: Extract<ClientMessage, { type: 'next' }>,
+  ) {
+    const room = this.#roomOf(member);
+    if (room?.host !== member || room.state.phase !== 'over') return;
+    room.next = { shift: { code, time, quirks }, seats };
+    this.#sendOn(room, member, 'counter');
+    for (const [other, { desk }] of room.others) this.#sendOn(room, other, desk);
+    room.host = undefined;
+    room.hostSeenAt = this.#now();
+    room.others.clear();
+    room.busy.clear();
+  }
+
+  #sendOn({ next }: Room, member: Member, from: keyof Seats | undefined) {
+    this.#codes.delete(member);
+    member.send({ type: 'next', ...next!.shift, seat: (from && next!.seats[from]) ?? null });
   }
 
   #lookBusy(member: Member) {
@@ -130,7 +184,7 @@ export class Rooms {
     const room = this.#rooms.get(code)!;
     this.#rooms.delete(code);
     if (room.host) this.#codes.delete(room.host);
-    for (const other of room.others) {
+    for (const other of room.others.keys()) {
       this.#codes.delete(other);
       other.send({ type: 'closed' });
     }
@@ -145,7 +199,8 @@ export class Rooms {
       others: room.others.size,
       busy: room.busy.size,
       host: !!room.host,
+      desks: [...room.others.values()].flatMap(({ desk }) => desk ?? []),
     };
-    for (const member of [room.host, ...room.others]) member?.send(message);
+    for (const member of [room.host, ...room.others.keys()]) member?.send(message);
   }
 }

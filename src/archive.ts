@@ -10,10 +10,11 @@ import {
   signArt,
   tabIcon,
 } from './art.ts';
+import { drawCrew } from './crew.ts';
 import { type Desk, type DeskLists, desksFor, furnitureOf, type Tab } from './desks.ts';
 import { bold, list, minutes, section, table } from './html.ts';
 import { texts } from './i18n.ts';
-import { enterRoom, lookBusy, type RoomView, timeLeft } from './room.ts';
+import { enterRoom, lookBusy, newKey, type RoomView, takeDesk, timeLeft } from './room.ts';
 import * as R from './rules.ts';
 import { $, type ArchiveState, enter, leave, save, state as current } from './session.ts';
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
@@ -40,6 +41,8 @@ let room: RoomView | null = null;
 let boss: 'idle' | 'busy' | 'caught' | null = null;
 let caughtUntil = 0;
 const CAUGHT_SECONDS = 5;
+/* Somebody else was faster at the desk that was chosen here */
+let occupied = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 
 const players = () => readCode(state.code)!.players;
@@ -62,12 +65,15 @@ export function openArchive(newState: ArchiveState) {
   drawnFault = undefined;
   const names = Object.keys(desks()) as Desk[];
   if (names.length === 1) state.desk = names[0]!;
+  state.device ??= newKey();
   room = null;
+  occupied = false;
   boss = null;
   drawBoss();
   const onChange = (view: RoomView) => {
     room = view;
     state.room = view.status !== 'closed';
+    if (view.status === 'open' && view.phase !== 'waiting') delete state.swapped;
     followBoss(view);
     if (receiveReview(view)) {
       draw();
@@ -76,9 +82,24 @@ export function openArchive(newState: ArchiveState) {
     }
     save();
     drawRoom();
+    if (!state.desk && !state.ended) drawDesks();
+  };
+  const onOccupied = () => {
+    if (state.ended) return;
+    state.desk = null;
+    delete state.swapped;
+    occupied = true;
+    draw();
   };
   /* The counter may have opened one. If not, this gives up after a while */
-  enterRoom({ code: state.code, known: !!state.room, onChange });
+  enterRoom({
+    code: state.code,
+    known: !!state.room,
+    device: state.device,
+    desk: state.desk ?? undefined,
+    onChange,
+    onOccupied,
+  });
   draw();
   clearInterval(timer);
   timer = setInterval(tick, 500);
@@ -101,7 +122,7 @@ function drawReview() {
     $('folder').querySelector<HTMLElement>('.shift-end')!,
     shift,
     state.ended!,
-    `<p>${t.swap}</p><div class="row"><button data-do="home">${t.home}</button></div>`,
+    `<p>${state.room ? t.swapSoon : t.swap}</p><div class="row"><button data-do="home">${t.home}</button></div>`,
   );
 }
 
@@ -139,6 +160,7 @@ function drawRoom() {
     return room.host ? '' : t.counterAway;
   };
   $('archive-room').textContent = status();
+  drawWaiting();
   /* Whoever has lost the counter is not left in the dark */
   $('darkness').hidden = !(
     state.desk &&
@@ -147,6 +169,19 @@ function drawRoom() {
     room.event === 'powerCut'
   );
   drawStation();
+}
+
+/* Who is there, until the counter calls in the first applicant. Whoever has no desk yet sees it on the
+   buttons. After swapping roles it says so even before the new counter has opened the room. */
+function drawWaiting() {
+  const { desk, swapped, ended } = state;
+  $('crew-box').hidden = !desk || !!ended;
+  if (!desk || ended) return;
+  drawCrew($('archive-crew'), room, players(), desk);
+  $('crew-box').hidden = $('archive-crew').hidden && !swapped;
+  const t = texts.room.crew;
+  const title = swapped ? t.deskSwapped(texts.desks[desk]) : t.title;
+  if ($('crew-title').textContent !== title) $('crew-title').textContent = title;
 }
 
 /* ---------- Faults of a single desk ---------- */
@@ -459,19 +494,29 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') showRest(false);
 });
 
+let drawnDesks = '';
 function drawDesks() {
   const t = texts.archive.choose;
+  const taken = room?.status === 'open' ? room.desks : [];
   const buttons = (Object.entries(desks()) as [Desk, Tab[]][]).map(([k, tabs]) => {
     const folders = tabs.filter((x) => x !== 'steps').map((x) => texts.archive.tabs[x]);
-    return `<button data-desk="${k}">${furnitureArt(k)}<strong>${texts.desks[k].name}</strong><span>${folders.join(', ')}</span></button>`;
+    return `<button data-desk="${k}" ${taken.includes(k) ? 'disabled' : ''}>${furnitureArt(k)}<strong>${texts.desks[k].name}</strong><span>${taken.includes(k) ? t.taken : folders.join(', ')}</span></button>`;
   });
-  $('choose-desk').innerHTML = `<h2>${t.title}</h2><p>${t.text(players())}</p>${buttons.join('')}`;
+  const all = desksFor(players()).length;
+  const note = taken.length >= all ? t.full : occupied ? t.occupied : '';
+  const html = `<h2>${t.title}</h2><p>${t.text(players())}</p><p class="error" role="status">${note}</p>${buttons.join('')}`;
+  /* The room reports again and again, which must not take the focus away */
+  if (html === drawnDesks && $('choose-desk').childElementCount) return;
+  drawnDesks = html;
+  $('choose-desk').innerHTML = html;
 }
 
 $('choose-desk').onclick = (e) => {
   const button = (e.target as Element).closest<HTMLElement>('[data-desk]');
   if (!button) return;
   state.desk = button.dataset.desk as Desk;
+  occupied = false;
+  takeDesk(state.desk);
   draw();
 };
 
