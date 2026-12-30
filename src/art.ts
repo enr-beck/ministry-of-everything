@@ -285,6 +285,9 @@ export const signArt = (sign: number, label: string) =>
 /* Only the figure, for the certificate and for the app icons in scripts/icons.ts */
 export const portrait = (species: Species, hat: Hat) => figure(species, hat);
 
+/* The wooden handle of a stamp. What is written on the stamp is not part of the drawing. */
+export const stampHandle = `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M16 24H32L36 52H12Z" fill="#a5642d" stroke="${D}" stroke-width="2"/><path d="M25 24H32L36 52H28Z" fill="#7d4619"/><circle cx="24" cy="16" r="14" fill="#c98645" stroke="${D}" stroke-width="2"/><path d="M26 3a14 14 0 0 1 0 26Q36 16 26 3Z" fill="#a5642d"/></svg>`;
+
 /* A loudspeaker, with waves or crossed out */
 export const soundIcon = (on: boolean) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>` +

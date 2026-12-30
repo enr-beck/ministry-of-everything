@@ -58,7 +58,7 @@ test('everyone sees the clock, and a power cut hits every desk', async ({ page, 
   const darkness = archive.locator('#darkness');
   await expect(darkness).toBeHidden();
   await stamp(page, solve(shift, 0));
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
   await expect(darkness).toBeVisible();
   await expect(darkness).toContainText('Stromausfall');
   await expectToFit(archive);
@@ -75,7 +75,7 @@ test('everyone sees the clock, and a power cut hits every desk', async ({ page, 
   await archive.reload();
   await expect(darkness).toBeVisible();
   await stamp(page, solve(shift, 1));
-  await expect(page.locator('#case-number')).toHaveText('Fall 3 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 3/5');
   await expect(darkness).toBeHidden();
 
   /* When the counter leaves, the room is over, but the folders stay */
@@ -107,7 +107,7 @@ test('after the shift every desk sees the certificate and all mistakes', async (
   await stamp(page, { ...right, fee: (right.fee + 1) % 4 });
   await expect(page.locator('#complaints')).toContainText('1');
   for (let i = 0; i < shift.cases.length - 1; i++) await stamp(page, solve(shift, i));
-  await expect(page.locator('#case-number')).toHaveText('Fall 5 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 5/5');
   await expect(archive.locator('.review')).toHaveCount(0);
   await stamp(page, solve(shift, shift.cases.length - 1));
 
@@ -166,7 +166,7 @@ async function waitForBoss(page: Page, context: BrowserContext) {
   const { code, archive } = await openBoth(page, context, 'boss');
   await page.locator('#next').click();
   await stamp(page, solve(makeShift(code), 0));
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
   await expect(archive.locator('#office-boss')).toBeHidden();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.clock.runFor(15_000);

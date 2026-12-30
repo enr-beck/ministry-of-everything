@@ -59,6 +59,7 @@ Everyone needs the same version. It is shown at the bottom of the start screen. 
 - Three levels of difficulty, from an internship to head of office
 - Six kinds of fault, others in every shift: the fax machine catches fire, a power cut leaves the counter with only a torch, in the lunch break the counter has their mouth full and can only say "mhm" and "mm-mm", the tube post is blocked until two players pull a lever at the same time, the intern sorts all files by eye colour and spills coffee on the names, and while the boss walks by the counter has to keep typing
 - New rules, fees, files, paper colours and codes in every shift
+- A desk at the counter with stamps, coins and coloured paper. What is chosen lands on the form, and the stamp comes down on it. Under the witch's curse all stamps have the same colour, so that it gives nothing away
 - Sounds at the counter: the bang of the stamp, a gong for every new queue number and a creaking, crackling fax machine. The loudspeaker at the top turns them off
 - A service certificate at the counter after the shift, with a grade, a silly title and a remark on what went wrong. It can be shared or saved as a picture
 - A review at the counter after the shift: how long each case took, what went wrong and what would have been correct
@@ -121,6 +122,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `src/shift-end.ts`, `src/shift-review.ts` | What everyone sees after the shift, and what the counter tells the connected desks for it |
 | `src/certificate.ts`, `src/certificate-image.ts` | Works out the grade, title and remark of the service certificate, and draws and shares it as a picture |
 | `src/art.ts` | All drawings |
+| `src/style.css`, `src/counter.css` | The look of the game, and what the counter looks like during a shift: the wall and the desk with form, stamps, coins and paper |
 | `src/sounds.ts` | The sounds at the counter, all of them computed, and the button that turns them off |
 | `src/colours.ts` | The choice of colours, their values are in `src/style.css` |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under "What's new?" |

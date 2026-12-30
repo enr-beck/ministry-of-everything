@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./counter.css" />
   </head>
   <body>
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
@@ -120,12 +121,17 @@
       <div class="bar">
         <div>
           <span id="clock"></span>
-          <span><span data-t="bar.code"></span> <b id="counter-code"></b></span>
           <span id="case-number"></span>
           <span id="complaints"></span>
+          <span><span class="word" data-t="bar.code"></span> <b id="counter-code"></b></span>
           <span id="counter-room"></span>
           <button type="button" id="sounds"></button>
-          <button class="leave" data-t="bar.leave"></button>
+          <button class="leave">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 4H4v16h6M14 8l4 4-4 4M18 12H9" />
+            </svg>
+            <span data-t="bar.leave"></span>
+          </button>
         </div>
       </div>
       <main>
@@ -138,36 +144,49 @@
           <button class="go" id="next" data-t="waiting.next"></button>
         </div>
         <div id="desk" hidden>
-          <div id="motto" class="paper"></div>
-          <div id="circulars" class="paper"></div>
-          <div id="fault" class="paper"></div>
-          <div id="counter-station" class="paper" role="status" hidden></div>
-          <div id="fire" class="paper"></div>
-          <div id="quirk" class="paper"></div>
-          <div>
+          <div class="wall">
             <p class="speech" id="speech"></p>
             <div class="window" id="window"></div>
           </div>
-          <div class="paper form">
-            <h2 data-t="counter.form"></h2>
-            <dl id="fields"></dl>
+          <div class="desktop">
+            <div class="alerts">
+              <div id="fault" class="paper"></div>
+              <div id="counter-station" class="paper" role="status" hidden></div>
+              <div id="fire" class="paper"></div>
+              <div id="quirk" class="paper"></div>
+            </div>
+            <div class="file">
+              <div class="notes">
+                <div id="motto"></div>
+                <div id="circulars"></div>
+              </div>
+              <!-- With what has been chosen. src/counter.ts stamps a copy of it -->
+              <div id="sheet">
+                <div id="carbon" hidden></div>
+                <div class="paper form">
+                  <h2 data-t="counter.form"></h2>
+                  <dl id="fields"></dl>
+                </div>
+                <div id="paid" aria-hidden="true"></div>
+              </div>
+            </div>
+            <form id="decision">
+              <fieldset>
+                <legend data-t="counter.stamp"></legend>
+                <div class="opt" id="stamp-options"></div>
+              </fieldset>
+              <fieldset>
+                <legend data-t="counter.fee"></legend>
+                <div class="opt" id="fee-options"></div>
+              </fieldset>
+              <fieldset>
+                <legend data-t="counter.paper"></legend>
+                <div class="opt" id="paper-options"></div>
+              </fieldset>
+              <button class="go" id="submit" data-t="counter.submit"></button>
+              <p id="message" role="status"></p>
+            </form>
           </div>
-          <form class="paper" id="decision">
-            <fieldset>
-              <legend data-t="counter.stamp"></legend>
-              <div class="opt" id="stamp-options"></div>
-            </fieldset>
-            <fieldset>
-              <legend data-t="counter.fee"></legend>
-              <div class="opt" id="fee-options"></div>
-            </fieldset>
-            <fieldset>
-              <legend data-t="counter.paper"></legend>
-              <div class="opt" id="paper-options"></div>
-            </fieldset>
-            <button class="go" id="submit" data-t="counter.submit"></button>
-            <p id="message" role="status"></p>
-          </form>
         </div>
         <div id="boss" class="paper boss" hidden></div>
         <div id="end" class="paper shift-end" hidden></div>
@@ -181,7 +200,12 @@
           <span id="shared-clock"></span>
           <span><span data-t="bar.code"></span> <b id="archive-code"></b></span>
           <span id="archive-room" role="status"></span>
-          <button class="leave" data-t="bar.leave"></button>
+          <button class="leave">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 4H4v16h6M14 8l4 4-4 4M18 12H9" />
+            </svg>
+            <span data-t="bar.leave"></span>
+          </button>
         </div>
       </div>
       <main>

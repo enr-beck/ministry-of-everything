@@ -284,15 +284,26 @@ svg {
 #sounds + button {
   margin-left: 0;
 }
-/* So that both buttons stay in the second line on a phone */
-@media (max-width: 420px) {
-  #counter .bar > div {
-    column-gap: 8px;
-  }
-  #counter .bar .leave {
-    padding: 4px 8px;
-  }
+.leave svg {
+  width: 24px;
+  height: 24px;
 }
+.leave:not(.sure) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.leave.sure svg {
+  display: none;
+}
+#sounds,
+.bar .leave:not(.sure) {
+  border-color: transparent;
+  padding: 8px;
+}
+.leave svg,
 #sounds svg {
   fill: none;
   stroke: currentColor;
@@ -309,25 +320,7 @@ svg {
 #shared-clock.short {
   color: #ffd0d6;
 }
-/* Counter */
-#desk {
-  display: grid;
-  gap: 14px;
-}
-@media (min-width: 760px) {
-  #desk {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-  #motto,
-  #circulars,
-  #fault,
-  #counter-station,
-  #fire,
-  #quirk {
-    grid-column: 1/-1;
-  }
-}
+/* Counter. How it looks during a shift is in counter.css, the rest is also on the page that explains the game */
 .window {
   border: 8px solid var(--wood);
   border-radius: 8px;
@@ -463,10 +456,6 @@ legend {
   width: 100%;
   font-size: 19px;
   min-height: 54px;
-}
-#circulars {
-  display: grid;
-  gap: 4px;
 }
 #circulars b {
   font:
@@ -802,9 +791,6 @@ details[open] summary {
     monospace;
   letter-spacing: 0.12em;
   color: var(--blue);
-}
-#decision {
-  grid-column: 1/-1;
 }
 /* One below the other, because the words are too long for a third of a phone */
 .opt.cursed {

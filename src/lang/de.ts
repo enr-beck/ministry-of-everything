@@ -246,7 +246,7 @@ const de = {
   },
   bar: {
     code: 'Code',
-    caseOf: (n: number, all: number) => `Fall ${n} von ${all}`,
+    caseOf: (n: number, all: number) => `Fall ${n}/${all}`,
     complaints: (n: number, all: number) => `Beschwerden ${n} von ${all}`,
     leave: 'Verlassen',
     sure: 'Wirklich?',

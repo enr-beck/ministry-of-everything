@@ -25,7 +25,7 @@ async function openSecondCase(page: Page, fault: FaultId, species?: Species) {
   );
   await openCounter(page, { code, quirks: !!species });
   await stamp(page, solve(makeShift(code), 0));
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
   return code;
 }
 
@@ -47,7 +47,9 @@ test('in a power cut the torch follows the pointer and the arrow keys', async ({
   expect(Math.abs(y - 145)).toBeLessThan(2);
   await page.locator('#window').press('ArrowLeft');
   await page.locator('#window').press('ArrowUp');
-  expect(await torch(page)).toEqual([x - 20, y - 20]);
+  const [left, top] = await torch(page);
+  expect(left).toBeCloseTo(x - 20);
+  expect(top).toBeCloseTo(y - 20);
 
   /* The calendar can be read with it, because some rules need the day */
   const calendar = (await page
@@ -65,7 +67,7 @@ test('in a power cut the torch follows the pointer and the arrow keys', async ({
   await expect(page.locator('#complaints')).toHaveText('Beschwerden 1 von 3');
   await expect(page.locator('#torch-light')).toHaveCount(1);
   await stamp(page, right);
-  await expect(page.locator('#case-number')).toHaveText('Fall 3 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 3/5');
   await expect(page.locator('#torch-light')).toHaveCount(0);
 });
 
@@ -170,7 +172,7 @@ test('after the intern the eyes lead to the file, until the end of the shift', a
     await expectToFit(page);
     if (i > 1) break;
     await stamp(page, solve(shift, 1));
-    await expect(page.locator('#case-number')).toHaveText('Fall 3 von 5');
+    await expect(page.locator('#case-number')).toHaveText('Fall 3/5');
     if (shift.faults[2]!.id === 'blockedTube') await clearTube(page, archive);
     if (shift.faults[2]!.id === 'fire') break;
     await openTab(archive, 'files');
@@ -199,7 +201,7 @@ test('while the boss is here the counter types and does not stamp', async ({ pag
   /* Whoever stamps is caught, and nothing is stamped */
   await page.evaluate(() => document.querySelector<HTMLFormElement>('#decision')!.requestSubmit());
   await expect(boss).toContainText('Erwischt!');
-  await expect(page.locator('#case-number')).toHaveText('Fall 2 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 2/5');
 
   /* Typing with the button or a keyboard keeps the boss happy */
   for (let i = 0; i < 11; i++) {
@@ -212,7 +214,7 @@ test('while the boss is here the counter types and does not stamp', async ({ pag
   await expect(page.locator('#fault')).toContainText(t.faults.boss.doneText);
   await expect(page.locator('#complaints')).toHaveText('Beschwerden 0 von 3');
   await stamp(page, right);
-  await expect(page.locator('#case-number')).toHaveText('Fall 3 von 5');
+  await expect(page.locator('#case-number')).toHaveText('Fall 3/5');
 });
 
 test('the boss gives up on somebody who never types', async ({ page }) => {
