@@ -86,15 +86,30 @@ a.to-game {
   gap: 6px;
   padding: 10px;
 }
+.card h4 {
+  font-size: 20px;
+}
 .card dt {
   font-weight: 700;
 }
 .card dd + dt {
   margin-top: 6px;
 }
-.fax {
-  padding: 8px;
+/* Pictures without a room of their own get the height of a scene() and stand on the same counter */
+.on-desk {
+  position: relative;
+  display: grid;
+  align-items: end;
+  aspect-ratio: 360/290;
+  padding-bottom: 8%;
   background: #ffdf5c;
+}
+.on-desk::after {
+  content: '';
+  position: absolute;
+  inset: 86.9% 0 0;
+  border-top: 8px solid #a34a3a;
+  background: #74291f;
 }
 /* Example */
 .screen,

@@ -178,7 +178,15 @@ const de = {
     },
     trouble: {
       title: 'Was euch dazwischenkommt',
-      text: 'Die Macken der Antragsteller könnt ihr vor dem Spiel abschalten, und im Praktikum gibt es keine Störungen. Sonst bringt ab dem zweiten Fall jeder eine mit, in jeder Schicht andere.',
+      applicants: {
+        title: 'Antragsteller und ihre Macken',
+        text: 'Die Macken könnt ihr vor dem Spiel abschalten.',
+      },
+      faults: {
+        title: 'Störungen',
+        text: 'Ab dem zweiten Fall bringt jeder eine mit, in jeder Schicht andere. Im Praktikum gibt es keine.',
+      },
+      more: 'Und außerdem',
       species: {
         vampire:
           'Muss vor Sonnenaufgang weg. Nach 90 Sekunden zerfällt er zu Asche, und ihr habt eine Beschwerde. Ohne Uhr bleiben die Vorhänge zu.',
