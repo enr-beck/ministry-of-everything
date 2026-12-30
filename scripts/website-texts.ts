@@ -16,6 +16,8 @@ interface WebsiteTexts {
   features: { title: string; text: string }[];
   /* Captions of the pictures in the size of a phone */
   screens: { counter: string; archive: string; certificate: string };
+  /* The captions are the titles of the faults in the game */
+  events: { title: string; text: string };
   gallery: { title: string; text: string };
 }
 
@@ -59,6 +61,10 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       archive: 'Das Archiv kennt die Vorschriften',
       certificate: 'Das Dienstzeugnis nach der Schicht',
     },
+    events: {
+      title: 'Außer Betrieb',
+      text: 'Im Praktikum bleibt es ruhig. Danach bringt ab dem zweiten Fall jeder eine Störung mit. Schubladen klemmen nur, wenn eure Geräte verbunden sind.',
+    },
     gallery: {
       title: `${species} Arten von Antragstellern`,
       text: 'Alle haben eine Nummer gezogen, und alle haben ihre Macken. Welche das sind, merkt ihr früh genug.',
@@ -98,6 +104,10 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       counter: 'The counter sees who is there',
       archive: 'The archive knows the rules',
       certificate: 'The certificate after the shift',
+    },
+    events: {
+      title: 'Out of order',
+      text: 'The internship is quiet. After that, everyone from the second case on brings a disruption. Drawers only jam if your devices are connected.',
     },
     gallery: {
       title: `${species} kinds of applicants`,
