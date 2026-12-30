@@ -123,6 +123,8 @@ export interface ArchiveState {
   /* The jammed locks this desk has opened so far, and until when a wrong key blocks the current one */
   unlocked?: Jam[];
   stuckUntil?: number;
+  /* The wrong key that is in the lock until then */
+  stuckKey?: number;
   /* The form from the counter that this desk has sealed last */
   sealing?: FormOnItsWay & { seal: number; sent: boolean };
   /* How the shift went, once the counter has shared it. Stays here when the room closes. */

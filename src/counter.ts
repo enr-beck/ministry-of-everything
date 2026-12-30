@@ -13,6 +13,7 @@ import {
 } from './art.ts';
 import { drawCrew, seatName } from './crew.ts';
 import { desksFor, helperDesk, type Seat, swapSeats } from './desks.ts';
+import { faultArt, withPicture } from './fault-art.ts';
 import { minutes } from './html.ts';
 import { language, texts } from './i18n.ts';
 import { enterRoom, leaveRoom, newKey, type RoomView, share, startNext } from './room.ts';
@@ -570,7 +571,7 @@ const isStuck = () => currentFault() === 'blockedTube' && !state.fault.loose;
 const FAULT_BOXES: Partial<Record<R.FaultId, () => string>> = {
   powerCut() {
     const t = texts.faults.powerCut;
-    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+    return withPicture(faultArt('powerCut'), t.title, t.text);
   },
   lunchBreak() {
     const t = texts.faults.lunchBreak;
@@ -595,12 +596,12 @@ const FAULT_BOXES: Partial<Record<R.FaultId, () => string>> = {
   },
   intern() {
     const t = texts.faults.intern;
-    return `<h2>${t.title}</h2><p>${t.text(texts.desks.archive)}</p>`;
+    return withPicture(faultArt('intern'), t.title, t.text(texts.desks.archive));
   },
   boss() {
     const t = texts.faults.boss;
     if (state.fault.bossGone) return `<h2>${t.doneTitle}</h2><p>${state.fault.note}</p>`;
-    return `<h2>${t.title}</h2><p>${t.text}</p>`;
+    return withPicture(faultArt('boss'), t.title, t.text);
   },
 };
 

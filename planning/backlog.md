@@ -19,4 +19,3 @@ These build on the room (see "Rooms" in the [README](../README.md#rooms)). The g
 ## Graphics
 
 - **An office that changes with the theme** (*Abwechslung im Amt je nach Motto*): the room behind the applicants looks the same in every shift. Depending on the theme there could be garlands for "100 years of the Ministry" or flickering light in the "Savings week". The clues on the applicants have to stay readable, and the decoration must not give away the special rule, because only the archive knows it.
-- **Faults as pictures** (*Störungen als Bilder*): the fax machine, the lunch break and the tube post already have a picture, the other faults are mostly a box with text. A jammed drawer or locker, the torn table of fees with its stains, or the boss walking by could be seen instead. Screen readers still need the text.

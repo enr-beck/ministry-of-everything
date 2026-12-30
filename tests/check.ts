@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { scene, type SceneOptions, SIGNS } from '../src/art.ts';
+import { keyArt, stainArt } from '../src/fault-art.ts';
 import { type Mood, MOODS } from '../src/moods.ts';
 import { GRADES, gradeOf, REMARKS, remarkOf, TITLES, titleOf } from '../src/certificate.ts';
 import {
@@ -254,6 +255,15 @@ for (const k of languages) {
   assert.equal(new Set(stories).size, stories.length, `${k}: stories are unique`);
 }
 assert.equal(SIGNS.length, 10);
+/* Every key and every stain that has a name also has a drawing of its own */
+for (const { stations } of Object.values(LANGUAGES)) {
+  const drawings = [
+    ...stations.keys.map((_, i) => keyArt(i)),
+    ...stations.marks.map((_, i) => stainArt(i)),
+  ];
+  assert.equal(new Set(drawings).size, stations.keys.length + stations.marks.length);
+  for (const drawing of drawings) assert.ok(!drawing.includes('undefined'));
+}
 
 /* ---------- Requests that only one species makes ---------- */
 {

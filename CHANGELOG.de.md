@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.49] - 2026-12-30 22:35 UTC - Seht selbst
+
+### Geändert
+
+- Ihr seht jetzt, was schiefgegangen ist: Die Schublade hängt schief, aus dem Spind quillt Papier, und der Chef läuft schon durch den Flur, bevor er bei dir ist.
+- In der zerrissenen Gebührentabelle fehlt wirklich ein Stück. Was für ein Fleck an der Kante ist, steht nicht mehr dabei, also beschreibt ihn den anderen.
+- Auch die Schlüssel haben Bilder, und ein falscher bleibt sichtbar im Schloss stecken.
+
 ## [0.1.48] - 2026-12-30 22:05 UTC - Bitte Formular ausfüllen
 
 ### Geändert
