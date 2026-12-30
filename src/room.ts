@@ -8,6 +8,7 @@ import {
   type RoomEvent,
   type RoomState,
 } from './room-messages.ts';
+import type { ShiftReview } from './shift-review.ts';
 
 export interface RoomView {
   /* searching: never reached the room so far; lost: reached it before; closed: the shift is over for good */
@@ -18,6 +19,7 @@ export interface RoomView {
   left: number | null;
   leftAt: number;
   event: RoomEvent | null;
+  review?: ShiftReview | undefined;
   others: number;
   busy: number;
   /* Whether this device is one of the busy ones */
@@ -34,6 +36,8 @@ export interface Shared {
   phase: RoomState['phase'];
   clock: { left: number } | { endsAt: number } | null;
   event: RoomEvent | null;
+  /* Only once the shift is over */
+  review?: ShiftReview | undefined;
 }
 
 /* Seconds between two attempts. Whoever has never seen the room gives up after the last one. */
@@ -145,9 +149,9 @@ class Room {
       return;
     }
     if (!this.#shared) return;
-    const { phase, clock, event } = this.#shared;
+    const { phase, clock, event, review } = this.#shared;
     const left = clock && Math.max(0, 'left' in clock ? clock.left : clock.endsAt - Date.now());
-    this.#send({ type: 'host', code, key, state: { phase, left, event } });
+    this.#send({ type: 'host', code, key, state: { phase, left, event, review } });
   }
 
   #connect() {
@@ -166,15 +170,12 @@ class Room {
     this.#heardAt = Date.now();
     if (message.type === 'room') {
       this.#failures = 0;
-      const { phase, left, event } = message.state;
-      const { others, busy, host } = message;
-      if (event !== 'boss') this.#looksBusy = false;
+      const { state, others, busy, host } = message;
+      if (state.event !== 'boss') this.#looksBusy = false;
       this.#change({
         status: 'open',
-        phase,
-        left,
+        ...state,
         leftAt: this.#heardAt,
-        event,
         others,
         busy,
         looksBusy: this.#looksBusy,

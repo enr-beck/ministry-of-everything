@@ -6,8 +6,10 @@ import { bold, list, minutes, table } from './html.ts';
 import { texts } from './i18n.ts';
 import { enterRoom, lookBusy, type RoomView, timeLeft } from './room.ts';
 import * as R from './rules.ts';
-import { $, type ArchiveState, enter, save, state as current } from './session.ts';
+import { $, type ArchiveState, enter, leave, save, state as current } from './session.ts';
 import { linesOf, type PersonFile, readCode, type Shift } from './shift.ts';
+import { drawShiftEnd } from './shift-end.ts';
+import { endedShift } from './shift-review.ts';
 import { lock, stationBox } from './station-box.ts';
 import {
   isJam,
@@ -57,9 +59,14 @@ export function openArchive(newState: ArchiveState) {
   const onChange = (view: RoomView) => {
     room = view;
     state.room = view.status !== 'closed';
+    followBoss(view);
+    if (receiveReview(view)) {
+      draw();
+      scrollTo(0, 0);
+      return;
+    }
     save();
     drawRoom();
-    followBoss(view);
   };
   /* The counter may have opened one. If not, this gives up after a while */
   enterRoom({ code: state.code, known: !!state.room, onChange });
@@ -69,6 +76,25 @@ export function openArchive(newState: ArchiveState) {
 }
 
 /* ---------- The room, if the counter has connected the devices ---------- */
+
+/* Returns true if the shift has just ended. The same review comes again with every message. */
+function receiveReview({ review }: RoomView) {
+  if (!review || state.ended || review.case >= shift.cases.length) return false;
+  state.ended = endedShift(state.code, review, Date.now());
+  state.tab = 'review';
+  return true;
+}
+
+function drawReview() {
+  const t = texts.end;
+  $('folder').innerHTML = '<div class="shift-end"></div>';
+  drawShiftEnd(
+    $('folder').querySelector<HTMLElement>('.shift-end')!,
+    shift,
+    state.ended!,
+    `<p>${t.swap}</p><div class="row"><button data-do="home">${t.home}</button></div>`,
+  );
+}
 
 function tick() {
   if (current !== state) {
@@ -124,7 +150,9 @@ function drawStation() {
   const fault = currentFault();
   stationBox($('desk-station'), state.desk, fault, stations, players());
   if (fault === drawnFault) return;
-  const tabs = [fault, drawnFault].map((x) => x && STATION_FAULTS[x].tab);
+  const tabs: (ArchiveState['tab'] | undefined)[] = [fault, drawnFault].map(
+    (x) => x && STATION_FAULTS[x].tab,
+  );
   drawnFault = fault;
   /* Any other page stays as it is, with whatever is open or typed there */
   if (state.desk && tabs.includes(state.tab)) drawFolder();
@@ -140,6 +168,10 @@ function tryKey(key: number) {
 
 /* A jammed lock instead of the page, as long as it is closed */
 function drawFolder() {
+  if (state.tab === 'review') {
+    drawReview();
+    return;
+  }
   const fault = currentFault();
   const locked =
     isJam(fault) && STATION_FAULTS[fault].tab === state.tab && !state.unlocked?.includes(fault);
@@ -347,15 +379,19 @@ function draw() {
   drawRoom();
   $('archive-code').textContent = state.code;
   $('desk-name').textContent = state.desk ? texts.desks[state.desk].name : '';
-  $('choose-desk').hidden = !!state.desk;
-  $('folder').hidden = !state.desk;
-  $('tabs').innerHTML = (state.desk ? desks()[state.desk]! : [])
+  /* After the shift, whoever never chose a desk sees the review too */
+  const open = !!state.desk || !!state.ended;
+  $('choose-desk').hidden = open;
+  $('folder').hidden = !open;
+  const tabs: ArchiveState['tab'][] = state.desk ? [...desks()[state.desk]!] : [];
+  if (state.ended) tabs.unshift('review');
+  $('tabs').innerHTML = tabs
     .map(
       (k) =>
-        `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${texts.archive.tabs[k]}</button>`,
+        `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${k === 'review' ? texts.end.tab : texts.archive.tabs[k]}</button>`,
     )
     .join('');
-  if (state.desk) drawFolder();
+  if (state.desk || state.tab === 'review') drawFolder();
   else drawDesks();
 }
 
@@ -378,7 +414,7 @@ $('choose-desk').onclick = (e) => {
 $('tabs').onclick = (e) => {
   const button = (e.target as Element).closest<HTMLElement>('[data-tab]');
   if (!button) return;
-  state.tab = button.dataset.tab as Tab;
+  state.tab = button.dataset.tab as ArchiveState['tab'];
   draw();
 };
 
@@ -387,6 +423,11 @@ $('folder').onclick = (e) => {
   if (!button) return;
   const { do: action, key } = button.dataset;
   if (key) tryKey(Number(key));
+  if (action === 'home') {
+    leave();
+    dispatchEvent(new Event('left'));
+    return;
+  }
   if (action === 'sort') state.sorted = !state.sorted;
   if (action === 'pull') state.pressure = R.pressureAt(Date.now());
   draw();

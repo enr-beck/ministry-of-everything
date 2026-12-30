@@ -90,7 +90,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.leave')) {
     button.textContent = texts.bar.leave;
   };
   button.onclick = () => {
-    if (sure || (state?.role === 'counter' && state.end)) {
+    if (sure || (state?.role === 'counter' ? state.end : state?.ended)) {
       leave();
       reset();
       drawStart();

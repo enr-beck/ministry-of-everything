@@ -137,11 +137,11 @@ export class Rooms {
   }
 
   #tell(room: Room) {
-    const { phase, left, event } = room.state;
+    const { phase, left } = room.state;
     const passed = phase === 'running' ? this.#now() - room.setAt : 0;
     const message: ServerMessage = {
       type: 'room',
-      state: { phase, left: left === null ? null : Math.max(0, left - passed), event },
+      state: { ...room.state, left: left === null ? null : Math.max(0, left - passed) },
       others: room.others.size,
       busy: room.busy.size,
       host: !!room.host,

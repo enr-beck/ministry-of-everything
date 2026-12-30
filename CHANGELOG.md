@@ -2,13 +2,19 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.33] - 2026-12-29 23:07 UTC - Trouble at the other desks
+## [0.1.34] - 2026-12-30 00:29 UTC - Trouble at the other desks
 
 <!-- highlight -->
 
 ### Added
 
 - If the devices are connected, faults now also hit single desks: a jammed drawer in the archive, a torn table of fees at the cashier and, with four players, a jammed locker at the caretaker. Another desk always has what is missing, so help each other. ([#36](https://github.com/enr-beck/ministry-of-everything/pull/36))
+
+## [0.1.33] - 2026-12-29 23:07 UTC - A review for everyone
+
+### Changed
+
+- When the devices are connected, every desk now sees the service certificate and all mistakes after the shift, not only the counter. ([#37](https://github.com/enr-beck/ministry-of-everything/pull/37))
 
 ## [0.1.32] - 2026-12-29 20:05 UTC - The boss visits everyone
 

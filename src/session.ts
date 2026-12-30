@@ -5,6 +5,7 @@ import type { QuestionId, Result, TimeId } from './rules.ts';
 import { leaveRoom } from './room.ts';
 import { makeShift, readCode } from './shift.ts';
 import type { Jam } from './station-faults.ts';
+import type { EndedShift } from './shift-review.ts';
 
 const KEY = 'ministry-of-everything';
 
@@ -86,7 +87,7 @@ export interface ArchiveState {
   role: 'archive';
   code: string;
   desk: Desk | null;
-  tab: Tab;
+  tab: Tab | 'review';
   opened: number[];
   /* The counter has said that the intern was there */
   sorted?: boolean;
@@ -97,6 +98,8 @@ export interface ArchiveState {
   /* The jammed locks this desk has opened so far, and until when a wrong key blocks the current one */
   unlocked?: Jam[];
   stuckUntil?: number;
+  /* How the shift went, once the counter has shared it. Stays here when the room closes. */
+  ended?: EndedShift;
 }
 export type State = CounterState | ArchiveState;
 
