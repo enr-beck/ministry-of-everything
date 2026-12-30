@@ -1,8 +1,17 @@
 /* Everything the counter does not know, sorted into tabs. With more than two players, several desks
    share the tabs (src/desks.ts). */
-import { bossArt, SIGNS, signArt, tabIcon } from './art.ts';
-import { type Desk, type DeskLists, desksFor, type Tab } from './desks.ts';
-import { bold, list, minutes, table } from './html.ts';
+import {
+  bossArt,
+  coin,
+  furnitureArt,
+  keyRing,
+  PAPER_COLOURS,
+  SIGNS,
+  signArt,
+  tabIcon,
+} from './art.ts';
+import { type Desk, type DeskLists, desksFor, furnitureOf, type Tab } from './desks.ts';
+import { bold, list, minutes, section, table } from './html.ts';
 import { texts } from './i18n.ts';
 import { enterRoom, lookBusy, type RoomView, timeLeft } from './room.ts';
 import * as R from './rules.ts';
@@ -168,14 +177,20 @@ function tryKey(key: number) {
 
 /* A jammed lock instead of the page, as long as it is closed */
 function drawFolder() {
+  const { dataset } = $('folder');
   if (state.tab === 'review') {
+    delete dataset.furniture;
     drawReview();
     return;
   }
   const fault = currentFault();
   const locked =
     isJam(fault) && STATION_FAULTS[fault].tab === state.tab && !state.unlocked?.includes(fault);
-  $('folder').innerHTML = locked ? lock(fault, stations, !!state.stuckUntil) : PAGES[state.tab]();
+  const furniture = furnitureOf(state.tab, state.desk!);
+  dataset.furniture = furniture;
+  $('folder').innerHTML =
+    (furniture === 'caretaker' ? `<div class="vents">${keyRing}</div>` : '') +
+    (locked ? lock(fault, stations, !!state.stuckUntil) : PAGES[state.tab]());
 }
 
 /* The counter decides when the time is up, and then the event is over */
@@ -227,13 +242,11 @@ const PAGES: Record<Tab, () => string> = {
   steps() {
     const t = texts.archive.steps;
     const motto = desks()[state.desk!]!.includes('motto') ? `<p>${t.motto}</p>` : '';
-    const steps = `<h2>${t.title}</h2>${motto}${list((t.lists as DeskLists)[players()][state.desk!]!)}`;
+    const steps = section(t.title, motto + list((t.lists as DeskLists)[players()][state.desk!]!));
     if (state.desk !== 'archive') return steps;
     const hint = players() === 2 ? `<p>${t.speciesText}</p>` : '';
-    return `${steps}<h2>${t.speciesTitle}</h2>${hint}${table(
-      t.head,
-      R.SPECIES.map((k) => [bold(texts.species[k][0]), texts.species[k][1]]),
-    )}`;
+    const rows = R.SPECIES.map((k) => [bold(texts.species[k][0]), texts.species[k][1]]);
+    return steps + section(t.speciesTitle, hint + table(t.head, rows));
   },
   /* All of them, because only the counter sees which one it is */
   motto() {
@@ -242,7 +255,7 @@ const PAGES: Record<Tab, () => string> = {
       bold(texts.mottos[k].title),
       texts.mottos[k].rule,
     ]);
-    return `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}<p>${t.order}</p>`;
+    return section(t.title, `<p>${t.text}</p>${table(t.head, rows)}<p>${t.order}</p>`);
   },
   rules() {
     const t = texts.archive.rules;
@@ -253,10 +266,10 @@ const PAGES: Record<Tab, () => string> = {
         ([, stamp], i) => `${lines[i]}: ${bold(texts.stamps[stamp]!)}`,
       );
       const open = request === state.request ? ' open' : '';
-      return `<details name="request" data-request="${request}"${open}><summary>${words.title}</summary>${list(items)}</details>`;
+      return `<details name="request" data-request="${request}"${open}><summary><span>${words.title}</span></summary>${list(items)}</details>`;
     });
     const how = `<details class="how"><summary>${t.how}</summary><p>${t.text}</p><p>${t.order}</p></details>`;
-    return `${how}<div class="rules">${requests.join('')}</div>`;
+    return `${section('', how)}<div class="rules">${requests.join('')}</div>`;
   },
   files() {
     const t = texts.archive.files;
@@ -273,29 +286,35 @@ const PAGES: Record<Tab, () => string> = {
     const button = Object.keys(shift.faults).length
       ? `<button data-do="sort">${state.sorted ? t.unsort : t.sort}</button>`
       : '';
-    if (!state.sorted) return `<p>${t.text}</p><p>${t.again}</p>${button}${files(shift.files)}`;
-    const drawers = R.EYES.map(
-      (k) => `<h2>${t.eyes[k]}</h2>${files(shift.files.filter((f) => f.eyes === k))}`,
+    const title = texts.archive.tabs.files;
+    if (!state.sorted)
+      return section(title, `<p>${t.text}</p><p>${t.again}</p>${button}${files(shift.files)}`);
+    const drawers = R.EYES.map((k) =>
+      section(t.eyes[k], files(shift.files.filter((f) => f.eyes === k))),
     );
-    return `<p>${t.sortedText}</p><p>${t.again}</p>${drawers.join('')}${button}`;
+    return section(title, `<p>${t.sortedText}</p><p>${t.again}</p>${button}`) + drawers.join('');
   },
   fees() {
     const t = texts.archive.fees;
     const torn = currentFault() === 'tornFees' ? stations.torn : [];
     const rows = R.SPECIES.map((k) => {
       const mark = torn.indexOf(k);
-      const fee = bold(R.FEES[shift.fees[k]]!);
+      const fee = coin(R.FEES[shift.fees[k]]!);
       return [
         texts.species[k][0],
         mark < 0 ? fee : texts.stations.torn(texts.stations.marks[mark]!),
       ];
     });
-    return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>${list(t.list)}`;
+    return section(t.title, table(t.head, rows)) + section('', `<p>${t.text}</p>${list(t.list)}`);
   },
   papers() {
     const t = texts.archive.papers;
-    const rows = R.ITEMS.map((k) => [texts.items[k], bold(texts.papers[shift.papers[k]]!)]);
-    return `<h2>${t.title}</h2>${table(t.head, rows)}<p>${t.text}</p>`;
+    const rows = R.ITEMS.map((k) => {
+      const paper = shift.papers[k];
+      const colour = `<i class="swatch" style="background:${PAPER_COLOURS[paper]![0]}"></i>`;
+      return [texts.items[k], colour + bold(texts.papers[paper]!)];
+    });
+    return section(t.title, table(t.head, rows)) + section('', `<p>${t.text}</p>`);
   },
   fax() {
     const t = texts.archive.fax;
@@ -308,26 +327,29 @@ const PAGES: Record<Tab, () => string> = {
     );
     return (
       /* First, so that the lever is in reach while everyone is counting down */
-      `<h2>${t.blockedTube}</h2><p>${t.blockedTubeText}</p><button class="go" data-do="pull">${t.pull}</button>` +
-      `<p role="status" class="status">${state.pressure === undefined ? '' : t.pressure(state.pressure)}</p>` +
-      `<h2>${t.title}</h2><p>${t.text}</p>${table(t.head, rows)}` +
-      `<h2>${t.boss}</h2><p>${t.bossText}</p>` +
-      `<h2>${t.powerCut}</h2><p>${t.powerCutText}</p>` +
-      `<h2>${t.lunchBreak}</h2><p>${t.lunchBreakText}</p>`
+      section(
+        t.blockedTube,
+        `<p>${t.blockedTubeText}</p><button class="go" data-do="pull">${t.pull}</button>` +
+          `<p role="status" class="status">${state.pressure === undefined ? '' : t.pressure(state.pressure)}</p>`,
+      ) +
+      section(t.title, `<p>${t.text}</p>${table(t.head, rows)}`) +
+      section(t.boss, `<p>${t.bossText}</p>`) +
+      section(t.powerCut, `<p>${t.powerCutText}</p>`) +
+      section(t.lunchBreak, `<p>${t.lunchBreakText}</p>`)
     );
   },
   circulars() {
     const t = texts.archive.circulars;
     const notes = shift.circulars.map((x, i) =>
       state.opened.includes(i)
-        ? `<div class="note"><h3>${x.password}</h3><p>${texts.circulars[R.CIRCULARS[x.id]!.id]}</p></div>`
+        ? section(x.password, `<p>${texts.circulars[R.CIRCULARS[x.id]!.id]}</p>`)
         : '',
     );
-    return (
-      `<h2>${t.title}</h2><p>${t.text}</p><form id="password-form"><label for="password">${t.password}</label>` +
+    const form =
+      `<p>${t.text}</p><form id="password-form"><label for="password">${t.password}</label>` +
       `<div class="password"><input type="text" id="password" autocomplete="off" spellcheck="false"><button class="go">${t.open}</button></div></form>` +
-      `<p class="error" id="password-error" role="alert"></p>${notes.join('')}${state.opened.length > 1 ? `<p>${t.both}</p>` : ''}`
-    );
+      `<p class="error" id="password-error" role="alert"></p>${state.opened.length > 1 ? `<p>${t.both}</p>` : ''}`;
+    return `<div class="in-order">${section(t.title, form)}${notes.join('')}</div>`;
   },
   quirks() {
     const t = texts.archive.quirks;
@@ -359,19 +381,25 @@ const PAGES: Record<Tab, () => string> = {
       texts.species[k][1],
     ]);
     return (
-      `<p>${t.text}</p>` +
-      `<h2>${t.dwarf}</h2><p>${t.dwarfText}</p>${table(t.dwarfHead, stoolRows)}` +
-      `<h2>${t.witch}</h2>${table(t.witchHead, curseRows)}<p>${t.witchText}</p>` +
-      `<h2>${t.alien}</h2><p>${t.alienText}</p>${table(t.alienHead, signRows)}` +
-      `<h2>${t.mermaid}</h2><p>${t.mermaidText}</p>${table(t.mermaidHead, waterRows)}` +
-      `<h2>${t.werewolf}</h2><p>${t.werewolfText}</p>${table(t.werewolfHead, treatRows)}` +
-      `<h2>${t.troll}</h2><p>${t.trollText}</p>${list(honesty.map((mark) => texts.quirks.troll.marks[mark]))}` +
-      `<h2>${t.shapeshifter}</h2><p>${t.shapeshifterText}</p>${table(t.shapeshifterHead, realRows)}` +
-      `<h2>${t.dragon}</h2><p>${t.dragonText}</p>` +
-      `<h2>${t.medusa}</h2><p>${t.medusaText}</p>` +
-      `<h2>${t.robot}</h2><p>${t.robotText}</p>` +
-      `<h2>${t.ghost}</h2><p>${t.ghostText}</p>` +
-      `<h2>${t.vampire}</h2><p>${t.vampireText}</p>`
+      section(texts.archive.tabs.quirks, `<p>${t.text}</p>`) +
+      section(t.dwarf, `<p>${t.dwarfText}</p>${table(t.dwarfHead, stoolRows)}`) +
+      section(t.witch, `${table(t.witchHead, curseRows)}<p>${t.witchText}</p>`) +
+      section(t.alien, `<p>${t.alienText}</p>${table(t.alienHead, signRows)}`) +
+      section(t.mermaid, `<p>${t.mermaidText}</p>${table(t.mermaidHead, waterRows)}`) +
+      section(t.werewolf, `<p>${t.werewolfText}</p>${table(t.werewolfHead, treatRows)}`) +
+      section(
+        t.troll,
+        `<p>${t.trollText}</p>${list(honesty.map((mark) => texts.quirks.troll.marks[mark]))}`,
+      ) +
+      section(
+        t.shapeshifter,
+        `<p>${t.shapeshifterText}</p>${table(t.shapeshifterHead, realRows)}`,
+      ) +
+      section(t.dragon, `<p>${t.dragonText}</p>`) +
+      section(t.medusa, `<p>${t.medusaText}</p>`) +
+      section(t.robot, `<p>${t.robotText}</p>`) +
+      section(t.ghost, `<p>${t.ghostText}</p>`) +
+      section(t.vampire, `<p>${t.vampireText}</p>`)
     );
   },
 };
@@ -380,7 +408,9 @@ function draw() {
   save();
   drawRoom();
   $('archive-code').textContent = state.code;
-  $('desk-name').textContent = state.desk ? texts.desks[state.desk].name : '';
+  $('desk-name').innerHTML = state.desk
+    ? furnitureArt(state.desk) + texts.desks[state.desk].name
+    : '';
   /* After the shift, whoever never chose a desk sees the review too */
   const open = !!state.desk || !!state.ended;
   $('choose-desk').hidden = open;
@@ -405,7 +435,8 @@ function drawTabs(tabs: ArchiveState['tab'][]) {
   $('tabs').innerHTML = tabs
     .map((k) => {
       const name = k === 'review' ? texts.end.tab : texts.archive.tabs[k];
-      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}" class="${place(k)}">${tabIcon(k)}<span>${name}</span></button>`;
+      const furniture = k === 'review' ? '' : `data-furniture="${furnitureOf(k, state.desk!)}"`;
+      return `<button role="tab" data-tab="${k}" ${furniture} aria-selected="${k === state.tab}" class="${place(k)}">${tabIcon(k)}<span>${name}</span></button>`;
     })
     .join('');
   const more = tabs.some(isRest);
@@ -432,7 +463,7 @@ function drawDesks() {
   const t = texts.archive.choose;
   const buttons = (Object.entries(desks()) as [Desk, Tab[]][]).map(([k, tabs]) => {
     const folders = tabs.filter((x) => x !== 'steps').map((x) => texts.archive.tabs[x]);
-    return `<button data-desk="${k}"><strong>${texts.desks[k].name}</strong><span>${folders.join(', ')}</span></button>`;
+    return `<button data-desk="${k}">${furnitureArt(k)}<strong>${texts.desks[k].name}</strong><span>${folders.join(', ')}</span></button>`;
   });
   $('choose-desk').innerHTML = `<h2>${t.title}</h2><p>${t.text(players())}</p>${buttons.join('')}`;
 }

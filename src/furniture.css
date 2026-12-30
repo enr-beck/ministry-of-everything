@@ -1,0 +1,340 @@
+/* What the other desks look like: the archive is a filing cabinet, the cashier has a cash book and the
+   caretaker a locker. All of them get the same HTML (section() in src/html.ts). The colours are the same in all
+   colours of the game, like the wood of the counter. */
+[data-furniture='archive'] {
+  --body: #3f6b5c;
+  --inside: #2b4b40;
+  --tint: #b9d0c6;
+}
+[data-furniture='cashier'] {
+  --body: #8c2f3d;
+  --inside: #5f1c27;
+  --tint: #ecc6c9;
+}
+[data-furniture='caretaker'] {
+  --body: #45678a;
+  --inside: #2d4560;
+  --tint: #c1d3e6;
+}
+
+/* ---------- Which desk it is ---------- */
+
+#desk-name svg {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-right: 8px;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--sheet);
+  vertical-align: -9px;
+}
+/* On a phone the clock of the room needs the place */
+@media (max-width: 480px) {
+  #desk-name:has(+ #shared-clock:not([hidden])) svg {
+    display: none;
+  }
+  .bar > div:has(#shared-clock:not([hidden])) {
+    column-gap: 8px;
+    padding-inline: 10px;
+  }
+}
+#choose-desk button {
+  grid-template-columns: 56px 1fr;
+  align-content: center;
+  gap: 2px 16px;
+}
+#choose-desk button svg {
+  grid-row: span 2;
+}
+#choose-desk strong {
+  align-self: end;
+}
+@media (min-width: 760px) {
+  #tabs [data-furniture] {
+    background: var(--tint);
+  }
+  #tabs [data-furniture][aria-selected='true'] {
+    background: var(--body);
+    border-bottom-color: var(--body);
+    color: #fff;
+  }
+}
+
+/* ---------- What all of them share ---------- */
+
+#folder[data-furniture] {
+  --focus: #fff;
+  gap: 12px;
+  padding: 12px;
+  background: var(--body);
+}
+.sheet {
+  --focus: var(--blue);
+}
+.sheet > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.sheet > div > button {
+  justify-self: start;
+}
+#folder .sheet :is(ol, ul) {
+  margin: 0;
+}
+.sheet tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- Archive: every heading is the front of a drawer, and the paper lies in it ---------- */
+
+[data-furniture='archive'] :is(h2, .rules summary) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 16px 8px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: #5d8f7e;
+  box-shadow:
+    inset 0 3px #ffffff38,
+    inset 0 -4px #0000002e;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+}
+[data-furniture='archive'] .rules summary::-webkit-details-marker {
+  display: none;
+}
+/* The label */
+[data-furniture='archive'] :is(h2, .rules summary) span {
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+/* The handle */
+[data-furniture='archive'] :is(h2, .rules summary)::after {
+  content: '';
+  flex: none;
+  width: 40px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 3px 3px 9px 9px;
+  background: linear-gradient(#f1f5f3 45%, #b4c2bc 45%);
+}
+/* The paper sticks out from behind the front */
+[data-furniture='archive'] .sheet > div,
+[data-furniture='archive'] .rules ol {
+  margin: 0 8px;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  background: var(--sheet);
+}
+[data-furniture='archive'] .sheet > div:first-child {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 2px solid var(--ink);
+  border-radius: 3px;
+}
+#folder[data-furniture='archive'] .rules {
+  gap: 6px 12px;
+}
+#folder[data-furniture='archive'] .rules details {
+  border: 0;
+}
+#folder[data-furniture='archive'] .rules ol {
+  margin: 0 8px 8px;
+  padding-left: 36px;
+}
+[data-furniture='archive'] .rules [open] summary {
+  background: #86b5a4;
+}
+
+/* So that names and requests need as few lines as possible */
+@media (max-width: 759px) {
+  #folder[data-furniture='archive'] {
+    padding: 8px;
+  }
+  [data-furniture='archive'] :is(h2, .rules summary) {
+    gap: 8px;
+    padding-inline: 6px 9px;
+  }
+  [data-furniture='archive'] :is(h2, .rules summary) span {
+    padding-inline: 7px;
+  }
+  [data-furniture='archive'] :is(h2, .rules summary)::after {
+    width: 28px;
+  }
+  [data-furniture='archive'] .sheet > div {
+    margin-inline: 5px;
+    padding-inline: 10px;
+  }
+  [data-furniture='archive'] .name {
+    font-size: 15px;
+  }
+  /* The name gets whatever the other columns do not need */
+  [data-furniture='archive'] thead:has(+ tbody .name) th {
+    padding-right: 6px;
+    font-size: 13px;
+  }
+  [data-furniture='archive'] thead:has(+ tbody .name) th + th {
+    width: 1%;
+  }
+}
+
+/* ---------- Cashier: an open book, on a wide screen with two pages next to each other ---------- */
+
+/* The cover with golden corners */
+#folder[data-furniture='cashier'] {
+  --corner: #e0a92e 15px, var(--ink) 15px 17px, #0000 17px;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  align-content: stretch;
+  padding: 11px;
+  background:
+    linear-gradient(135deg, var(--corner)), linear-gradient(225deg, var(--corner)),
+    linear-gradient(45deg, var(--corner)), linear-gradient(315deg, var(--corner)), var(--body);
+}
+[data-furniture='cashier'] .sheet {
+  padding: 16px;
+  border: 2px solid var(--ink);
+  background: var(--sheet);
+}
+[data-furniture='cashier'] .sheet + .sheet {
+  border-top: 0;
+}
+[data-furniture='cashier'] h2 {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 4px double #c0485a;
+}
+[data-furniture='cashier'] table {
+  font-weight: 700;
+}
+[data-furniture='cashier'] :is(th, td) {
+  padding: 5px 8px 5px 0;
+  border-color: #b9c8e4;
+  vertical-align: middle;
+}
+[data-furniture='cashier'] td {
+  height: 41px;
+}
+/* The column for the amounts */
+[data-furniture='cashier'] :is(th, td):last-child {
+  width: 42%;
+  padding-left: 14px;
+  border-left: 4px double #c0485a;
+}
+[data-furniture='cashier'] .coin {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}
+.swatch {
+  display: inline-block;
+  width: 24px;
+  height: 28px;
+  margin-right: 10px;
+  border: 2px solid var(--ink);
+  vertical-align: middle;
+  box-shadow: 2px 2px 0 #0003;
+}
+@media (min-width: 760px) {
+  #folder[data-furniture='cashier']:has(.sheet + .sheet) {
+    grid-template: 1fr / 1fr 1fr;
+  }
+  [data-furniture='cashier'] .sheet {
+    padding: 24px 28px;
+  }
+  /* The pages bend towards the middle */
+  [data-furniture='cashier'] .sheet:not(:last-child) {
+    border-right-width: 1px;
+    box-shadow: inset -12px 0 #ece1cf;
+  }
+  [data-furniture='cashier'] .sheet + .sheet {
+    border-top: 2px solid var(--ink);
+    border-left-width: 1px;
+    box-shadow: inset 12px 0 #ece1cf;
+  }
+}
+
+/* ---------- Caretaker: a locker with notes held by magnets ---------- */
+
+#folder[data-furniture='caretaker'] {
+  display: block;
+  padding-top: 0;
+  background: var(--inside);
+}
+/* The slits at the top, and the keys that hang in front of them */
+.vents {
+  position: relative;
+  height: 50px;
+  margin: 0 -12px 12px;
+  border-bottom: 2px solid var(--ink);
+  background:
+    repeating-linear-gradient(var(--ink) 0 4px, #6c90b5 4px 6px, #0000 6px 12px) 16px 12px / 96px
+      30px no-repeat,
+    var(--body);
+}
+.key-ring {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  width: 58px;
+}
+[data-furniture='caretaker'] .sheet {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 27px 14px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--sheet);
+  break-inside: avoid;
+}
+[data-furniture='caretaker'] .sheet:nth-of-type(3n + 2) {
+  background: #fff0b8;
+}
+[data-furniture='caretaker'] .sheet:nth-of-type(3n) {
+  background: #e2ebff;
+}
+[data-furniture='caretaker'] .sheet::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #d8202f;
+}
+[data-furniture='caretaker'] .sheet:nth-of-type(even)::before {
+  background: #ffd22e;
+}
+[data-furniture='caretaker'] h2 {
+  margin-bottom: 8px;
+  font-size: 19px;
+}
+[data-furniture='caretaker'] :is(th, td) {
+  border-color: #0002;
+}
+/* Circulars apply from top to bottom, so they are never next to each other */
+.in-order {
+  max-width: 640px;
+  margin: auto;
+}
+@media (min-width: 760px) {
+  #folder[data-furniture='caretaker']:has(> .sheet ~ .sheet) {
+    columns: 2;
+    column-gap: 12px;
+  }
+  .vents {
+    column-span: all;
+  }
+}
