@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium, type Locator, type Page } from '@playwright/test';
 import { preview } from 'vite';
 import { highlights, parseChangelog } from '../src/changelog.ts';
+import { faultArt, stationArt } from '../src/fault-art.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
 import { type LevelId, SPECIES } from '../src/rules.ts';
 import { type Applicant, makeShift, newCode, solve } from '../src/shift.ts';
@@ -53,8 +54,8 @@ function findCode(language: LanguageId, level: LevelId, fits: (first: Applicant)
 }
 
 async function pageOf(language: LanguageId) {
-  const { alt, screens, gallery, ...rest } = texts[language];
-  const names = LANGUAGES[language].species;
+  const { alt, screens, events, gallery, ...rest } = texts[language];
+  const { species: names, fax, faults, stations } = LANGUAGES[language];
   const context = () =>
     browser.newContext({
       baseURL: 'http://localhost:4175/',
@@ -114,21 +115,55 @@ async function pageOf(language: LanguageId) {
     return take(`certificate-${language}`, page);
   };
 
-  const [picture, shownCounter, shownArchive, shownCertificate, portraits] = await Promise.all([
-    portrait(`window-${language}`, witch),
-    counter(),
-    archive(),
-    certificate(),
-    Promise.all(
-      SPECIES.map(async (species) => {
-        const code = findCode(language, 'internship', (a) => a.species === species);
-        return withCaption(
-          await portrait(`${species.toLowerCase()}-${language}`, code),
-          names[species][0],
-        );
-      }),
-    ),
-  ]);
+  /* The drawings of the page "How to play", in the format of the small ones next to the title of a fault. Those take the
+     place of three of its cards. Whole pixels, so that nothing around them is in the picture. */
+  const disruptions = async () => {
+    const page = await open();
+    await page.goto('how-to-play/');
+    await page.addStyleTag({
+      content: `#faults { position: absolute; z-index: 9; inset: 0 auto auto 0; display: block }
+        #faults .card { border: 0; border-radius: 0 }
+        #faults .card > div:last-child { display: none }
+        #faults .card > :first-child { display: grid; width: 320px; height: 200px; border: 0; border-radius: 0; background: #ffdf5c }`,
+    });
+    const drawings = page.locator('#faults > * > :first-child');
+    const draw = (i: number, art: string) =>
+      drawings.nth(i).evaluate((old, svg) => (old.outerHTML = svg), art);
+    await draw(1, faultArt('powerCut'));
+    await draw(2, stationArt('jammedDrawer'));
+    await draw(4, faultArt('intern'));
+    await ready(page);
+    const pictures = [];
+    for (const [i, id, title] of [
+      [0, 'fire', fax.title],
+      [1, 'power-cut', faults.powerCut.title],
+      [5, 'boss', faults.boss.title],
+      [3, 'tube-post', faults.blockedTube.title],
+      [4, 'intern', faults.intern.title],
+      [2, 'drawer', stations.jammedDrawer.title],
+    ] as const)
+      pictures.push(withCaption(await take(`${id}-${language}`, drawings.nth(i)), title));
+    await page.context().close();
+    return pictures;
+  };
+
+  const [picture, shownCounter, shownArchive, shownCertificate, shownEvents, portraits] =
+    await Promise.all([
+      portrait(`window-${language}`, witch),
+      counter(),
+      archive(),
+      certificate(),
+      disruptions(),
+      Promise.all(
+        SPECIES.map(async (species) => {
+          const code = findCode(language, 'internship', (a) => a.species === species);
+          return withCaption(
+            await portrait(`${species.toLowerCase()}-${language}`, code),
+            names[species][0],
+          );
+        }),
+      ),
+    ]);
   return {
     ...rest,
     picture: { ...picture, alt },
@@ -137,6 +172,7 @@ async function pageOf(language: LanguageId) {
       withCaption(shownArchive, screens.archive),
       withCaption(shownCertificate, screens.certificate),
     ],
+    events: { ...events, pictures: shownEvents },
     gallery: { ...gallery, pictures: portraits },
     highlights: highlights(english, changelogs[language]),
   };
