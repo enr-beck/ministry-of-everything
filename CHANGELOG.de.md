@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.41] - 2026-12-30 14:04 UTC - Ordnung in der Leiste
+
+### Behoben
+
+- Sind die Geräte verbunden, rutscht der Knopf zum Verlassen auf schmalen Handys nicht mehr in eine zweite Zeile. Dafür fehlt dort das Wort „Code“ vor dem Code.
+
 ## [0.1.40] - 2026-12-30 13:44 UTC - Ein voller Wartesaal
 
 ### Geändert

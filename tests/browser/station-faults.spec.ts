@@ -157,3 +157,26 @@ test('the archive has the key to the locker of the caretaker', async ({ page, co
   await unlock(caretaker, await rowsOf(archive, '#desk-station'), stations, 'jammedLocker');
   await expect(caretaker.locator('#password-form')).toBeVisible();
 });
+
+test('the bar of the caretaker stays in one line with the longest time and the widest code', async ({
+  page,
+  context,
+}) => {
+  const { pages } = await openDesks(page, context, 'jammedLocker', 4, [
+    'archive',
+    'cashier',
+    'caretaker',
+  ]);
+  const caretaker = pages[2]!;
+  await expect(caretaker.locator('#shared-clock')).toBeVisible();
+  for (const width of [360, 320]) {
+    await caretaker.setViewportSize({ width, height: 740 });
+    /* Written and measured at once, before the clock goes on */
+    const height = await caretaker.evaluate(() => {
+      document.querySelector('#shared-clock')!.textContent = '10:00';
+      document.querySelector('#archive-code')!.textContent = 'WMWMWM';
+      return document.querySelector('#archive .bar')!.getBoundingClientRect().height;
+    });
+    expect(height, `at ${width} px`).toBeLessThan(60);
+  }
+});
