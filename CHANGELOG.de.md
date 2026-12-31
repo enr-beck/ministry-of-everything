@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen und die Zahl der Einträge stimmen mit dem Original überein, `npm test` vergleicht beide. Die Links zu den Pull Requests stehen nur dort.
 
+## [0.1.50] - 2026-12-31 02:30 UTC - Verantwortlich für den Inhalt
+
+### Geändert
+
+- Unten auf dem Startbildschirm steht jetzt das Logo von Soft Cap Games, dem Studio hinter dem Spiel.
+
 ## [0.1.49] - 2026-12-30 22:35 UTC - Seht selbst
 
 ### Geändert

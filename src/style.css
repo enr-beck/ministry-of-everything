@@ -1147,6 +1147,11 @@ body:has(
   padding: 8px;
   color: inherit;
 }
+/* Logo of Soft Cap Games. It has an area of its own, so that it fits all colours. */
+#studio {
+  width: 190px;
+  margin: 0 auto 12px;
+}
 #move {
   max-width: 620px;
 }
