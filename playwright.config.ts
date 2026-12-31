@@ -8,7 +8,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  /* On GitHub, the results are also on the page of the run. */
+  reporter: process.env.CI ? [['list'], ['github'], ['./tests/browser/summary.ts']] : 'list',
   use: {
     baseURL: 'http://localhost:4173/',
     locale: 'de-DE',
