@@ -2,6 +2,12 @@
 
 What players notice in Ministry of Everything, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.50] - 2026-12-31 02:30 UTC - Responsible for the contents
+
+### Changed
+
+- At the bottom of the start screen, there is now the logo of Soft Cap Games, the studio behind the game. ([#62](https://github.com/enr-beck/ministry-of-everything/pull/62))
+
 ## [0.1.49] - 2026-12-30 22:35 UTC - See for yourself
 
 ### Changed

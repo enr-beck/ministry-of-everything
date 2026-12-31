@@ -39,3 +39,10 @@ test('all boxes and their texts begin at the same edge', async ({ page }) => {
   expect(edges).toHaveLength(9);
   for (const edge of edges) expect(edge).toEqual([edges[0]![0], edges[0]![1], true]);
 });
+
+test('the logo of the studio is at the end', async ({ page }) => {
+  await page.goto('./');
+  const logo = page.getByRole('img', { name: 'Soft Cap Games' });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});

@@ -150,6 +150,7 @@ The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.
 | `public/settings.js` | Sets the colours before anything is drawn and takes over the settings from the old address |
 | `deploy/` | Setup of the server, and publishing there |
 | `public/softcap-splash.js` | The intro of Soft Cap Games before the start screen. An unchanged copy, the original is in [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
+| `public/logo/logo-sticker.svg` | The logo of Soft Cap Games on the start screen, an unchanged copy from the same repository |
 | `public/ideas/index.html` | Forwards old links from the former ideas page to "How to play" |
 | `planning/backlog.md` | Backlog: possible changes that are not in the game yet |
 | `scripts/website-texts.ts`, `scripts/website.ts` | The texts about the game for softcapgames.com, and what takes the pictures for them |
