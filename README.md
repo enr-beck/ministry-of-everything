@@ -109,7 +109,7 @@ npm run dev
 | `npm run website` | Puts texts and pictures for the page on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `scripts/website-texts.ts` |
 | `npm run format` | Formats the code |
 
-Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing).
+Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published.
 
 Every pull request is also checked for the texts of the website: if it adds something new to the changelog, it has to change these texts as well or say in its description why they still fit. The exact line is in [CLAUDE.md](CLAUDE.md#page-on-softcapgamescom).
 
